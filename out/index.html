@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isometric Chennai</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #cfc9bc; font-family: ui-monospace, Menlo, monospace; }
+  #map { position: absolute; inset: 0; }
+  #map canvas { image-rendering: pixelated; }
+  .hud { position: absolute; z-index: 2; background: rgba(32,30,28,.84); color: #f1e8d2; padding: 8px 12px; border-radius: 6px; font-size: 13px; }
+  #title { top: 14px; left: 14px; font-size: 16px; font-weight: 600; letter-spacing: .04em; max-width: calc(100vw - 60px); }
+  #title small { display: block; font-weight: 400; font-size: 11px; opacity: .75; margin: 2px 0 8px; }
+  #places { display: flex; flex-wrap: wrap; gap: 4px; max-width: 420px; }
+  #places button { font: inherit; font-size: 11px; font-weight: 400; background: #4a4540; color: #f1e8d2; border: 0; border-radius: 4px; padding: 4px 7px; cursor: pointer; }
+  #places button:hover { background: #c8452d; }
+  #layer { display: none; gap: 4px; margin-top: 8px; }
+  #layer button { font: inherit; font-size: 11px; background: #4a4540; color: #f1e8d2; border: 0; border-radius: 4px; padding: 4px 9px; cursor: pointer; }
+  #layer button.on { background: #c8452d; }
+  #credit { bottom: 14px; left: 14px; font-size: 11px; }
+  #credit a { color: #f1e8d2; }
+</style>
+</head>
+<body>
+<div id="title" class="hud">ISOMETRIC CHENNAI<small>core city · scroll to zoom, drag to pan</small><div id="places"></div><div id="layer"><button id="l-ai" class="on">AI art</button><button id="l-base">Procedural</button></div></div>
+<div id="credit" class="hud">Data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Overture Maps (Google &amp; Microsoft footprints)</div>
+<div id="map"></div>
+<script>
+  OpenSeadragon.setImageFormatsSupported({ webp: true });   // AI tiles are WebP
+  window.viewer = OpenSeadragon({
+    id: 'map',
+    prefixUrl: 'https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/images/',
+    tileSources: 'tiles/chennai_v3.dzi',
+    showNavigator: true, navigatorPosition: 'BOTTOM_RIGHT',
+    imageSmoothingEnabled: false, maxZoomPixelRatio: 6, minZoomImageRatio: 0.6, visibilityRatio: 0.5,
+    animationTime: 0.8, springStiffness: 7, gestureSettingsMouse: { clickToZoom: false },
+    backgroundColor: '#cfc9bc'
+  });
+  // AI layer: drawn over the procedural one when its pyramid exists (same footprint, twice the resolution)
+  window.viewer.addOnceHandler('open', () => fetch('tiles/chennai_ai_v3.dzi', { method: 'HEAD' }).then(r => {
+    if (!r.ok) return;
+    window.viewer.addTiledImage({ tileSource: 'tiles/chennai_ai_v3.dzi', x: 0, width: 1,
+      error: e => console.log('[chennai] AI layer failed', e && e.message) });
+    const box = document.getElementById('layer'); box.style.display = 'flex';
+    const show = ai => { const it = window.viewer.world.getItemAt(1); if (it) it.setOpacity(ai ? 1 : 0);
+      document.getElementById('l-ai').classList.toggle('on', ai); document.getElementById('l-base').classList.toggle('on', !ai); };
+    document.getElementById('l-ai').onclick = () => show(true); document.getElementById('l-base').onclick = () => show(false);
+    addEventListener('keydown', e => { if (e.key === 'a') show(true); if (e.key === 'b') show(false); });
+  }));
+  const slug = s => s.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+  function goTo(p, instant) {
+    const v = window.viewer, it = v.world.getItemAt(0), pt = it.imageToViewportCoordinates(p.x, p.y);
+    v.viewport.zoomTo(it.imageToViewportZoom(0.9), null, instant); v.viewport.panTo(pt, instant);
+    history.replaceState(null, '', '#' + slug(p.name));
+  }
+  fetch('meta.json?t=' + Date.now()).then(r => r.json()).then(meta => {
+    const box = document.getElementById('places');
+    meta.places.forEach(p => {
+      const b = document.createElement('button'); b.textContent = p.name; b.onclick = () => goTo(p, false); box.appendChild(b);
+    });
+    const want = location.hash.slice(1);
+    const hit = meta.places.find(p => slug(p.name) === want || slug(p.name).startsWith(want));
+    if (want && hit) { if (window.viewer.world.getItemCount()) goTo(hit, true); else window.viewer.addOnceHandler('open', () => goTo(hit, true)); }
+  });
+</script>
+</body>
+</html>

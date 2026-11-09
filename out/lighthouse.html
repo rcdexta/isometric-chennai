@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lighthouse Preview</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
+<style>
+  :root { --bg: #cfc9bc; --hud: rgba(32,30,28,.86); --ink: #f1e8d2; --accent: #c8452d; }
+  html, body { margin: 0; height: 100%; background: var(--bg); font-family: ui-monospace, Menlo, monospace; }
+  #map { position: absolute; inset: 0; }
+  #map canvas { image-rendering: pixelated; }
+  .hud { position: absolute; z-index: 2; background: var(--hud); color: var(--ink); padding: 10px 12px; border-radius: 6px; font-size: 13px; }
+  #title { top: 14px; left: 14px; max-width: min(420px, calc(100vw - 60px)); }
+  #title b { font-size: 15px; letter-spacing: .04em; }
+  #title p { margin: 4px 0 10px; font-size: 11px; opacity: .8; line-height: 1.4; }
+  .toggle { display: flex; gap: 4px; }
+  .toggle button { font: inherit; font-size: 12px; background: #4a4540; color: var(--ink); border: 0; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+  .toggle button.on { background: var(--accent); }
+</style>
+</head>
+<body>
+<div id="title" class="hud"><b>CHENNAI LIGHTHOUSE · AI PREVIEW</b>
+  <p>Nano Banana 2.1 redraw of our procedural render, 8 px per metre. Press A/B or the buttons to compare. Scroll to zoom.</p>
+  <div class="toggle"><button id="b-ai" class="on">AI redraw</button><button id="b-base">Procedural</button></div></div>
+<div id="map"></div>
+<script>
+  const v = OpenSeadragon({
+    id: 'map', prefixUrl: 'https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/images/',
+    tileSources: [{ type: 'image', url: 'ai/lighthouse_base.png' }, { type: 'image', url: 'ai/lighthouse_ai.png' }],
+    imageSmoothingEnabled: false, maxZoomPixelRatio: 3, showNavigator: true, navigatorPosition: 'BOTTOM_RIGHT',
+    gestureSettingsMouse: { clickToZoom: false }, backgroundColor: '#cfc9bc'
+  });
+  function show(ai) {
+    const top = v.world.getItemAt(1); if (top) top.setOpacity(ai ? 1 : 0);
+    document.getElementById('b-ai').classList.toggle('on', ai); document.getElementById('b-base').classList.toggle('on', !ai);
+  }
+  document.getElementById('b-ai').onclick = () => show(true);
+  document.getElementById('b-base').onclick = () => show(false);
+  addEventListener('keydown', e => { if (e.key === 'a') show(true); if (e.key === 'b') show(false); });
+  v.addHandler('open', () => {
+    if (v.world.getItemCount() < 2) return;
+    const it = v.world.getItemAt(1), pt = it.imageToViewportCoordinates(1779, 2172);
+    v.viewport.panTo(pt, true); v.viewport.zoomTo(it.imageToViewportZoom(0.55), pt, true);
+  });
+</script>
+</body>
+</html>

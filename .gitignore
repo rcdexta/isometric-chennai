@@ -1,0 +1,28 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Generated renders, tiles and AI outputs (rebuild with render.py, ai_city.py, tile.py)
+/out/*
+!/out/index.html
+!/out/lighthouse.html
+!/out/meta.json
+/out_ai/*
+!/out_ai/meta.json
+/out_lh/
+/out_test/
+/ai_run/*
+!/ai_run/state.json
+!/ai_run/style_ref.png
+!/ai_run/sea_seamless.png
+
+# Downloaded map data (refetch with data/q_*.ql and the overturemaps CLI)
+/data/*.json
+/data/*.geojson*
