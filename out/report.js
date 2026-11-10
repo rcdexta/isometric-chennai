@@ -25,6 +25,7 @@
   const btn = tb || Object.assign(document.createElement('button'), { id: 'rep-btn' });
   if (!tb) (document.getElementById('layer') || document.getElementById('places')).after(btn);
   const Q = document.currentScript.dataset.map ? '?map=' + document.currentScript.dataset.map : '';   // x6.html keeps its own issue list
+  const SID = (() => { try { return localStorage.getItem('ic-sid'); } catch { return null; } })();   // viewer.js's browser id: only it can take a report back
   let on = false, issues = [], kind = KINDS[0], draft = null, armed = false;   // armed once serve.py answers; never on the live site
 
   const W = () => v.world.getItemAt(0).source.dimensions.x * 2;            // AI layer is exactly twice the procedural one
@@ -65,20 +66,21 @@
   }
   function showIssue(it) {
     close();
-    pop.innerHTML = `<b>#${it.id} · ${it.kind}</b>${it.note ? `<p></p>` : ''}<small>${it.at} · ${it.layer || 'ai'} layer</small>
+    pop.innerHTML = `<b>#${it.n ?? it.id} · ${it.kind}</b>${it.note ? `<p></p>` : ''}<small>${it.at} · ${it.layer || 'ai'} layer</small>
       <div class="row"><button data-a="del">Delete</button><button data-a="close" class="go">Close</button></div>`;
     if (it.note) pop.querySelector('p').textContent = it.note;
     pop.dataset.id = it.id; place(it);
   }
   async function save() {
     const ai = v.world.getItemAt(1), body = { x: draft.x, y: draft.y, kind, note: pop.querySelector('textarea').value.trim(),
-      zoom: +v.viewport.getZoom().toFixed(2), layer: ai && ai.getOpacity() > 0 ? 'ai' : 'procedural' };
+      zoom: +v.viewport.getZoom().toFixed(2), layer: ai && ai.getOpacity() > 0 ? 'ai' : 'procedural', sid: SID };
     const r = await fetch('/api/issues' + Q, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (!r.ok) { hint.textContent = 'Could not save (is serve.py running?)'; return; }
+    if (!r.ok) { const e = await r.json().catch(() => null); hint.textContent = (e && e.error && e.error.message) || 'Could not save that report.'; return; }
     const it = await r.json(); close(); issues.push(it); addPin(it); label();
   }
   async function del(id) {
-    await fetch('/api/issues/' + id + Q, { method: 'DELETE' });
+    const r = await fetch('/api/issues/' + id + Q, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: SID }) });
+    if (!r.ok) { hint.textContent = 'Only the browser that flagged it can take it back.'; close(); return; }
     const it = issues.find(i => i.id === id); if (it) v.removeOverlay(it.el);
     issues = issues.filter(i => i.id !== id); close(); label();
   }
