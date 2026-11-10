@@ -26,3 +26,33 @@ wheels/
 # Downloaded map data (refetch with data/q_*.ql and the overturemaps CLI)
 /data/*.json
 /data/*.geojson*
+
+# Local secrets (R2 S3 keys)
+.env
+
+# Greater Chennai expansion: generated renders, AI run, downloads (rebuild with osm_extract / heights_x / canopy_x / beach_x / region_x)
+/out_x/
+/out_ai_x/
+/ai_run_x/*
+!/ai_run_x/style_ref.png
+!/ai_run_x/sea_seamless.png
+/data/osm/
+/data/heights_google/
+/data/canopy/
+/data_x/*
+!/data_x/region.geojson
+!/data_x/gcc.geojson
+!/data_x/aoi_land.geojson
+!/data_x/aoi_pilot.geojson
+!/out/x.html
+!/out/report.js
+!/out/viewer.css
+!/out/viewer.js
+!/out/fonts/
+!/out/meta_x.json
+*.log
+.cloudflare/
+!/out/ride.js
+!/out/ride_mount_road.json
+!/out/ride_mount_road_x.json
+!/out/fps.html

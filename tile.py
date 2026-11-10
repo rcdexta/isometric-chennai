@@ -37,7 +37,9 @@ def down_tile(args):
     level, tx, ty = args
     lw, lh = dims(level)
     tw, th = min(TILE, lw - tx * TILE), min(TILE, lh - ty * TILE)
-    big = Image.new('RGB', (tw * 2, th * 2))
+    kids = [(dx, dy) for dx in (0, 1) for dy in (0, 1) if os.path.exists(f'{FILES}/{level + 1}/{tx * 2 + dx}_{ty * 2 + dy}.{EXT}')]
+    if not kids: return                                     # sparse maps: nothing under this tile
+    big = Image.new('RGB', (tw * 2, th * 2), (207, 201, 188))   # off-map colour where a child is missing
     for dx in (0, 1):
         for dy in (0, 1):
             p = f'{FILES}/{level + 1}/{tx * 2 + dx}_{ty * 2 + dy}.{EXT}'
@@ -63,10 +65,11 @@ def main():
     # preview: the level whose width is <= 4096
     level = next(l for l in range(LMAX, -1, -1) if dims(l)[0] <= 4096)
     lw, lh = dims(level)
-    prev = Image.new('RGB', (lw, lh))
+    prev = Image.new('RGB', (lw, lh), (207, 201, 188))
     for tx in range(math.ceil(lw / TILE)):
         for ty in range(math.ceil(lh / TILE)):
-            prev.paste(Image.open(f'{FILES}/{level}/{tx}_{ty}.{EXT}'), (tx * TILE, ty * TILE))
+            p = f'{FILES}/{level}/{tx}_{ty}.{EXT}'
+            if os.path.exists(p): prev.paste(Image.open(p), (tx * TILE, ty * TILE))
     prev.save(A.preview)
     print('preview', lw, lh)
 

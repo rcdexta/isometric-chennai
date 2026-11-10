@@ -50,11 +50,25 @@ def check(src, out, centre_only=False):
     for name, fn in (('water', is_water), ('sand', is_sand)):
         reg = fn(sb) & lvb
         res[f'{name}_untouched'] = float((d[reg] < 6).mean()) if reg.sum() > 0.03 * reg.size else 0.0
+    res['layout'] = layout(src, out, centre_only)
     res['ok'] = (res['invented_water'] < 0.01 and res['lost_water'] < 0.35 and res['grass_built'] < 0.22 and res['sand_built'] < 0.22
-                 and res['untouched'] < 0.30 and res['water_untouched'] < 0.5 and res['sand_untouched'] < 0.5)
+                 and res['untouched'] < 0.30 and res['water_untouched'] < 0.5 and res['sand_untouched'] < 0.5 and res['layout'] >= 0.45)
     res['score'] = (res['invented_water'] * 3 + res['lost_water'] + res['grass_built'] + res['sand_built'] + res['untouched']
-                    + 0.5 * (res['water_untouched'] + res['sand_untouched']))
+                    + 0.5 * (res['water_untouched'] + res['sand_untouched']) + 0.5 * (1 - res['layout']))
     return res
+
+
+def layout(src, out, centre_only=False):
+    """does the art follow the data's broad structure (blocks, roads, shorelines)? correlation of blurred 96 px greyscale over land.
+    1.0 when the input has too little land structure to judge (open water, bare sand); waves are texture, not layout"""
+    lo = lambda im: np.asarray(im.convert('L').resize((96, 96), Image.BOX).filter(ImageFilter.GaussianBlur(1))).astype(np.float32)
+    a, b = lo(src), lo(out)
+    land = ~grow(is_water(np.asarray(src.convert('RGB').resize((96, 96), Image.BOX)).astype(int)), 2)
+    win = np.zeros_like(land); r = slice(24, 72) if centre_only else slice(12, 84); win[r, r] = True
+    m = land & win
+    if m.sum() < 0.2 * win.sum() or a[m].std() <= 6: return 1.0
+    x, y = a[m] - a[m].mean(), b[m] - b[m].mean()
+    return float((x * y).sum() / (np.linalg.norm(x) * np.linalg.norm(y) + 1e-6))
 
 
 def surface_lazy(base, art):

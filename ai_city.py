@@ -20,7 +20,12 @@ from google.genai import types
 import ai_tile
 from ai_checks import check
 
-BASE, RUN, OUT = 'out', 'ai_run', 'out_ai'
+BASE, RUN, OUT = (os.environ.get(k, d) for k, d in (('AI_BASE', 'out'), ('AI_RUN', 'ai_run'), ('AI_OUT', 'out_ai')))
+DATA = os.environ.get('AI_DATA', 'data')          # named places (pois.json) for automatic hints
+IMPORT = os.environ.get('AI_IMPORT')            # earlier run dir whose finished tiles are reused (expansion), aligned via AI_IMPORT_META
+COST = 99.19 / 3356                              # $ per batch request, measured on the core run
+CAP = float(os.environ.get('AI_CAP_USD', 'inf'))
+ONLY = set()                                     # run --only FILE: restrict submissions to these tile keys (samples)
 MODEL = 'models/gemini-nano-banana-2.1'
 T, OV, UP, TRIES, JOB_MAX = 1024, 256, 2, 3, 400
 ST = T - OV
@@ -48,6 +53,21 @@ LANDMARKS = [
     (13.05201, 80.25329, "St George's Cathedral: a white neo-classical church with a tall spire"),
     (13.08555, 80.27169, 'the Jawaharlal Nehru Stadium: a large sports stadium with stands'),
     (13.06950, 80.27490, 'Rajaji Hall: a white classical hall with a colonnade'),
+    (12.61650, 80.19930, 'the Shore Temple, Mamallapuram: an 8th-century Pallava temple of weathered grey-brown granite with two pyramidal stepped towers, rows of small Nandi bull statues on its enclosure wall, at the edge of the beach'),
+    (12.60910, 80.18980, 'the Pancha Rathas: five small monolithic granite shrines each carved from a single rock (stepped pyramid, barrel vault and hut roofs) with a stone elephant, lion and Nandi, on a sandy lawn'),
+    (12.61910, 80.19240, "Krishna's Butterball: a giant round granite boulder balanced on a smooth sloping rock hillside"),
+    (12.61540, 80.19180, 'the old Mamallapuram lighthouse: a round granite-coloured stone tower with a white lantern on the rocky hill'),
+    (12.65700, 80.20930, 'the Tiger Cave: a small Pallava rock-cut shrine whose entrance is ringed by carved tiger heads, in a sandy grove'),
+    (13.00000, 80.27210, "Elliot's Beach, Besant Nagar: a wide sandy beach with the white Karl Schmidt memorial, food stalls and evening crowds"),
+    (12.99260, 80.27030, 'the Ashtalakshmi Temple: a multi-tiered white and colourful temple tower right beside the sea'),
+    (12.99900, 80.22670, 'Guindy National Park: dense dry evergreen forest with blackbuck and spotted deer in grassy clearings'),
+    (13.08650, 80.21390, 'Anna Nagar Tower Park: a leafy park with a slender 41 m concrete observation tower ringed by spiral platforms'),
+    (13.06830, 80.20580, 'the Koyambedu bus terminus (CMBT): a huge terminal with long rows of platforms and hundreds of intercity buses'),
+    (12.98950, 80.24970, 'Tidel Park: a large modern glass and steel IT office complex'),
+    (12.82980, 80.21790, 'the TCS Siruseri campus: modern glass office blocks on landscaped lawns'),
+    (13.12650, 80.29750, 'Kasimedu fishing harbour: hundreds of colourful wooden fishing trawlers moored side by side, fish auction sheds'),
+    (13.26650, 80.33200, 'Ennore (Kamarajar) port: container cranes, coal conveyors and stockpiles inside a breakwater harbour'),
+    (12.79050, 80.25400, 'Kovalam (Covelong) beach: colourful fishing boats drawn up on the sand beside a fishing village'),
 ]
 STYLE = ('The SECOND image is a style reference from another part of the same map. Match its palette, light grey concrete '
          'ground, warm lighting, pixel scale, outline style and density of street-level detail exactly, but do not copy any of its '
@@ -85,26 +105,75 @@ def base_crop(x0, y0, w, h):
     return out
 
 # ---------------------------------------------------------------- plan
+def hint_marks():
+    """canvas positions of the hand-written LANDMARKS (rank -1) and of named OSM places (DATA/pois.json)"""
+    tr = Transformer.from_crs('EPSG:4326', 'EPSG:32644', always_xy=True); S = META['scale']; ox, oy = META['origin']
+    xy = lambda lon, lat: (lambda e, n: ((e - n) * S - ox, (e + n) * 0.5 * S - oy))(*tr.transform(lon, lat))
+    marks = [(*xy(lon, lat), text, -1) for lat, lon, text in LANDMARKS]
+    for p in (jload(f'{DATA}/pois.json') or []):
+        x, y = xy(p['lon'], p['lat'])
+        if all(math.hypot(x - mx, y - my) > 600 for mx, my, _, r in marks if r < 0):     # ~150 m clear of a landmark
+            marks.append((x, y, f"{p['name']}, {p['what']}", p['rank']))
+    return marks
+
+def area_marks():
+    """area hints (DATA/area_hints.json, e.g. the airport) as canvas polygons"""
+    from shapely.geometry import shape
+    from shapely import transform as stf
+    tr = Transformer.from_crs('EPSG:4326', 'EPSG:32644', always_xy=True); S = META['scale']; ox, oy = META['origin']
+    def iso(c):
+        e, n = tr.transform(c[:, 0], c[:, 1]); return np.column_stack([(e - n) * S - ox, (e + n) * 0.5 * S - oy])
+    return [(stf(shape(a['geometry']), iso), a['text']) for a in (jload(f'{DATA}/area_hints.json') or [])]
+
+def tile_hints(x0, y0, marks, most=6, areas=()):
+    """what this tile contains, most important first, each with a rough position"""
+    inside = sorted((r, x, y, text) for x, y, text, r in marks if x0 + 40 <= x <= x0 + T - 40 and y0 + 40 <= y <= y0 + T - 40)[:most]
+    def where(x, y):
+        u, v = (x - x0) / T, (y - y0) / T
+        return (('top ' if v < 0.38 else 'bottom ' if v > 0.62 else '') + ('left' if u < 0.38 else 'right' if u > 0.62 else '')).strip() or 'centre'
+    from shapely.geometry import box as sbox
+    cell = sbox(x0 + 128, y0 + 128, x0 + T - 128, y0 + T - 128)
+    whole = [text for poly, text in areas if poly.intersection(cell).area > 0.1 * cell.area]
+    return dict(hints=whole + [f'{text} (near the {where(x, y)})' for r, x, y, text in inside],
+                landmarks=[text for r, x, y, text in inside if r < 0])
+
+def refresh_hints():
+    st = jload(f'{RUN}/state.json'); marks = hint_marks(); areas = area_marks(); n = 0
+    for t in st['tiles'].values():
+        if t['status'] == 'pending' and not t.get('imported'): t.update(tile_hints(t['x0'], t['y0'], marks, areas=areas)); n += bool(t['hints'])
+    jsave(f'{RUN}/state.json', st); log(f'hints refreshed: {n} pending tiles have hints ({len(marks)} marks)')
+
 def plan():
     os.makedirs(f'{RUN}/inputs', exist_ok=True); os.makedirs(f'{RUN}/outs', exist_ok=True)
     W, H = META['width'], META['height']
     prev = Image.open(f'{BASE}/preview.png').convert('RGB'); f = W / prev.width
     a = np.asarray(prev).astype(int)
     content = ~((abs(a[..., 0] - OFFMAP[0]) < 4) & (abs(a[..., 1] - OFFMAP[1]) < 4) & (abs(a[..., 2] - OFFMAP[2]) < 4))
-    tr = Transformer.from_crs('EPSG:4326', 'EPSG:32644', always_xy=True); S = META['scale']; ox, oy = META['origin']
-    marks = []
-    for lat, lon, text in LANDMARKS:
-        e, n = tr.transform(lon, lat); marks.append(((e - n) * S - ox, (e + n) * 0.5 * S - oy, text))
+    marks = hint_marks(); areas = area_marks()
     tiles = {}
     for j in range(math.ceil((H - OV) / ST)):
         for i in range(math.ceil((W - OV) / ST)):
             x0, y0 = i * ST, j * ST
             sl = content[int(y0 / f):int((y0 + T) / f) + 1, int(x0 / f):int((x0 + T) / f) + 1]
             if not sl.size or sl.mean() <= 0.02: continue
-            hints = [t for x, y, t in marks if x0 + 40 <= x <= x0 + T - 40 and y0 + 40 <= y <= y0 + T - 40]
-            tiles[f'{i}_{j}'] = dict(i=i, j=j, x0=x0, y0=y0, pas=(i + j) % 2, hints=hints, tries=[], status='pending')
+            tiles[f'{i}_{j}'] = dict(i=i, j=j, x0=x0, y0=y0, pas=(i + j) % 2, tries=[], status='pending', **tile_hints(x0, y0, marks, areas=areas))
+    if IMPORT:                                    # expansion: open sea needs no AI, finished tiles carry over
+        deep = np.abs(a - np.array([63, 143, 184])).sum(-1) < 12
+        for t in tiles.values():
+            sl = (slice(int(t['y0'] / f), int((t['y0'] + T) / f) + 1), slice(int(t['x0'] / f), int((t['x0'] + T) / f) + 1))
+            if deep[sl][content[sl]].mean() > 0.97: t['status'] = 'sea'
+        o0 = jload(os.environ.get('AI_IMPORT_META', 'out/meta.json'))['origin']
+        di, dj = (o0[0] - META['origin'][0]) // ST, (o0[1] - META['origin'][1]) // ST
+        n_imp = 0
+        for t0 in jload(f'{IMPORT}/state.json')['tiles'].values():
+            t = tiles.get(f"{t0['i'] + di}_{t0['j'] + dj}"); c0 = chosen(t0)
+            if t is None or c0 is None or t['status'] == 'sea': continue
+            t.update(status='accepted', imported=True, tries=[dict(c0, wave=wave_of(t0, c0))]); n_imp += 1
+        log(f"imported {n_imp} finished tiles from {IMPORT} (shift {di},{dj}); {sum(t['status'] == 'sea' for t in tiles.values())} open-sea tiles skipped")
     for k, t in sorted(tiles.items(), key=lambda kv: (kv[1]['j'], kv[1]['i'])):
-        if t['pas'] == 0: base_crop(t['x0'], t['y0'], T, T).save(f'{RUN}/inputs/{k}.png')
+        if t['pas'] != 0 or t['status'] != 'pending': continue
+        if IMPORT: t['border'] = border_input(k, t, tiles, f'{RUN}/inputs/{k}.png')   # finished neighbours in the border strips
+        else: base_crop(t['x0'], t['y0'], T, T).save(f'{RUN}/inputs/{k}.png')
     jsave(f'{RUN}/state.json', dict(tiles=tiles, jobs=[]))
     n0 = sum(t['pas'] == 0 for t in tiles.values())
     log(f'plan: {len(tiles)} tiles ({n0} pass 1, {len(tiles) - n0} pass 2), {sum(bool(t["hints"]) for t in tiles.values())} with landmark hints')
@@ -150,10 +219,20 @@ def style_ref():
 def client():
     return genai.Client(api_key=os.environ['GEMINI_API_KEY'])
 
+@lru_cache(maxsize=1)
+def refs():
+    """landmark text -> openly licensed reference photo (refs_x.py), as an inline image part"""
+    out = {}
+    for text, c in (jload(f'{RUN}/refs/credits.json') or {}).items():
+        buf = io.BytesIO(); Image.open(c['path']).convert('RGB').save(buf, 'JPEG', quality=90)
+        out[text] = (c['name'], {'inline_data': {'mime_type': 'image/jpeg', 'data': base64.b64encode(buf.getvalue()).decode()}})
+    return out
+
 def request_line(key, k, t, inp=None, border=None):
     prompt = ai_tile.PROMPT + '\n' + STYLE + '\n' + ANTI_COPY + '\n' + STANDING
     if t['hints']:
-        prompt += '\nThis tile contains ' + '; and '.join(t['hints']) + '. Draw them faithfully.'
+        prompt += ('\nThis tile contains these real places (positions approximate): ' + '; '.join(t['hints'])
+                   + '. Draw each one as described, where it stands in the first image.')
     border = t.get('border') if border is None else border
     if no_water(k, t):
         prompt += '\nThere is NO sea, river or pond anywhere in this tile; do not draw any water.'
@@ -163,18 +242,31 @@ def request_line(key, k, t, inp=None, border=None):
                    'flat placeholder, in the same rich detail.')
     buf = io.BytesIO(); Image.open(inp or f'{RUN}/inputs/{k}.png').save(buf, 'JPEG', quality=94, subsampling=0)
     img = {'inline_data': {'mime_type': 'image/jpeg', 'data': base64.b64encode(buf.getvalue()).decode()}}
+    photos = [refs()[x] for x in t.get('landmarks', []) if x in refs()][:2]
+    if photos:
+        prompt += ('\nThe images after the style reference are real photographs of ' + ' and '.join(n for n, _ in photos)
+                   + ', in that order. Use them only for each landmark\'s true shape, materials and colours; keep its position and size '
+                   'from the first image and draw it in the same isometric pixel-art style as the rest of the map, never as a photo.')
     return json.dumps({'key': key, 'request': {
-        'contents': [{'role': 'user', 'parts': [{'text': prompt}, img, style_ref()]}],
+        'contents': [{'role': 'user', 'parts': [{'text': prompt}, img, style_ref(), *[p for _, p in photos]]}],
         'generation_config': {'response_modalities': ['IMAGE'], 'image_config': {'aspect_ratio': '1:1', 'image_size': '2K'}}}})
+
+def spent(st): return sum(1 for t in st['tiles'].values() if not t.get('imported') for _ in t['tries']) * COST
+
+def over_cap(st, n):
+    if spent(st) + n * COST <= CAP: return False
+    log(f'spend cap ${CAP:.0f} reached (spent ~${spent(st):.0f}, next job ~${n * COST:.0f}); not submitting'); return True
 
 def submit(st, pas, rnd, limit=None):
     tiles = st['tiles']
     todo = [k for k, t in sorted(tiles.items()) if t['pas'] == pas and t['status'] == 'pending' and len(t['tries']) == rnd]
     if limit: todo = sorted(todo, key=lambda k: not tiles[k]['hints'])[:limit]
+    if ONLY: todo = [k for k in todo if k in ONLY]
     if not todo: return 0
     c = client()
     for n, s in enumerate(range(0, len(todo), JOB_MAX)):
         part = todo[s:s + JOB_MAX]
+        if over_cap(st, len(part)): return s
         path = f'{RUN}/batch_p{pas + 1}_r{rnd + 1}_{n}.jsonl'
         with open(path, 'w') as fh:
             for k in part: fh.write(request_line(f'{k}|{rnd}', k, tiles[k]) + '\n')
@@ -185,7 +277,7 @@ def submit(st, pas, rnd, limit=None):
                 job = c.batches.create(model=MODEL, src=f.name, config={'display_name': f'chennai-p{pas + 1}-r{rnd + 1}-{n}'}); break
             except Exception as ex:
                 log(f'create failed ({str(ex)[:160]}), waiting for running jobs'); wait(st, quiet=True); time.sleep(120)
-        st['jobs'].append(dict(name=job.name, pas=pas, rnd=rnd, keys=part, state='SUBMITTED', file=path))
+        st['jobs'].append(dict(name=job.name, pas=pas, rnd=rnd, keys=part, state='SUBMITTED', file=path, src=f.name))
         for k in part: tiles[k]['tries'].append(dict(job=job.name))
         jsave(f'{RUN}/state.json', st)
         log(f'submitted {job.name} with {len(part)} tiles')
@@ -223,6 +315,15 @@ def collect(st, job, j):
     idx = job.get('idx') or {k: job['rnd'] for k in job['keys']}
     ok = sum(1 for k in job['keys'] if tiles[k]['tries'][idx[k]].get('check', {}).get('ok'))
     log(f"collected {job['name']}: {len(lines)} results, {ok}/{len(job['keys'])} passed checks")
+    if IMPORT:                                   # expansion runs keep only the extracted PNGs, not the raw downloads / uploads
+        for f in (rp, job.get('file')):
+            if f and os.path.exists(f): os.remove(f)
+
+def drop_upload(c, job):
+    """free Gemini file storage (20 GB cap) once a job no longer needs its input"""
+    if not job.get('src'): return
+    try: c.files.delete(name=job.pop('src'))
+    except Exception as ex: log(f"could not delete input of {job['name']}: {str(ex)[:120]}")
 
 def wait(st, quiet=False):
     c = client()
@@ -230,16 +331,17 @@ def wait(st, quiet=False):
         open_jobs = [j for j in st['jobs'] if j['state'] not in ('COLLECTED', 'DEAD')]
         if not open_jobs: return
         for job in open_jobs:
-            j = c.batches.get(name=job['name']); s = j.state.name
+            try: j = c.batches.get(name=job['name']); s = j.state.name
+            except Exception as ex: log(f"status check failed for {job['name']} ({str(ex)[:100]}), retrying"); continue
             if s != job['state']:
                 job['state'] = s; jsave(f'{RUN}/state.json', st); log(f"{job['name']}: {s}")
             if s in ('JOB_STATE_SUCCEEDED', 'JOB_STATE_PARTIALLY_SUCCEEDED'):
-                collect(st, job, j); jsave(f'{RUN}/state.json', st)
+                collect(st, job, j); drop_upload(c, job); jsave(f'{RUN}/state.json', st)
             elif s in ('JOB_STATE_FAILED', 'JOB_STATE_CANCELLED', 'JOB_STATE_EXPIRED'):
                 log(f"{job['name']} ended {s}: {j.error}"); job['state'] = 'DEAD'
                 idx = job.get('idx') or {k: job['rnd'] for k in job['keys']}
                 for k in job['keys']: st['tiles'][k]['tries'][idx[k]]['error'] = s
-                jsave(f'{RUN}/state.json', st)
+                drop_upload(c, job); jsave(f'{RUN}/state.json', st)
         if quiet: return
         time.sleep(60)
 
@@ -256,8 +358,8 @@ def run(limit=None):
             if n: log(f'pass {pas + 1} round {rnd + 1}: {n} tiles submitted')
             wait(st)
         left = [k for k, t in st['tiles'].items() if t['pas'] == pas and t['status'] == 'pending']
-        if left and not limit: log(f'pass {pas + 1}: {len(left)} tiles still pending'); return
-        if limit: log('limit set: stopping after pass 1 sample'); return
+        if left and not (limit or ONLY): log(f'pass {pas + 1}: {len(left)} tiles still pending'); return
+        if limit or ONLY: log('sample run: stopping after pass 1'); return
     log('both passes complete')
 
 # ---------------------------------------------------------------- stitch
@@ -298,6 +400,32 @@ def seam_mask(k, t, tiles):
 def mask_path(k, t):
     return f"{RUN}/masks/{k}_{t['tries'].index(chosen(t))}.png"
 
+def match_neighbours(tiles, iters=400, lam=0.05):
+    """per-tile RGB gains that make neighbouring tiles agree where they overlap (the Isometric SF colour correction)"""
+    from ai_checks import is_water
+    keys = [k for k, t in tiles.items() if chosen(t)]; idx = {k: n for n, k in enumerate(keys)}; o = OV * 256 // T
+    with ThreadPoolExecutor(8) as ex:
+        sm = dict(zip(keys, ex.map(lambda k: np.asarray(Image.open(chosen(tiles[k])['path']).resize((256, 256), Image.BOX)).astype(np.float32), keys)))
+    I, J, D, Wt = [], [], [], []
+    for k in keys:
+        t = tiles[k]
+        for di, dj in ((1, 0), (0, 1)):
+            nb = f"{t['i'] + di}_{t['j'] + dj}"
+            if nb not in sm: continue
+            a, b = (sm[k][:, 256 - o:], sm[nb][:, :o]) if di else (sm[k][256 - o:, :], sm[nb][:o, :])
+            m = ~(is_water(a) | is_water(b)) & (np.abs(a - OFFMAP).sum(-1) > 12) & (np.abs(b - OFFMAP).sum(-1) > 12)
+            if m.sum() < 300: continue
+            I.append(idx[k]); J.append(idx[nb]); D.append(np.log(b[m].mean(0) + 1) - np.log(a[m].mean(0) + 1)); Wt.append(min(m.sum(), 4000) / 4000)
+    I, J, D, Wt = np.array(I), np.array(J), np.array(D), np.array(Wt)[:, None]
+    g = np.zeros((len(keys), 3))
+    for _ in range(iters):                        # Jacobi relaxation of  g_a - g_b = log(b) - log(a), pulled weakly towards 1
+        num = np.zeros_like(g); den = np.full((len(keys), 1), lam)
+        np.add.at(num, I, Wt * (g[J] + D)); np.add.at(den, I, Wt)
+        np.add.at(num, J, Wt * (g[I] - D)); np.add.at(den, J, Wt)
+        g = num / den
+    log(f'colour matching: {len(I)} overlaps between {len(keys)} tiles')
+    return {k: np.clip(np.exp(g[n]), 0.85, 1.15) for k, n in idx.items()}
+
 def stitch():
     st = jload(f'{RUN}/state.json'); tiles = st['tiles']
     os.makedirs(f'{RUN}/masks', exist_ok=True); os.makedirs(f'{OUT}/chunks', exist_ok=True)
@@ -312,11 +440,13 @@ def stitch():
         return (land.mean(0) if len(land) > 2000 else None), (water.mean(0) if len(water) > 2000 else None)
     tones = {k: tone(t) for k, t in tiles.items() if chosen(t)}
     gains = {}
-    for i, name in ((0, 'land'), (1, 'water')):
+    for i, name in ((1, 'water'),):
         target = np.median(np.array([v[i] for v in tones.values() if v[i] is not None]), 0)
         for k, v in tones.items():
             gains.setdefault(k, [np.ones(3), np.ones(3)])[i] = np.clip(1 + 0.8 * (target / v[i] - 1), 0.82, 1.18) if v[i] is not None else np.ones(3)
         log(f'{name} tone target {target.round(1)}, gain spread {np.std([g[i] for g in gains.values()], 0).round(3)}')
+    for k, g in match_neighbours(tiles).items(): gains[k][0] = g
+    log(f"land: per-tile neighbour matching, gain spread {np.std([g[0] for g in gains.values()], 0).round(3)}")
     def load(k, t):
         img = np.asarray(Image.open(chosen(t)['path'])).astype(np.float32)
         w = np.asarray(Image.fromarray((is_water(img) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(6))).astype(np.float32)[..., None] / 255
@@ -331,7 +461,7 @@ def stitch():
         base = base_crop(X0 // UP, Y0 // UP, C // UP, C // UP).resize((C, C), Image.NEAREST)
         canvas = np.asarray(base).astype(np.float32); off = np.all(canvas == np.array(OFFMAP, np.float32), -1)
         acc = np.zeros((C, C, 3), np.float32); ws = np.zeros((C, C, 1), np.float32)
-        near = [(k, t) for k, t in tiles.items() if chosen(t) and t['x0'] * UP < X0 + C and t['x0'] * UP + N > X0 and t['y0'] * UP < Y0 + C and t['y0'] * UP + N > Y0]
+        near = by_chunk.get(key, [])
         def window(t):
             tx, ty = t['x0'] * UP - X0, t['y0'] * UP - Y0
             return (slice(max(0, ty), min(C, ty + N)), slice(max(0, tx), min(C, tx + N))), (slice(max(0, -ty), min(N, C - ty)), slice(max(0, -tx), min(N, C - tx)))
@@ -356,7 +486,15 @@ def stitch():
         canvas[off] = OFFMAP
         Image.fromarray(canvas.clip(0, 255).astype(np.uint8)).save(f'{OUT}/chunks/{cx}_{cy}.png', compress_level=1)
         return key
-    keys = [(cx, cy) for cx in range(math.ceil(W / C)) for cy in range(math.ceil(H / C))]
+    by_chunk = {}
+    for k, t in tiles.items():
+        if not chosen(t): continue
+        for cx in range(t['x0'] * UP // C, (t['x0'] * UP + N - 1) // C + 1):
+            for cy in range(t['y0'] * UP // C, (t['y0'] * UP + N - 1) // C + 1): by_chunk.setdefault((cx, cy), []).append((k, t))
+    keys = sorted({(cx, cy) for bx, by in ((int(a), int(b)) for a, b in (os.path.basename(f)[:-4].split('_') for f in os.listdir(f'{BASE}/chunks')))
+                   for cx in range(bx * META['chunk'] * UP // C, ((bx + 1) * META['chunk'] * UP - 1) // C + 1)
+                   for cy in range(by * META['chunk'] * UP // C, ((by + 1) * META['chunk'] * UP - 1) // C + 1)})
+    log(f'{len(keys)} output chunks with content')
     with ThreadPoolExecutor(6) as ex:
         for n, _ in enumerate(ex.map(one, keys), 1):
             if n % 50 == 0: log(f'stitched {n}/{len(keys)} chunks')
@@ -382,12 +520,13 @@ def redo(attempts=3, waves=((2, 0), (3, 1))):
     for wave, pas in waves:
         for a in range(attempts):
             wait(st)
-            keys = [k for k, t in sorted(tiles.items()) if t['pas'] == pas and chosen(t) and (not chosen(t)['check']['ok'] or t.get('force_redo'))
+            keys = [k for k, t in sorted(tiles.items()) if t['pas'] == pas and chosen(t) and not t.get('imported') and (not chosen(t)['check']['ok'] or t.get('force_redo'))
                     and sum(1 for x in t['tries'] if x.get('wave') == wave) == a]
             if not keys: break
             log(f'redo wave {wave} attempt {a + 1}: {len(keys)} tiles')
             for n, s0 in enumerate(range(0, len(keys), JOB_MAX)):
                 part = keys[s0:s0 + JOB_MAX]; path = f'{RUN}/batch_w{wave}_a{a + 1}_{n}.jsonl'; idx = {}
+                if over_cap(st, len(part)): return
                 with open(path, 'w') as fh:
                     for k in part:
                         t = tiles[k]; ip = f'{RUN}/inputs/{k}_w{wave}a{a}.png'; border = border_input(k, t, tiles, ip)
@@ -397,7 +536,7 @@ def redo(attempts=3, waves=((2, 0), (3, 1))):
                 f = c.files.upload(file=path, config=types.UploadFileConfig(display_name=os.path.basename(path), mime_type='jsonl'))
                 job = c.batches.create(model=MODEL, src=f.name, config={'display_name': f'chennai-w{wave}-a{a + 1}-{n}'})
                 for k in part: tiles[k]['tries'][idx[k]]['job'] = job.name
-                st['jobs'].append(dict(name=job.name, pas=pas, rnd=None, idx=idx, keys=part, state='SUBMITTED', file=path))
+                st['jobs'].append(dict(name=job.name, pas=pas, rnd=None, idx=idx, keys=part, state='SUBMITTED', file=path, src=f.name))
                 jsave(f'{RUN}/state.json', st); log(f'submitted {job.name} with {len(part)} tiles')
             wait(st)
     left = sum(1 for t in tiles.values() if chosen(t) and not chosen(t)['check']['ok'])
@@ -439,8 +578,9 @@ def status():
     for j in st['jobs']: print(j['name'], j['state'], f"pass {j['pas'] + 1} round {j['rnd'] + 1}", len(j['keys']))
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('cmd'); ap.add_argument('--limit', type=int)
+    ap = argparse.ArgumentParser(); ap.add_argument('cmd'); ap.add_argument('--limit', type=int); ap.add_argument('--only')
     a = ap.parse_args(); os.makedirs(RUN, exist_ok=True)
+    if a.only: ONLY.update(open(a.only).read().split())
     {'plan': plan, 'run': lambda: run(a.limit), 'stitch': stitch, 'status': status, 'recheck': recheck, 'redo': redo,
      'polish': lambda: redo(waves=((4, 0), (5, 1))), 'surface': full_surface_check,
-     'polish2': lambda: redo(waves=((6, 0), (7, 1)))}[a.cmd]()
+     'polish2': lambda: redo(waves=((6, 0), (7, 1))), 'hints': refresh_hints}[a.cmd]()

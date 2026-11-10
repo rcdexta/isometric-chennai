@@ -1,0 +1,531 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-10T07:44:17+00:00",
+  "title": "Design System: Isometric Chennai",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Charcoal",
+        "canonical": "#201e1c",
+        "tonalRamp": [
+          "#131211",
+          "#201e1c",
+          "#2a2724",
+          "#3a3530",
+          "#4a443d",
+          "#6b645b",
+          "#a39b8f",
+          "#e2ddd5"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Charcoal Raised",
+        "canonical": "#2a2724",
+        "tonalRamp": [
+          "#131211",
+          "#201e1c",
+          "#2a2724",
+          "#3a3530",
+          "#4a443d",
+          "#6b645b",
+          "#a39b8f",
+          "#e2ddd5"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Charcoal Hover",
+        "canonical": "#3a3530",
+        "tonalRamp": [
+          "#131211",
+          "#201e1c",
+          "#2a2724",
+          "#3a3530",
+          "#4a443d",
+          "#6b645b",
+          "#a39b8f",
+          "#e2ddd5"
+        ]
+      },
+      "chrome": {
+        "role": "neutral",
+        "displayName": "Charcoal Chrome",
+        "canonical": "rgba(32, 30, 28, .94)",
+        "tonalRamp": [
+          "#131211",
+          "#201e1c",
+          "#2a2724",
+          "#3a3530",
+          "#4a443d",
+          "#6b645b",
+          "#a39b8f",
+          "#e2ddd5"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Cream Hairline",
+        "canonical": "rgba(241, 232, 210, .14)",
+        "tonalRamp": [
+          "#2a271f",
+          "#4a4537",
+          "#6d6652",
+          "#928a73",
+          "#b7ae96",
+          "#d5cdb6",
+          "#f1e8d2",
+          "#faf6ec"
+        ]
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "Cream",
+        "canonical": "#f1e8d2",
+        "tonalRamp": [
+          "#2a271f",
+          "#4a4537",
+          "#6d6652",
+          "#928a73",
+          "#b7ae96",
+          "#d5cdb6",
+          "#f1e8d2",
+          "#faf6ec"
+        ]
+      },
+      "cream-2": {
+        "role": "neutral",
+        "displayName": "Cream Muted",
+        "canonical": "rgba(241, 232, 210, .72)",
+        "tonalRamp": [
+          "#2a271f",
+          "#4a4537",
+          "#6d6652",
+          "#928a73",
+          "#b7ae96",
+          "#d5cdb6",
+          "#f1e8d2",
+          "#faf6ec"
+        ]
+      },
+      "cream-3": {
+        "role": "neutral",
+        "displayName": "Cream Faint",
+        "canonical": "rgba(241, 232, 210, .5)",
+        "tonalRamp": [
+          "#2a271f",
+          "#4a4537",
+          "#6d6652",
+          "#928a73",
+          "#b7ae96",
+          "#d5cdb6",
+          "#f1e8d2",
+          "#faf6ec"
+        ]
+      },
+      "terra": {
+        "role": "secondary",
+        "displayName": "Terracotta",
+        "canonical": "#c8452d",
+        "tonalRamp": [
+          "#2e100a",
+          "#521c11",
+          "#7a2a1a",
+          "#a33723",
+          "#c8452d",
+          "#d9573e",
+          "#e9a596",
+          "#f6d8d0"
+        ]
+      },
+      "terra-2": {
+        "role": "secondary",
+        "displayName": "Terracotta Lift",
+        "canonical": "#d9573e",
+        "tonalRamp": [
+          "#2e100a",
+          "#521c11",
+          "#7a2a1a",
+          "#a33723",
+          "#c8452d",
+          "#d9573e",
+          "#e9a596",
+          "#f6d8d0"
+        ]
+      },
+      "terra-ink": {
+        "role": "secondary",
+        "displayName": "Terracotta Paper",
+        "canonical": "#fff8ec",
+        "tonalRamp": [
+          "#2a271f",
+          "#4a4537",
+          "#6d6652",
+          "#928a73",
+          "#b7ae96",
+          "#d5cdb6",
+          "#f1e8d2",
+          "#faf6ec"
+        ]
+      },
+      "green": {
+        "role": "primary",
+        "displayName": "Street-Board Green",
+        "canonical": "#2d6a4f",
+        "tonalRamp": [
+          "#0f241b",
+          "#1a3d2e",
+          "#224f3b",
+          "#2d6a4f",
+          "#347a5b",
+          "#5f9a7e",
+          "#9cc4b0",
+          "#d8ebe1"
+        ]
+      },
+      "sign-ink": {
+        "role": "primary",
+        "displayName": "Board Lettering",
+        "canonical": "#fffaf0",
+        "tonalRamp": [
+          "#2a271f",
+          "#4a4537",
+          "#6d6652",
+          "#928a73",
+          "#b7ae96",
+          "#d5cdb6",
+          "#f1e8d2",
+          "#faf6ec"
+        ]
+      },
+      "gold": {
+        "role": "tertiary",
+        "displayName": "Marigold Gold",
+        "canonical": "#e9c46a",
+        "tonalRamp": [
+          "#3a2d0c",
+          "#614b14",
+          "#8c6c1f",
+          "#b8902f",
+          "#e9c46a",
+          "#efd38f",
+          "#f5e3b6",
+          "#fbf3df"
+        ]
+      },
+      "map-ground": {
+        "role": "neutral",
+        "displayName": "Map Ground",
+        "canonical": "#cfc9bc",
+        "tonalRamp": [
+          "#131211",
+          "#201e1c",
+          "#2a2724",
+          "#3a3530",
+          "#4a443d",
+          "#6b645b",
+          "#a39b8f",
+          "#e2ddd5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "logotype": {
+        "displayName": "Logotype",
+        "purpose": "Silkscreen 400 at 16px in the top-left chip only; multiples of 8px keep its grid."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Tamil line of the signboard card; Tamil Display via unicode-range."
+      },
+      "sign-label": {
+        "displayName": "Sign Label",
+        "purpose": "Uppercase English line under the Tamil on the signboard."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Dock titles, with a gold Tamil gloss beneath."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Place names in lists and results."
+      },
+      "body-long": {
+        "displayName": "Body Long",
+        "purpose": "Place blurbs and About prose."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text; lining figures."
+      },
+      "group-heading": {
+        "displayName": "Group Heading",
+        "purpose": "Places category and About section headings, followed by a Tamil gloss."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Tool labels under icons."
+      },
+      "sign-caption": {
+        "displayName": "Sign Caption",
+        "purpose": "Tamil line of a thumbnail caption board."
+      }
+    },
+    "fonts": [
+      {
+        "family": "Tamil Display",
+        "source": "Baloo Thambi 2",
+        "weights": "400-800",
+        "unicodeRange": "Tamil (U+0B82-0BFA plus danda, ZWJ/ZWNJ, rupee, dotted circle)"
+      },
+      {
+        "family": "Tamil Text",
+        "source": "Mukta Malar",
+        "weights": "400, 600, 700",
+        "unicodeRange": "Tamil"
+      },
+      {
+        "family": "Latin Text",
+        "source": "Hind Madurai",
+        "weights": "400, 600, 700",
+        "unicodeRange": "Latin basic and punctuation"
+      },
+      {
+        "family": "Pixel",
+        "source": "Silkscreen",
+        "weights": "400 (700 is loaded but unused)",
+        "unicodeRange": "Latin; logotype only"
+      }
+    ],
+    "shadows": [
+      {
+        "name": "lift",
+        "value": "0 8px 24px rgba(10, 9, 8, .32), 0 1px 3px rgba(10, 9, 8, .38)",
+        "purpose": "Every floating chip, pill, panel, navigator, toast and spot label."
+      },
+      {
+        "name": "pin-drop",
+        "value": "0 3px 8px rgba(10, 9, 8, .4)",
+        "purpose": "Map pin boards over the art."
+      },
+      {
+        "name": "board-drop",
+        "value": "0 6px 16px rgba(10, 9, 8, .3)",
+        "purpose": "Signboard card only. No hard offset shadows anywhere."
+      },
+      {
+        "name": "live-pulse",
+        "value": "0 0 0 0 rgba(233, 196, 106, .55) to 0 0 0 7px rgba(233, 196, 106, 0)",
+        "purpose": "Live-count dot (2.4s, infinite) and search spot dot (1.2s, twice)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "The only easing curve."
+      },
+      {
+        "name": "state",
+        "value": "0.2s",
+        "purpose": "Hover and press: tools, pins."
+      },
+      {
+        "name": "fade",
+        "value": "0.25s",
+        "purpose": "Toast and dock opacity; thumbnail lift."
+      },
+      {
+        "name": "move",
+        "value": "0.35s",
+        "purpose": "Dock slide, strip reflow, toast slide."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation and transition none",
+        "purpose": "prefers-reduced-motion removes all motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "search-fold",
+        "value": "1180px",
+        "purpose": "Search pill folds into a Search tool; while searching it drops below the toolbar (top 76px, up to 380px), results at 136px."
+      },
+      {
+        "name": "compact",
+        "value": "1100px",
+        "purpose": "Navigator removed; credit moves under the toolbar."
+      },
+      {
+        "name": "labels-off",
+        "value": "960px",
+        "purpose": "Tool labels hide; tools 42px."
+      },
+      {
+        "name": "zoom-off",
+        "value": "900px",
+        "purpose": "Out and In tools hide."
+      },
+      {
+        "name": "phone",
+        "value": "720px",
+        "purpose": "Bottom tool bar, full-width search on demand, dock becomes bottom sheet, 124px thumbnails, gap 10px."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Logotype Chip",
+      "kind": "custom",
+      "refersTo": "logo-chip",
+      "description": "Pixel wordmark with the Tamil city name in gold; links to the whole map.",
+      "html": "<a class=\"ds-logo\" href=\"#\"><span class=\"ds-logo-en\">Isometric Chennai</span><span class=\"ds-logo-ta\" lang=\"ta\">சென்னை</span></a>",
+      "css": ":host{--ink:#201e1c;--ink-2:#2a2724;--ink-3:#3a3530;--line:rgba(241,232,210,.14);--cream:#f1e8d2;--cream-2:rgba(241,232,210,.72);--cream-3:rgba(241,232,210,.5);--terra:#c8452d;--terra-2:#d9573e;--green:#2d6a4f;--gold:#e9c46a;--chrome:rgba(32,30,28,.94);--lift:0 8px 24px rgba(10,9,8,.32),0 1px 3px rgba(10,9,8,.38);--f-text:'Tamil Text','Latin Text','Hind Madurai',system-ui,sans-serif;--f-sign:'Tamil Display','Latin Text','Hind Madurai',system-ui,sans-serif;--f-pixel:'Pixel','Latin Text',monospace;--ease:cubic-bezier(.16,1,.3,1);} .ds-logo{background:var(--chrome);border:1px solid var(--line);box-shadow:var(--lift);color:var(--cream);font:400 14px/1.45 var(--f-text);display:inline-flex;align-items:baseline;gap:10px;padding:9px 14px 8px;border-radius:12px;text-decoration:none;} .ds-logo-en{font:400 16px/1 var(--f-pixel);letter-spacing:0;text-transform:uppercase;} .ds-logo-ta{font:600 17px/1 var(--f-sign);color:var(--gold);} .ds-logo:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}"
+    },
+    {
+      "name": "Visitor Pill",
+      "kind": "custom",
+      "refersTo": "presence-pill",
+      "description": "Status pill showing live and total counts at once in Indian digit grouping; gold pulsing dot while anyone is live. Hidden without a real endpoint.",
+      "html": "<div class=\"ds-presence ds-live\" role=\"status\"><i class=\"ds-dot\"></i><span><b>12</b> here now <i class=\"ds-sep\">·</i> <b>1,23,456</b> visitors</span></div>",
+      "css": ":host{--ink:#201e1c;--ink-2:#2a2724;--ink-3:#3a3530;--line:rgba(241,232,210,.14);--cream:#f1e8d2;--cream-2:rgba(241,232,210,.72);--cream-3:rgba(241,232,210,.5);--terra:#c8452d;--terra-2:#d9573e;--green:#2d6a4f;--gold:#e9c46a;--chrome:rgba(32,30,28,.94);--lift:0 8px 24px rgba(10,9,8,.32),0 1px 3px rgba(10,9,8,.38);--f-text:'Tamil Text','Latin Text','Hind Madurai',system-ui,sans-serif;--f-sign:'Tamil Display','Latin Text','Hind Madurai',system-ui,sans-serif;--f-pixel:'Pixel','Latin Text',monospace;--ease:cubic-bezier(.16,1,.3,1);} .ds-presence{background:var(--chrome);border:1px solid var(--line);box-shadow:var(--lift);font:400 13px/1.45 var(--f-text);display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px 0 10px;border-radius:999px;color:var(--cream-2);font-variant-numeric:tabular-nums;} .ds-presence b{color:var(--cream);font-weight:700;} .ds-dot{width:8px;height:8px;border-radius:50%;background:var(--cream-3);} .ds-live .ds-dot{background:var(--gold);animation:ds-live 2.4s var(--ease) infinite;} .ds-sep{color:var(--cream-3);font-style:normal;} @keyframes ds-live{0%{box-shadow:0 0 0 0 rgba(233,196,106,.55);}70%,100%{box-shadow:0 0 0 7px rgba(233,196,106,0);}}"
+    },
+    {
+      "name": "Search Pill",
+      "kind": "input",
+      "refersTo": "search-pill",
+      "description": "Always-visible search for places, streets or lat, long; gold-tinted border on focus.",
+      "html": "<form class=\"ds-search\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input type=\"search\" placeholder=\"A place, a street or lat, long\"><kbd>/</kbd></form>",
+      "css": ":host{--ink:#201e1c;--ink-2:#2a2724;--ink-3:#3a3530;--line:rgba(241,232,210,.14);--cream:#f1e8d2;--cream-2:rgba(241,232,210,.72);--cream-3:rgba(241,232,210,.5);--terra:#c8452d;--terra-2:#d9573e;--green:#2d6a4f;--gold:#e9c46a;--chrome:rgba(32,30,28,.94);--lift:0 8px 24px rgba(10,9,8,.32),0 1px 3px rgba(10,9,8,.38);--f-text:'Tamil Text','Latin Text','Hind Madurai',system-ui,sans-serif;--f-sign:'Tamil Display','Latin Text','Hind Madurai',system-ui,sans-serif;--f-pixel:'Pixel','Latin Text',monospace;--ease:cubic-bezier(.16,1,.3,1);} .ds-search{background:var(--chrome);border:1px solid var(--line);box-shadow:var(--lift);color:var(--cream);font:400 14px/1.45 var(--f-text);display:flex;align-items:center;gap:8px;width:300px;height:52px;padding:0 12px 0 16px;border-radius:999px;} .ds-i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;} .ds-search input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:var(--cream);font:400 15px var(--f-text);} .ds-search input::placeholder{color:var(--cream-2);} .ds-search kbd{font:600 11px/1 var(--f-text);color:var(--cream-3);border:1px solid var(--line);border-radius:5px;padding:3px 6px;} .ds-search:focus-within{border-color:rgba(233,196,106,.55);} .ds-search:focus-within kbd{visibility:hidden;}"
+    },
+    {
+      "name": "Tool Pill",
+      "kind": "nav",
+      "refersTo": "tool-pill",
+      "description": "Labelled icon tools in hairline-separated groups; pressed tools turn terracotta.",
+      "html": "<nav class=\"ds-tools\"><button class=\"ds-tool\" aria-pressed=\"true\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01\"/></svg><span>Places</span></button><i class=\"ds-sep\"></i><button class=\"ds-tool\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg><span>Out</span></button><button class=\"ds-tool\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5v14\"/></svg><span>In</span></button><i class=\"ds-sep\"></i><button class=\"ds-tool\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"m8.6 13.5 6.8 4M15.4 6.5l-6.8 4\"/></svg><span>Share</span></button><button class=\"ds-tool\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4M12 8h.01\"/></svg><span>About</span></button></nav>",
+      "css": ":host{--ink:#201e1c;--ink-2:#2a2724;--ink-3:#3a3530;--line:rgba(241,232,210,.14);--cream:#f1e8d2;--cream-2:rgba(241,232,210,.72);--cream-3:rgba(241,232,210,.5);--terra:#c8452d;--terra-2:#d9573e;--green:#2d6a4f;--gold:#e9c46a;--chrome:rgba(32,30,28,.94);--lift:0 8px 24px rgba(10,9,8,.32),0 1px 3px rgba(10,9,8,.38);--f-text:'Tamil Text','Latin Text','Hind Madurai',system-ui,sans-serif;--f-sign:'Tamil Display','Latin Text','Hind Madurai',system-ui,sans-serif;--f-pixel:'Pixel','Latin Text',monospace;--ease:cubic-bezier(.16,1,.3,1);} .ds-tools{background:var(--chrome);border:1px solid var(--line);box-shadow:var(--lift);color:var(--cream);font:400 14px/1.45 var(--f-text);display:inline-flex;align-items:stretch;height:52px;padding:3px;border-radius:16px;} .ds-i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;} .ds-tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:52px;padding:0 6px;border:0;border-radius:12px;background:none;cursor:pointer;color:var(--cream-2);font:600 10.5px/1 var(--f-text);letter-spacing:.01em;transition:background .2s var(--ease),color .2s var(--ease);} .ds-tool:hover{background:var(--ink-3);color:var(--cream);} .ds-tool[aria-pressed=true]{background:var(--terra);color:#fff8ec;} .ds-tool[aria-pressed=true]:hover{background:var(--terra-2);} .ds-tool:focus-visible{outline:2px solid var(--gold);outline-offset:2px;} .ds-sep{width:1px;margin:9px 3px;background:var(--line);}"
+    },
+    {
+      "name": "Street-Name Signboard",
+      "kind": "custom",
+      "refersTo": "street-sign",
+      "description": "The signature: green enamel board, cream inner rule, Tamil above English, cream number plate. Heads every place card.",
+      "html": "<div class=\"ds-sign\"><span class=\"ds-num\">18</span><span class=\"ds-sign-t\"><span class=\"ds-sign-ta\" lang=\"ta\">கபாலீஸ்வரர் கோயில்</span><span class=\"ds-sign-en\">Kapaleeshwarar Temple</span></span></div>",
+      "css": ":host{--ink:#201e1c;--ink-2:#2a2724;--ink-3:#3a3530;--line:rgba(241,232,210,.14);--cream:#f1e8d2;--cream-2:rgba(241,232,210,.72);--cream-3:rgba(241,232,210,.5);--terra:#c8452d;--terra-2:#d9573e;--green:#2d6a4f;--gold:#e9c46a;--chrome:rgba(32,30,28,.94);--lift:0 8px 24px rgba(10,9,8,.32),0 1px 3px rgba(10,9,8,.38);--f-text:'Tamil Text','Latin Text','Hind Madurai',system-ui,sans-serif;--f-sign:'Tamil Display','Latin Text','Hind Madurai',system-ui,sans-serif;--f-pixel:'Pixel','Latin Text',monospace;--ease:cubic-bezier(.16,1,.3,1);} .ds-sign{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:8px;background:var(--green);outline:1.5px solid var(--cream);outline-offset:-6px;box-shadow:0 6px 16px rgba(10,9,8,.3);max-width:340px;} .ds-num{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 5px;border-radius:5px;background:var(--cream);color:var(--green);font:700 15px/1 var(--f-text);font-variant-numeric:tabular-nums;flex:none;} .ds-sign-t{display:flex;flex-direction:column;gap:3px;min-width:0;} .ds-sign-ta{font:600 20px/1.25 var(--f-sign);color:#fffaf0;} .ds-sign-en{font:700 13px/1.2 var(--f-text);letter-spacing:.07em;text-transform:uppercase;color:var(--cream);}"
+    },
+    {
+      "name": "Map Pin",
+      "kind": "custom",
+      "refersTo": "map-pin",
+      "description": "Numbered board on a cream stem whose tip marks the spot; always on, decluttered by priority at each zoom; the current place grows and turns gold.",
+      "html": "<div class=\"ds-row\"><div class=\"ds-pin\"><span class=\"ds-b\">17</span><i></i></div><div class=\"ds-pin ds-on\"><span class=\"ds-b\">18</span><i></i></div></div>",
+      "css": ":host{--ink:#201e1c;--ink-2:#2a2724;--ink-3:#3a3530;--line:rgba(241,232,210,.14);--cream:#f1e8d2;--cream-2:rgba(241,232,210,.72);--cream-3:rgba(241,232,210,.5);--terra:#c8452d;--terra-2:#d9573e;--green:#2d6a4f;--gold:#e9c46a;--chrome:rgba(32,30,28,.94);--lift:0 8px 24px rgba(10,9,8,.32),0 1px 3px rgba(10,9,8,.38);--f-text:'Tamil Text','Latin Text','Hind Madurai',system-ui,sans-serif;--f-sign:'Tamil Display','Latin Text','Hind Madurai',system-ui,sans-serif;--f-pixel:'Pixel','Latin Text',monospace;--ease:cubic-bezier(.16,1,.3,1);} .ds-row{display:flex;gap:24px;align-items:flex-end;padding:16px;background:#cfc9bc;} .ds-pin{display:flex;flex-direction:column;align-items:center;cursor:pointer;transform-origin:50% 100%;transition:transform .2s var(--ease);} .ds-b{display:grid;place-items:center;min-width:28px;height:24px;padding:0 6px;border-radius:5px;background:var(--green);color:var(--cream);font:700 12.5px/1 var(--f-text);outline:1px solid var(--cream);outline-offset:-3px;box-shadow:0 3px 8px rgba(10,9,8,.4);font-variant-numeric:tabular-nums;} .ds-pin i{display:block;width:2px;height:8px;background:var(--cream);box-shadow:0 1px 2px rgba(10,9,8,.5);} .ds-pin:hover{transform:scale(1.15);} .ds-on{transform:scale(1.25);} .ds-on .ds-b{background:var(--gold);color:var(--ink);outline-color:var(--ink);}"
+    },
+    {
+      "name": "Place List Row",
+      "kind": "card",
+      "refersTo": "list-row",
+      "description": "Dock list item: number plate, name over Tamil, area at the right.",
+      "html": "<div class=\"ds-panel\"><button class=\"ds-pl\"><span class=\"ds-num\">18</span><span class=\"ds-t\"><b>Kapaleeshwarar Temple</b><span lang=\"ta\">கபாலீஸ்வரர் கோயில்</span></span><span class=\"ds-area\">Mylapore</span></button></div>",
+      "css": ":host{--ink:#201e1c;--ink-2:#2a2724;--ink-3:#3a3530;--line:rgba(241,232,210,.14);--cream:#f1e8d2;--cream-2:rgba(241,232,210,.72);--cream-3:rgba(241,232,210,.5);--terra:#c8452d;--terra-2:#d9573e;--green:#2d6a4f;--gold:#e9c46a;--chrome:rgba(32,30,28,.94);--lift:0 8px 24px rgba(10,9,8,.32),0 1px 3px rgba(10,9,8,.38);--f-text:'Tamil Text','Latin Text','Hind Madurai',system-ui,sans-serif;--f-sign:'Tamil Display','Latin Text','Hind Madurai',system-ui,sans-serif;--f-pixel:'Pixel','Latin Text',monospace;--ease:cubic-bezier(.16,1,.3,1);} .ds-panel{background:var(--chrome);border:1px solid var(--line);box-shadow:var(--lift);color:var(--cream);font:400 14px/1.45 var(--f-text);width:360px;padding:14px 18px;border-radius:16px;} .ds-pl{display:flex;align-items:center;gap:12px;width:calc(100% + 16px);padding:8px;margin:0 -8px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;} .ds-pl:hover,.ds-pl:focus-visible{background:var(--ink-3);} .ds-pl:focus-visible{outline:2px solid var(--gold);outline-offset:2px;} .ds-num{display:inline-grid;place-items:center;min-width:26px;height:24px;padding:0 5px;border-radius:5px;background:var(--green);color:var(--cream);font:700 12.5px/1 var(--f-text);outline:1px solid rgba(241,232,210,.9);outline-offset:-3px;font-variant-numeric:tabular-nums;flex:none;} .ds-t{display:flex;flex-direction:column;min-width:0;flex:1;} .ds-t b{font-weight:600;font-size:14.5px;line-height:1.3;} .ds-t span{font-size:13px;line-height:1.35;color:var(--cream-2);} .ds-area{font-size:12px;color:var(--cream-2);text-align:right;flex:none;max-width:96px;}"
+    },
+    {
+      "name": "Pill Buttons",
+      "kind": "button",
+      "refersTo": "pill-button-primary",
+      "description": "Secondary pill on Charcoal Hover and the single terracotta primary per view.",
+      "html": "<div class=\"ds-acts\"><button class=\"ds-pb\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"14\" height=\"14\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg>Copy</button><button class=\"ds-pb ds-primary\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"m8.6 13.5 6.8 4M15.4 6.5l-6.8 4\"/></svg>Share this place</button></div>",
+      "css": ":host{--ink:#201e1c;--ink-2:#2a2724;--ink-3:#3a3530;--line:rgba(241,232,210,.14);--cream:#f1e8d2;--cream-2:rgba(241,232,210,.72);--cream-3:rgba(241,232,210,.5);--terra:#c8452d;--terra-2:#d9573e;--green:#2d6a4f;--gold:#e9c46a;--chrome:rgba(32,30,28,.94);--lift:0 8px 24px rgba(10,9,8,.32),0 1px 3px rgba(10,9,8,.38);--f-text:'Tamil Text','Latin Text','Hind Madurai',system-ui,sans-serif;--f-sign:'Tamil Display','Latin Text','Hind Madurai',system-ui,sans-serif;--f-pixel:'Pixel','Latin Text',monospace;--ease:cubic-bezier(.16,1,.3,1);} .ds-acts{display:flex;gap:8px;padding:16px;background:var(--ink);} .ds-i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;} .ds-pb{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:999px;background:var(--ink-3);color:var(--cream);font:600 13px var(--f-text);cursor:pointer;} .ds-pb:hover{background:#4a443d;} .ds-pb:focus-visible{outline:2px solid var(--gold);outline-offset:2px;} .ds-primary{background:var(--terra);color:#fff8ec;} .ds-primary:hover{background:var(--terra-2);}"
+    },
+    {
+      "name": "Thumbnail Card",
+      "kind": "card",
+      "refersTo": "thumb-card",
+      "description": "A place picture cut from the map, rendered pixelated, with number plate and a street-board caption (Tamil above English); gold inset ring when current.",
+      "html": "<button class=\"ds-cs ds-on\"><span class=\"ds-img\"></span><span class=\"ds-num\">18</span><span class=\"ds-t\"><span lang=\"ta\">கபாலீஸ்வரர் கோயில்</span><b>Kapaleeshwarar Temple</b></span></button>",
+      "css": ":host{--ink:#201e1c;--ink-2:#2a2724;--ink-3:#3a3530;--line:rgba(241,232,210,.14);--cream:#f1e8d2;--cream-2:rgba(241,232,210,.72);--cream-3:rgba(241,232,210,.5);--terra:#c8452d;--terra-2:#d9573e;--green:#2d6a4f;--gold:#e9c46a;--chrome:rgba(32,30,28,.94);--lift:0 8px 24px rgba(10,9,8,.32),0 1px 3px rgba(10,9,8,.38);--f-text:'Tamil Text','Latin Text','Hind Madurai',system-ui,sans-serif;--f-sign:'Tamil Display','Latin Text','Hind Madurai',system-ui,sans-serif;--f-pixel:'Pixel','Latin Text',monospace;--ease:cubic-bezier(.16,1,.3,1);} .ds-cs{position:relative;display:block;width:150px;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--ink-2);color:var(--cream);font:400 14px var(--f-text);text-align:left;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s var(--ease);} .ds-img{display:block;width:150px;height:88px;background:#cfc9bc;image-rendering:pixelated;} .ds-num{position:absolute;top:6px;left:6px;display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 5px;border-radius:5px;background:var(--green);color:var(--cream);font:700 11px/1 var(--f-text);outline:1px solid rgba(241,232,210,.9);outline-offset:-3px;} .ds-t{display:flex;flex-direction:column;gap:1px;margin:5px;padding:6px 8px 7px;border-radius:5px;background:var(--green);outline:1px solid var(--cream);outline-offset:-3px;line-height:1.25;} .ds-t span{font:600 12.5px/1.3 var(--f-sign);color:#fffaf0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .ds-t b{font-size:12px;font-weight:600;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .ds-cs:hover{transform:translateY(-3px);} .ds-cs:focus-visible{outline:2px solid var(--gold);outline-offset:2px;} .ds-on{box-shadow:inset 0 0 0 2px var(--gold);}"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Cream confirmation pill at the top centre, 1.8s.",
+      "html": "<div class=\"ds-toast\">Link copied</div>",
+      "css": ":host{--ink:#201e1c;--ink-2:#2a2724;--ink-3:#3a3530;--line:rgba(241,232,210,.14);--cream:#f1e8d2;--cream-2:rgba(241,232,210,.72);--cream-3:rgba(241,232,210,.5);--terra:#c8452d;--terra-2:#d9573e;--green:#2d6a4f;--gold:#e9c46a;--chrome:rgba(32,30,28,.94);--lift:0 8px 24px rgba(10,9,8,.32),0 1px 3px rgba(10,9,8,.38);--f-text:'Tamil Text','Latin Text','Hind Madurai',system-ui,sans-serif;--f-sign:'Tamil Display','Latin Text','Hind Madurai',system-ui,sans-serif;--f-pixel:'Pixel','Latin Text',monospace;--ease:cubic-bezier(.16,1,.3,1);} .ds-toast{display:inline-block;padding:9px 16px;border-radius:999px;background:var(--cream);color:var(--ink);font:600 14px/1.45 var(--f-text);box-shadow:var(--lift);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Street-Name Board",
+    "overview": "The map is the work. Everything else is a small set of charcoal pills and panels pinned to the edges of a bright, full-bleed pixel-art city, and the one place the interface raises its voice is the place name, set the way Chennai sets it on its own streets: a green enamel board with a thin cream inner rule, Tamil above English. The chrome is near-opaque rather than glassy, so it reads cleanly over busy tiles without borrowing their colour.\n\nDensity is low at the edges and generous inside the dock. Colour is the owner's five named colours used by role, never decoratively: charcoal and cream are the chrome, green belongs to place names, terracotta marks what is pressed or primary, gold marks what is here, live or focused. Type is bilingual by construction: one font stack per role, with unicode-range deciding which face draws each script, so a single line of mixed Tamil and English renders in matched faces without markup.",
+    "keyCharacteristics": [
+      "Full-bleed map behind everything; chrome lives only at the four edges, the left dock and the bottom strip.",
+      "Near-opaque charcoal chrome (94%) with a hairline cream border and a soft two-layer lift; no blur.",
+      "Bilingual street-name boards for every named place: the 24px map pin, the thumbnail captions and the dock's card header.",
+      "Self-hosted Tamil and Latin faces split by unicode-range; Silkscreen only in the logotype.",
+      "Pixel art is always rendered pixelated, at the map and in every picture cut from it.",
+      "One ease-out curve for all motion; everything stops under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The Colour By Role Rule",
+        "body": "Green is a place name, terracotta is pressed or primary, gold is here, live or focused. A colour never appears outside its role, and no new accent joins the five.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Terracotta Rule",
+        "body": "A view has at most one primary pill button. Everything else is a secondary pill on Charcoal Hover or a quiet text button.",
+        "section": "colors"
+      },
+      {
+        "name": "The Script Split Rule",
+        "body": "Never pick a face per language by hand. Set the role's stack and let unicode-range choose; mark Tamil runs with lang=\"ta\" for shaping and screen readers only.",
+        "section": "typography"
+      },
+      {
+        "name": "The Eight-Pixel Rule",
+        "body": "Silkscreen is set only at weight 400 and at multiples of 8px; anywhere else its pixel grid breaks.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tamil First Rule",
+        "body": "Where a place name is shown as a board, Tamil sits above English. Everywhere else, Tamil sits beside or below English as a gloss of equal standing, never omitted.",
+        "section": "typography"
+      },
+      {
+        "name": "The Clear Centre Rule",
+        "body": "Nothing but the toast and the map's own overlays occupies the middle of the viewport. When a place opens, the camera offsets so the place lands clear of the dock or the sheet.",
+        "section": "layout"
+      },
+      {
+        "name": "The Near-Opaque Rule",
+        "body": "Chrome is charcoal at 94% with no backdrop blur. It must read over any tile without tinting itself from the map beneath.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Inner Rule Rule",
+        "body": "The street-name board is defined by its inset cream rule (1.5px, 6px in on the signboard; 1px, 3px in on plates, pins and thumbnail captions), not by a border. Only boards carry it.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do set every named place as a street-name board (green, cream inner rule, Tamil above English) wherever it is the subject: pin, plate, thumbnail caption, signboard.",
+      "Do keep map pins always on and let the priority declutter decide which ones show at a zoom; never stack overlapping boards.",
+      "Do keep chrome at the edges at the shared gap, at 94% charcoal with the cream hairline and the Lift shadow.",
+      "Do use the role stacks and let unicode-range split the scripts; give every English place name its Tamil.",
+      "Do render the map and every picture cut from it with pixelated scaling.",
+      "Do animate with the single ease-out curve (cubic-bezier(.16, 1, .3, 1)): 0.2s for hover and press, 0.25s for fades, 0.35s for panels and the strip; and keep the global reduced-motion switch that removes all animation and transition.",
+      "Do hide a feature that has no real data (visitor counts, AI layer, ride) rather than showing placeholders or invented numbers."
+    ],
+    "donts": [
+      "Don't use green for anything that is not a place name, or terracotta for anything that is not pressed or the one primary action.",
+      "Don't add backdrop blur, translucent glass, or a dark map overlay; the map is shown as drawn.",
+      "Don't use the Pixel face for anything but the logotype, or at any weight but 400 or any size that is not a multiple of 8px.",
+      "Don't use hard offset (zero-blur) shadows anywhere; depth is Lift, Pin drop and Board drop only.",
+      "Don't set reading text in Cream Faint; it is for dots, keycaps and icons.",
+      "Don't place chrome in the centre of the map or add a second floating panel beside the dock."
+    ]
+  }
+}
