@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Isometric Chennai</title>
+<title>Pixel Chennai</title>
 <meta name="description" content="Greater Chennai as one explorable pixel-art isometric map, from Ennore Port to Mahabalipuram.">
 <meta name="theme-color" content="#201e1c">
 <link rel="preload" href="fonts/latin-text-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/tamil-display-400-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css?v=9">
-<link rel="stylesheet" href="viewer.css?v=12">
+<link rel="stylesheet" href="viewer.css?v=14">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
 </head>
 <body>
 <div id="map" role="application" aria-label="Map of Greater Chennai. Drag to move, scroll or pinch to zoom."></div>
 
 <header class="brand">
-  <a class="logo chip" href="./x.html" aria-label="Isometric Chennai, whole map"><span class="logo-en">Isometric Chennai</span><span class="logo-ta" lang="ta">சென்னை</span></a>
+  <a class="logo chip" href="./x.html" aria-label="Pixel Chennai, whole map"><span class="logo-en">Pixel Chennai</span><span class="logo-ta" lang="ta">சென்னை</span></a>
   <div class="presence chip" role="status" hidden><i class="dot" aria-hidden="true"></i><span></span></div>
 </header>
 
@@ -32,11 +32,6 @@
 
 <aside class="dock chip" aria-live="polite" hidden></aside>
 
-<section class="strip chip" aria-label="Places on this map">
-  <button class="strip-nav" type="button" data-dir="-1" aria-label="Earlier places"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
-  <div class="strip-track"></div>
-  <button class="strip-nav" type="button" data-dir="1" aria-label="More places"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-</section>
 
 <div class="mini" role="img" aria-label="Where you are in Greater Chennai, north up" hidden>
   <img alt="" width="250" height="600" draggable="false">
@@ -46,8 +41,7 @@
 <div class="credit chip">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Overture Maps</div>
 <div class="toast" role="status" aria-live="polite"></div>
 
-<script src="viewer.js?v=12"></script>
-<script src="ride.js?v=9" data-route="ride_mount_road_x.json"></script>
+<script src="viewer.js?v=15"></script>
 <script src="report.js?v=9"></script>
 </body>
 </html>

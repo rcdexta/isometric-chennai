@@ -16,9 +16,10 @@ from proj import UTM, px_to_en
 
 SRC, DST, DATA, CORE = sys.argv[1:5]
 BG = np.array([int((sys.argv[5] if len(sys.argv) > 5 else '201e1c')[i:i + 2], 16) for i in (0, 2, 4)], np.float32)
-L = 64                        # mask cell in px (16 m at 4 px/m)
 DIM, DESAT = 0.42, 0.55       # the ring: brightness kept, share of colour removed
-META = json.load(open(f'{SRC}/meta.json')); C = META['chunk']; M = META['scale'] / L   # cells per metre
+META = json.load(open(f'{SRC}/meta.json')); C = META['chunk']
+L = round(16 * META['scale'])  # mask cell: 16 m (64 px procedural, 128 px AI)
+M = META['scale'] / L          # cells per metre
 
 def blur(a, sigma):
     """three box passes per axis, close to a Gaussian"""

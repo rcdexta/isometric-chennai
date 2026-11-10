@@ -1,4 +1,4 @@
-// Isometric Chennai viewer: the OpenSeadragon map plus places (pins, list, signboard cards, thumbnail strip), search,
+// Isometric Chennai viewer: the OpenSeadragon map plus places (pins, list, signboard cards), search,
 // shareable view links (?lat=&lng=&zoom= or #place) and the visitor pill. Data: viewer_x.json, search_x.json (lazy).
 (() => {
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -11,7 +11,6 @@
     full: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
     layer: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m2 12.65 9.17 4.16a2 2 0 0 0 1.66 0L22 12.65M2 17.65l9.17 4.16a2 2 0 0 0 1.66 0L22 17.65"/>',
     share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
-    ride: '<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>',
     report: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
     about: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
     chev: '<path d="m9 18 6-6-6-6"/>', left: '<path d="m15 18-6-6 6-6"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>',
@@ -50,7 +49,7 @@
   }
   function flyTo(x, y, z, instant) {    // keep the spot clear of the dock (left on desktop, bottom sheet on phones)
     const it = base(), Z = it.imageToViewportZoom(z), W = v.container.clientWidth, pt = it.imageToViewportCoordinates(x, y);
-    const dw = !mobile() && !dock.hidden ? 388 : 0, sh = mobile() && !dock.hidden ? dock.offsetHeight : 0;
+    const dw = !mobile() && !dock.hidden ? 352 : 0, sh = mobile() && !dock.hidden ? dock.offsetHeight : 0;
     const c = new OpenSeadragon.Point(pt.x - dw / 2 / (Z * W), pt.y + sh / 2 / (Z * W));
     stopFly();
     if (!instant && !calm.matches) return glide(c, 1 / Z);
@@ -120,10 +119,10 @@
 
   // ---------------------------------------------------------------- tools
   const TOOLS = [['search', 'Search'], ['places', 'Places'], 0, ['out', 'Out'], ['in', 'In'], ['full', 'Full'], 0,
-    ['layer', 'AI art'], ['share', 'Share'], ['ride', 'Ride'], ['report', 'Report'], ['about', 'About'], 0, ['collapse', '']];
+    ['layer', 'AI art'], ['share', 'Share'], ['report', 'Report'], ['about', 'About'], 0, ['collapse', '']];
   const nav = $('.tools');
   nav.innerHTML = TOOLS.map(t => !t ? '<i class="sep" aria-hidden="true"></i>' :
-    `<button class="tool${t[0] === 'search' ? ' tool-search' : ''}" type="button" data-tool="${t[0]}"${['ride', 'report'].includes(t[0]) ? ' hidden' : ''}
+    `<button class="tool${t[0] === 'search' ? ' tool-search' : ''}" type="button" data-tool="${t[0]}"${t[0] === 'report' ? ' hidden' : ''}
       aria-label="${t[1] || 'Hide tools'}">${icon(t[0] === 'collapse' ? 'chev' : t[0])}${t[1] ? `<span class="lbl">${t[1]}</span>` : ''}</button>`).join('');
   const tool = n => nav.querySelector(`[data-tool="${n}"]`);
   tool('full').hidden = !document.documentElement.requestFullscreen;
@@ -133,7 +132,7 @@
   nav.addEventListener('click', e => {
     const b = e.target.closest('[data-tool]'); if (!b) return;
     const t = b.dataset.tool;
-    if (['in', 'out', 'ride'].includes(t)) stopFly();
+    if (['in', 'out'].includes(t)) stopFly();
     if (t === 'search') openSearch();
     if (t === 'places') dockMode === 'places' || dockMode === 'card' ? closeDock() : showPlaces();
     if (t === 'in' || t === 'out') { v.viewport.zoomBy(t === 'in' ? 1.6 : 1 / 1.6); v.viewport.applyConstraints(); }
@@ -148,7 +147,7 @@
     tool('about').setAttribute('aria-pressed', dockMode === 'about');
   }
 
-  // ---------------------------------------------------------------- places: pins, strip, dock
+  // ---------------------------------------------------------------- places: pins, dock
   // ---------------------------------------------------------------- locator: Greater Chennai laid flat, north up, with the current view as its ground footprint
   function miniMap() {
     const M = D.mini, box = $('.mini'); if (!M || !box) return;
@@ -199,20 +198,12 @@
   }
   fetch(CFG.data).then(r => r.json()).then(d => {
     D = d; D.places.forEach(p => { p.k = `${norm(p.name)} ${norm(p.ta)} ${norm(p.area)}`; });
-    $('.strip-track').innerHTML = D.places.map(p => `<button class="card-s" type="button" data-n="${p.n}" aria-label="${p.n}. ${esc(p.name)}">
-      <img src="${p.img}" alt="" width="150" height="88" loading="lazy" decoding="async"><span class="num">${p.n}</span>
-      <span class="t"><span lang="ta">${esc(p.ta)}</span><b>${esc(p.name)}</b></span></button>`).join('');
     ready();
   });
-  $('.strip-track').addEventListener('click', e => { const b = e.target.closest('.card-s'); if (b) openPlace(byN(+b.dataset.n)); });
-  $$('.strip-nav').forEach(b => { b.onclick = () => { const t = $('.strip-track'); t.scrollBy({ left: +b.dataset.dir * t.clientWidth * 0.85 }); }; });
 
   function setCurrent(p) {
     if (current && current.pin) current.pin.classList.remove('on');
     current = p; if (p && p.pin) p.pin.classList.add('on');
-    $$('.card-s').forEach(c => c.classList.toggle('on', !!p && +c.dataset.n === p.n));
-    const c = p && $(`.card-s[data-n="${p.n}"]`), t = $('.strip-track');
-    if (c) t.scrollTo({ left: c.offsetLeft - (t.clientWidth - c.offsetWidth) / 2 });
   }
   function showDock(mode, html) {
     const was = !dock.hidden; dockMode = mode; dock.innerHTML = html; dock.hidden = false;
@@ -303,7 +294,7 @@
   }
   async function share() {
     if (!D) return;
-    const url = shareUrl(), title = current ? `${current.name} · Isometric Chennai` : 'Isometric Chennai';
+    const url = shareUrl(), title = current ? `${current.name} · Pixel Chennai` : 'Pixel Chennai';
     if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     copy(url, 'Link copied');
   }

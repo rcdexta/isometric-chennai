@@ -23,6 +23,7 @@ from ai_checks import check
 BASE, RUN, OUT = (os.environ.get(k, d) for k, d in (('AI_BASE', 'out'), ('AI_RUN', 'ai_run'), ('AI_OUT', 'out_ai')))
 DATA = os.environ.get('AI_DATA', 'data')          # named places (pois.json) for automatic hints
 IMPORT = os.environ.get('AI_IMPORT')            # earlier run dir whose finished tiles are reused (expansion), aligned via AI_IMPORT_META
+CORE = os.environ.get('AI_CORE')                # outline (lon/lat GeoJSON) the AI draws; the render's ring beyond it stays procedural (edge_x.py)
 COST = 99.19 / 3356                              # $ per batch request, measured on the core run
 CAP = float(os.environ.get('AI_CAP_USD', 'inf'))
 ONLY = set()                                     # run --only FILE: restrict submissions to these tile keys (samples)
@@ -147,19 +148,30 @@ def plan():
     a = np.asarray(prev).astype(int)
     content = ~((abs(a[..., 0] - OFFMAP[0]) < 4) & (abs(a[..., 1] - OFFMAP[1]) < 4) & (abs(a[..., 2] - OFFMAP[2]) < 4))
     marks = hint_marks(); areas = area_marks()
+    core = None
+    if CORE:                                      # the outline at preview scale
+        from shapely.geometry import shape
+        from PIL import ImageDraw
+        g = shape(jload(CORE)['geometry']); m = Image.new('L', prev.size, 0); d = ImageDraw.Draw(m)
+        for poly in getattr(g, 'geoms', [g]):
+            x, y = ll_to_px(META, *np.array(poly.exterior.coords).T); d.polygon(list(zip(x / f, y / f)), fill=1)
+        core = np.asarray(m).astype(bool)
     tiles = {}
     for j in range(math.ceil((H - OV) / ST)):
         for i in range(math.ceil((W - OV) / ST)):
             x0, y0 = i * ST, j * ST
             sl = content[int(y0 / f):int((y0 + T) / f) + 1, int(x0 / f):int((x0 + T) / f) + 1]
             if not sl.size or sl.mean() <= 0.02: continue
+            if core is not None and not core[int(y0 / f):int((y0 + T) / f) + 1, int(x0 / f):int((x0 + T) / f) + 1].any(): continue
             tiles[f'{i}_{j}'] = dict(i=i, j=j, x0=x0, y0=y0, pas=(i + j) % 2, tries=[], status='pending', **tile_hints(x0, y0, marks, areas=areas))
-    if IMPORT:                                    # expansion: open sea needs no AI, finished tiles carry over
-        deep = np.abs(a - np.array([63, 143, 184])).sum(-1) < 12
-        for t in tiles.values():
-            sl = (slice(int(t['y0'] / f), int((t['y0'] + T) / f) + 1), slice(int(t['x0'] / f), int((t['x0'] + T) / f) + 1))
-            if deep[sl][content[sl]].mean() > 0.97: t['status'] = 'sea'
-        o0 = jload(os.environ.get('AI_IMPORT_META', 'out/meta.json'))['origin']
+    deep = np.abs(a - np.array([63, 143, 184])).sum(-1) < 12      # open sea needs no AI: the stitch lays one sea texture there
+    for t in tiles.values():
+        sl = (slice(int(t['y0'] / f), int((t['y0'] + T) / f) + 1), slice(int(t['x0'] / f), int((t['x0'] + T) / f) + 1))
+        if deep[sl][content[sl]].mean() > 0.97: t['status'] = 'sea'
+    if IMPORT:                                    # expansion: finished tiles carry over
+        im = jload(os.environ.get('AI_IMPORT_META', 'out/meta.json'))
+        assert im.get('view', 'ne') == META.get('view', 'ne'), 'that run was drawn from another viewpoint; its tiles cannot be reused'
+        o0 = im['origin']
         di, dj = (o0[0] - META['origin'][0]) // ST, (o0[1] - META['origin'][1]) // ST
         n_imp = 0
         for t0 in jload(f'{IMPORT}/state.json')['tiles'].values():
@@ -347,7 +359,7 @@ def run(limit=None):
     for pas in (0, 1):
         if pas == 1:
             for k, t in st['tiles'].items():
-                if t['pas'] == 1 and not os.path.exists(f'{RUN}/inputs/{k}.png'): pass2_input(k, t, st['tiles'])
+                if t['pas'] == 1 and (not ONLY or k in ONLY) and not os.path.exists(f'{RUN}/inputs/{k}.png'): pass2_input(k, t, st['tiles'])
             jsave(f'{RUN}/state.json', st); log('pass 2 inputs built')
         for rnd in range(TRIES):
             wait(st)
@@ -356,7 +368,7 @@ def run(limit=None):
             wait(st)
         left = [k for k, t in st['tiles'].items() if t['pas'] == pas and t['status'] == 'pending']
         if left and not (limit or ONLY): log(f'pass {pas + 1}: {len(left)} tiles still pending'); return
-        if limit or ONLY: log('sample run: stopping after pass 1'); return
+        if limit: log('sample run: stopping after pass 1'); return
     log('both passes complete')
 
 # ---------------------------------------------------------------- stitch
@@ -491,6 +503,7 @@ def stitch():
     keys = sorted({(cx, cy) for bx, by in ((int(a), int(b)) for a, b in (os.path.basename(f)[:-4].split('_') for f in os.listdir(f'{BASE}/chunks')))
                    for cx in range(bx * META['chunk'] * UP // C, ((bx + 1) * META['chunk'] * UP - 1) // C + 1)
                    for cy in range(by * META['chunk'] * UP // C, ((by + 1) * META['chunk'] * UP - 1) // C + 1)})
+    if ONLY: keys = sorted(k for k in keys if any(kt[0] in ONLY for kt in by_chunk.get(k, [])))   # a sample: just its chunks
     log(f'{len(keys)} output chunks with content')
     with ThreadPoolExecutor(6) as ex:
         for n, _ in enumerate(ex.map(one, keys), 1):

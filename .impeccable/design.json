@@ -339,7 +339,7 @@
       {
         "name": "move",
         "value": "0.35s",
-        "purpose": "Dock slide, strip reflow, toast slide."
+        "purpose": "Dock slide, toast slide."
       },
       {
         "name": "reduced-motion",
@@ -461,7 +461,7 @@
     "northStar": "The Street-Name Board",
     "overview": "The map is the work. Everything else is a small set of charcoal pills and panels pinned to the edges of a bright, full-bleed pixel-art city, and the one place the interface raises its voice is the place name, set the way Chennai sets it on its own streets: a green enamel board with a thin cream inner rule, Tamil above English. The chrome is near-opaque rather than glassy, so it reads cleanly over busy tiles without borrowing their colour.\n\nDensity is low at the edges and generous inside the dock. Colour is the owner's five named colours used by role, never decoratively: charcoal and cream are the chrome, green belongs to place names, terracotta marks what is pressed or primary, gold marks what is here, live or focused. Type is bilingual by construction: one font stack per role, with unicode-range deciding which face draws each script, so a single line of mixed Tamil and English renders in matched faces without markup.",
     "keyCharacteristics": [
-      "Full-bleed map behind everything; chrome lives only at the four edges, the left dock and the bottom strip.",
+      "Full-bleed map behind everything; chrome lives only at the four edges and the left dock.",
       "Near-opaque charcoal chrome (94%) with a hairline cream border and a soft two-layer lift; no blur.",
       "Bilingual street-name boards for every named place: the 24px map pin, the thumbnail captions and the dock's card header.",
       "Self-hosted Tamil and Latin faces split by unicode-range; Silkscreen only in the logotype.",
@@ -516,7 +516,7 @@
       "Do keep chrome at the edges at the shared gap, at 94% charcoal with the cream hairline and the Lift shadow.",
       "Do use the role stacks and let unicode-range split the scripts; give every English place name its Tamil.",
       "Do render the map and every picture cut from it with pixelated scaling.",
-      "Do animate with the single ease-out curve (cubic-bezier(.16, 1, .3, 1)): 0.2s for hover and press, 0.25s for fades, 0.35s for panels and the strip; and keep the global reduced-motion switch that removes all animation and transition.",
+      "Do animate with the single ease-out curve (cubic-bezier(.16, 1, .3, 1)): 0.2s for hover and press, 0.25s for fades, 0.35s for panels; and keep the global reduced-motion switch that removes all animation and transition.",
       "Do hide a feature that has no real data (visitor counts, AI layer, ride) rather than showing placeholders or invented numbers."
     ],
     "donts": [
