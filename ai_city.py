@@ -226,7 +226,8 @@ def style_ref():
     return {'inline_data': {'mime_type': 'image/jpeg', 'data': base64.b64encode(buf.getvalue()).decode()}}
 
 def client():
-    return genai.Client(api_key=os.environ['GEMINI_API_KEY'])
+    return genai.Client(api_key=os.environ['GEMINI_API_KEY'],                 # a stalled download fails after 10 min
+                        http_options=types.HttpOptions(timeout=600_000))      # instead of hanging the run (2026-11-10)
 
 @lru_cache(maxsize=1)
 def refs():
