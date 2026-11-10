@@ -23,12 +23,15 @@
   const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 
   // ---------------------------------------------------------------- map
+  // which map: <script src="viewer.js" data-data data-search data-base data-ai> overrides these (x6.html previews the next render)
+  const CFG = Object.assign({ data: 'viewer_x.json', search: 'search_x.json', base: 'tiles/chennai_x5.dzi', ai: 'tiles/chennai_ai_x5.dzi', bg: '#cfc9bc' }, document.currentScript.dataset);
+  document.documentElement.style.background = document.body.style.background = CFG.bg;   // the page around the map
   OpenSeadragon.setImageFormatsSupported({ webp: true });
   const v = window.viewer = OpenSeadragon({
-    id: 'map', prefixUrl: 'https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/images/', tileSources: 'tiles/chennai_x5.dzi',
+    id: 'map', prefixUrl: 'https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/images/', tileSources: CFG.base,
     showNavigationControl: false, showNavigator: false,
     imageSmoothingEnabled: false, maxZoomPixelRatio: 6, minZoomImageRatio: 0.6, visibilityRatio: 0.5, animationTime: 0.9, springStiffness: 7,
-    gestureSettingsMouse: { clickToZoom: false }, gestureSettingsTouch: { pinchRotate: false }, backgroundColor: '#cfc9bc',
+    gestureSettingsMouse: { clickToZoom: false }, gestureSettingsTouch: { pinchRotate: false }, backgroundColor: CFG.bg,
   });
   const base = () => v.world.getItemAt(0), aiItem = () => v.world.getItemCount() > 1 ? v.world.getItemAt(1) : null;
   let D = null, current = null, dockMode = null, aiOn = true, opened = false;
@@ -108,9 +111,9 @@
   }
   v.addOnceHandler('open', () => {
     opened = true;
-    fetch('tiles/chennai_ai_x5.dzi', { method: 'HEAD' }).then(r => {
+    fetch(CFG.ai, { method: 'HEAD' }).then(r => {
       if (!r.ok) { tool('layer').hidden = true; return; }
-      v.addTiledImage({ tileSource: 'tiles/chennai_ai_x5.dzi', x: 0, width: 1, success: () => setLayer(aiOn) });
+      v.addTiledImage({ tileSource: CFG.ai, x: 0, width: 1, success: () => setLayer(aiOn) });
     }).catch(() => { tool('layer').hidden = true; });
     ready();
   });
@@ -194,7 +197,7 @@
 
     miniMap();
   }
-  fetch('viewer_x.json').then(r => r.json()).then(d => {
+  fetch(CFG.data).then(r => r.json()).then(d => {
     D = d; D.places.forEach(p => { p.k = `${norm(p.name)} ${norm(p.ta)} ${norm(p.area)}`; });
     $('.strip-track').innerHTML = D.places.map(p => `<button class="card-s" type="button" data-n="${p.n}" aria-label="${p.n}. ${esc(p.name)}">
       <img src="${p.img}" alt="" width="150" height="88" loading="lazy" decoding="async"><span class="num">${p.n}</span>
@@ -310,7 +313,7 @@
   const score = (k, q) => k.startsWith(q) ? 0 : (' ' + k).includes(' ' + q) ? 1 : k.includes(q) ? 2 : -1;
   const what = s => { s = String(s).replace(/^an? /, ''); return s.charAt(0).toUpperCase() + s.slice(1); };
   let index = null, hits = [], sel = -1, searchT = 0, spot = null;
-  const loadIndex = () => index || (index = fetch('search_x.json').then(r => r.json()).then(d => {
+  const loadIndex = () => index || (index = fetch(CFG.search).then(r => r.json()).then(d => {
     d.areas.forEach(a => { a.k = `${norm(a[0])} ${norm(a[1])}`; }); d.streets.forEach(s => { s.k = `${norm(s[0])} ${norm(s[1])}`; });
     d.pois.forEach(p => { p.k = norm(p[0]); }); return d; }));
   const KIND = { suburb: 'Neighbourhood', neighbourhood: 'Neighbourhood', quarter: 'Neighbourhood', village: 'Village', hamlet: 'Village', town: 'Town' };

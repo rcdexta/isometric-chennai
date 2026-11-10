@@ -8,8 +8,8 @@ import base64, io, json, os, sys, time
 import numpy as np, requests
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageFilter
-from pyproj import Transformer
 import ai_tile
+from proj import ll_to_px
 
 T, OV, UP, TRIES = 1024, 256, 2, 3
 
@@ -79,10 +79,9 @@ def weight(scale):
 def main():
     base, lon, lat, nx, ny, dst = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), sys.argv[6]
     model = sys.argv[7] if len(sys.argv) > 7 else 'gemini-nano-banana-2.1'
-    m = json.load(open(f'{base}/meta.json')); S = m['scale']; ox, oy = m['origin']
-    e, n = Transformer.from_crs('EPSG:4326', 'EPSG:32644', always_xy=True).transform(lon, lat)
+    m = json.load(open(f'{base}/meta.json')); cx, cy = ll_to_px(m, lon, lat)
     ST = T - OV; W, H = ST * (nx - 1) + T, ST * (ny - 1) + T
-    x0, y0 = int((e - n) * S - ox - W / 2), int((e + n) * 0.5 * S - oy - H / 2)
+    x0, y0 = int(cx - W / 2), int(cy - H / 2)
     src = crop(base, x0, y0, W, H); src.save(dst.replace('.png', '_input.png'))
     acc = np.zeros((H * UP, W * UP, 3), np.float32); wsum = np.zeros((H * UP, W * UP, 1), np.float32)
     def place(i, j, out, scale):

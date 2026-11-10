@@ -7,6 +7,7 @@ import heapq, json, math, re, sys
 import numpy as np
 from pyproj import Transformer
 from shapely.geometry import LineString, Point
+from proj import en_to_px
 
 DATA, OUT, TARGETS = sys.argv[1], sys.argv[2], [a.split(':') for a in sys.argv[3:]]
 NAME, PREFER = 'Mount Road (Anna Salai)', re.compile(r'^Anna Salai')
@@ -62,11 +63,12 @@ for n, lon, lat in cands:
 places.sort(key=lambda p: p['d'])
 print(len(places), 'places along the way:', [p['name'] for p in places][:40])
 for meta_path, out_name in TARGETS:
-    m = json.load(open(meta_path)); S = m['scale']; ox, oy = m['origin']
-    xy = [[round((e - n) * S - ox, 1), round((e + n) * 0.5 * S - oy, 1)] for e, n in pts]
+    m = json.load(open(meta_path))
+    xy = [[round(float(c), 1) for c in en_to_px(m, e, n)] for e, n in pts]
     from PIL import Image                                       # keep the longest stretch this map actually draws
     pv = Image.open(meta_path.replace('meta.json', 'preview.png')).convert('RGB'); f = m['width'] / pv.width
-    drawn = [abs(sum(pv.getpixel((min(pv.width - 1, int(x / f)), min(pv.height - 1, int(y / f))))) - 596) > 6 for x, y in xy]
+    off = sum(pv.getpixel((0, 0)))                                # the off-map colour, beige or charcoal
+    drawn = [abs(sum(pv.getpixel((min(pv.width - 1, int(x / f)), min(pv.height - 1, int(y / f))))) - off) > 6 for x, y in xy]
     runs, a = [], None
     for i, ok in enumerate(drawn + [False]):
         if ok and a is None: a = i

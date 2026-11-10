@@ -8,8 +8,8 @@ import numpy as np
 RIDE, META, OUTF = sys.argv[1:4]; HALF = float(sys.argv[4]) if len(sys.argv) > 4 else 250.0
 ride, meta = json.load(open(RIDE)), json.load(open(META))
 from pyproj import Transformer
-S, (ox, oy) = meta['scale'], meta['origin']
-utm = np.array([(((x + ox) / S + 2 * (y + oy) / S) / 2, (2 * (y + oy) / S - (x + ox) / S) / 2) for x, y in ride['points']])
+from proj import px_to_en
+utm = np.array([px_to_en(meta, x, y) for x, y in ride['points']])
 from shapely.geometry import LineString, mapping
 from shapely.ops import transform as stf
 corr = LineString(utm).buffer(HALF)

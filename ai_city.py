@@ -14,10 +14,10 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 import numpy as np
 from PIL import Image, ImageFilter
-from pyproj import Transformer
 from google import genai
 from google.genai import types
 import ai_tile
+from proj import ll_to_px
 from ai_checks import check
 
 BASE, RUN, OUT = (os.environ.get(k, d) for k, d in (('AI_BASE', 'out'), ('AI_RUN', 'ai_run'), ('AI_OUT', 'out_ai')))
@@ -107,8 +107,7 @@ def base_crop(x0, y0, w, h):
 # ---------------------------------------------------------------- plan
 def hint_marks():
     """canvas positions of the hand-written LANDMARKS (rank -1) and of named OSM places (DATA/pois.json)"""
-    tr = Transformer.from_crs('EPSG:4326', 'EPSG:32644', always_xy=True); S = META['scale']; ox, oy = META['origin']
-    xy = lambda lon, lat: (lambda e, n: ((e - n) * S - ox, (e + n) * 0.5 * S - oy))(*tr.transform(lon, lat))
+    xy = lambda lon, lat: ll_to_px(META, lon, lat)
     marks = [(*xy(lon, lat), text, -1) for lat, lon, text in LANDMARKS]
     for p in (jload(f'{DATA}/pois.json') or []):
         x, y = xy(p['lon'], p['lat'])
@@ -120,9 +119,7 @@ def area_marks():
     """area hints (DATA/area_hints.json, e.g. the airport) as canvas polygons"""
     from shapely.geometry import shape
     from shapely import transform as stf
-    tr = Transformer.from_crs('EPSG:4326', 'EPSG:32644', always_xy=True); S = META['scale']; ox, oy = META['origin']
-    def iso(c):
-        e, n = tr.transform(c[:, 0], c[:, 1]); return np.column_stack([(e - n) * S - ox, (e + n) * 0.5 * S - oy])
+    def iso(c): return np.column_stack(ll_to_px(META, c[:, 0], c[:, 1]))
     return [(stf(shape(a['geometry']), iso), a['text']) for a in (jload(f'{DATA}/area_hints.json') or [])]
 
 def tile_hints(x0, y0, marks, most=6, areas=()):
@@ -500,7 +497,7 @@ def stitch():
             if n % 50 == 0: log(f'stitched {n}/{len(keys)} chunks')
     places = [dict(p, x=p['x'] * UP, y=p['y'] * UP) for p in META['places']]
     jsave(f'{OUT}/meta.json', dict(width=W, height=H, chunk=C, ncx=math.ceil(W / C), ncy=math.ceil(H / C), scale=META['scale'] * UP,
-                                   origin=[o * UP for o in META['origin']], bbox=META['bbox'], places=places))
+                                   origin=[o * UP for o in META['origin']], view=META.get('view', 'ne'), bbox=META['bbox'], places=places))
     log('stitch complete')
 
 def border_input(k, t, tiles, path):

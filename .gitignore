@@ -56,3 +56,13 @@ wheels/
 !/out/ride_mount_road.json
 !/out/ride_mount_road_x.json
 !/out/fps.html
+
+# South-west render (proj.py view 'sw'): renders, faded chunks and the wider OSM data are rebuilt by render.py / edge_x.py / osm_extract.py
+/out_x6/
+/out_x6w/
+/out_x6e/
+/out_ai_x6/
+/ai_run_x6/*
+/data_x6/*
+!/data_x6/region_wide.geojson
+!/out/x6.html

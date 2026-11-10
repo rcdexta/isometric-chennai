@@ -24,6 +24,7 @@
   const tb = document.querySelector('[data-tool="report"]');                      // the new viewer's toolbar, when present
   const btn = tb || Object.assign(document.createElement('button'), { id: 'rep-btn' });
   if (!tb) (document.getElementById('layer') || document.getElementById('places')).after(btn);
+  const Q = document.currentScript.dataset.map ? '?map=' + document.currentScript.dataset.map : '';   // x6.html keeps its own issue list
   let on = false, issues = [], kind = KINDS[0], draft = null, armed = false;   // armed once serve.py answers; never on the live site
 
   const W = () => v.world.getItemAt(0).source.dimensions.x * 2;            // AI layer is exactly twice the procedural one
@@ -72,12 +73,12 @@
   async function save() {
     const ai = v.world.getItemAt(1), body = { x: draft.x, y: draft.y, kind, note: pop.querySelector('textarea').value.trim(),
       zoom: +v.viewport.getZoom().toFixed(2), layer: ai && ai.getOpacity() > 0 ? 'ai' : 'procedural' };
-    const r = await fetch('/api/issues', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const r = await fetch('/api/issues' + Q, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (!r.ok) { hint.textContent = 'Could not save (is serve.py running?)'; return; }
     const it = await r.json(); close(); issues.push(it); addPin(it); label();
   }
   async function del(id) {
-    await fetch('/api/issues/' + id, { method: 'DELETE' });
+    await fetch('/api/issues/' + id + Q, { method: 'DELETE' });
     const it = issues.find(i => i.id === id); if (it) v.removeOverlay(it.el);
     issues = issues.filter(i => i.id !== id); close(); label();
   }
@@ -101,7 +102,7 @@
     if (e.key === 'r') setOn(!on);
     if (e.key === 'Escape') { if (pop.style.display === 'block') close(); else if (on) setOn(false); }
   });
-  const start = () => fetch('/api/issues').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(list => {
+  const start = () => fetch('/api/issues' + Q).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(list => {
     issues = list; list.forEach(addPin); label(); armed = true;
     if (tb) tb.hidden = false;
   }).catch(() => { if (tb) return; btn.textContent = 'Report issue (needs serve.py)'; btn.disabled = true; });

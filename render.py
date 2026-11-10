@@ -26,13 +26,23 @@ S = A.scale                     # px per ground metre
 HS = 1.2 * S                    # px per metre of height
 CHUNK = 4096
 BBOX = tuple(map(float, A.bbox.split(',')))
-tr = Transformer.from_crs('EPSG:4326', 'EPSG:32644', always_xy=True)
+_utm = Transformer.from_crs('EPSG:4326', 'EPSG:32644', always_xy=True)
+# The camera sits in the south-west (meta view 'sw'). Everything below works in a view frame where real (e, n) becomes (-n, -e):
+# the drawing code keeps its north-east camera, and this reflection cancels the projection's own, so the render shows real
+# Chennai, unmirrored, from the south-west. Code that reasons about real geography converts back with real().
+class _ViewFrame:
+    def transform(self, lon, lat):
+        e, n = _utm.transform(lon, lat)
+        return (-n, -e) if np.ndim(e) == 0 else (-np.asarray(n, float), -np.asarray(e, float))
+tr = _ViewFrame()
+def real(x, y): return -y, -x              # view frame -> real (e, n); the reflection is its own inverse
+FLIP = lambda c: -c[:, ::-1]               # the same, for shapely.transform
 W0, S0 = tr.transform(BBOX[0], BBOX[1]); E0, N0 = tr.transform(BBOX[2], BBOX[3])
-WORLD = box(W0, S0, E0, N0)
+WORLD = box(min(W0, E0), min(S0, N0), max(W0, E0), max(S0, N0))
 if A.region:
     _g = shapely.geometry.shape(json.load(open(A.region))['geometry'])
     BBOX = _g.bounds; WORLD = shapely.transform(_g, lambda c: np.column_stack(tr.transform(c[:, 0], c[:, 1])))
-    W0, S0, E0, N0 = WORLD.bounds
+W0, S0, E0, N0 = WORLD.bounds
 shapely.prepare(WORLD)
 SUN = (0.55, -0.32)             # ground shadow offset (e, n) per metre of height
 _l = math.sqrt(0.6 ** 2 + 0.35 ** 2 + 1)
@@ -196,8 +206,8 @@ def sea_polygon(coast):
     # sturdier than a left/right test against the line, which harbour breakwaters confuse
     rows = {}
     for x, y in shapely.get_coordinates(shapely.segmentize(clipped, 40)):
-        k = int(y // 100); rows[k] = max(rows.get(k, -1e18), x)
-    seed = unary_union([box(x + 300, k * 100, x + 30000, k * 100 + 100) for k, x in rows.items()])
+        e, n = real(x, y); k = int(n // 100); rows[k] = max(rows.get(k, -1e18), e)
+    seed = shapely.transform(unary_union([box(e + 300, k * 100, e + 30000, k * 100 + 100) for k, e in rows.items()]), FLIP)
     sea = [p for p in split(WORLD, clipped).geoms if p.intersection(seed).area > 0.25 * p.area]   # mostly open water, not a sliver
     return unary_union(sea) if sea else None
 
@@ -418,7 +428,7 @@ def pitched_roof(dr, ring, h, ph, roof, wall, ox, oy, tiles=True):
 def stone_vimanas(poly, osm_id):
     """one stepped granite tower per shrine; long footprints (the Shore Temple) get a tall seaward tower and a smaller one"""
     c, u, hl, hs = rect_axes(poly)
-    if u[0] < 0: u = (-u[0], -u[1])                                       # +u points east, towards the sea
+    if real(*u)[0] < 0: u = (-u[0], -u[1])                                # +u points east, towards the sea
     if hl < 1.7 * hs: parts = [(c, hl, hs, 1.0)]
     else: parts = [((c[0] + u[0] * hl * 0.5, c[1] + u[1] * hl * 0.5), hl * 0.45, hs, 1.0),
                    ((c[0] - u[0] * hl * 0.45, c[1] - u[1] * hl * 0.45), hl * 0.35, hs * 0.8, 0.68)]
@@ -454,7 +464,7 @@ def draw_building(dr, b, ox, oy):
             return
         RED, WHITE = C('#c63a2e'), C('#f6f3ec')
         prism(dr, ring, 0, 11, C('#f1ede3'), C('#d9d4c8'), ox, oy, ('res', C('#3b4656')))
-        shaft = ngon(c, 4.4, 3, math.pi / 6)                      # triangular prism, one face towards the sea
+        shaft = ngon(c, 4.4, 3, 0.0)                              # triangular prism, one face towards the sea (pi/6 in real e, n)
         top = h - 7.5
         for i, z in enumerate(np.arange(11, top, 4.2)):
             prism(dr, shaft, z, min(z + 4.2, top), RED if i % 2 == 0 else WHITE, WHITE, ox, oy)
@@ -663,7 +673,7 @@ def make_trees(D, blds, sea, objs, shadows):
         sp = 5.5
         gx, gy = np.meshgrid(np.arange(W0, E0, sp), np.arange(S0, N0, sp))
         xs = gx.ravel() + rng.uniform(-sp / 3, sp / 3, gx.size); ys = gy.ravel() + rng.uniform(-sp / 3, sp / 3, gy.size)
-        ci, ri = ((xs - tx0) / tres).astype(int), ((ty1 - ys) / tres).astype(int)
+        te, tn = real(xs, ys); ci, ri = ((te - tx0) / tres).astype(int), ((ty1 - tn) / tres).astype(int)   # the raster is in real metres
         inb = (ci >= 0) & (ci < chm.shape[1]) & (ri >= 0) & (ri < chm.shape[0])
         ch = np.zeros(len(xs)); ch[inb] = chm[ri[inb], ci[inb]]
         ok = ch >= 4; ok[ok] = free(xs[ok], ys[ok], 1.0)
@@ -769,7 +779,7 @@ def make_beach(D, sea, objs, shadows):
     for x, y in zip(xs[umb], ys[umb]):
         add(objs, 'umbrella', (x, y, prng.choice(TARPS)), x, y, (x - 3, y - 3, x + 3, y + 3, 3))
         shadows.append(('e', x + SUN[0] * 2, y + SUN[1] * 2, 1.3))
-    boat = (d_sea > 12) & (d_sea < 50) & (r > 0.993) & (ys < tr.transform(80.28, 13.047)[1])
+    boat = (d_sea > 12) & (d_sea < 50) & (r > 0.993) & (real(xs, ys)[1] < _utm.transform(80.28, 13.047)[1])
     if boat.any():
         lines = shapely.shortest_line(shapely.points(xs[boat], ys[boat]), sea)
         for ln in lines:
@@ -794,7 +804,7 @@ def make_temples(D, blds, objs, ground_extra):
         c, u, hl, hs = rect_axes(poly)
         v = (-u[1], u[0])
         sides = [(u, hl, hs), ((-u[0], -u[1]), hl, hs), (v, hs, hl), ((-v[0], -v[1]), hs, hl)]   # (outward normal, half-depth, half-width)
-        sides.sort(key=lambda s: -s[0][0])                                    # easternmost face first
+        sides.sort(key=lambda s: -real(*s[0])[0])                             # easternmost face first
         H = 37 if 'Kapal' in name else 30 if 'Parthasarathy' in name else min(34, max(14, 9 + math.sqrt(poly.area) * 0.28))
         first = sides[0]; opp = next(sd for sd in sides if sd[0][0] * first[0][0] + sd[0][1] * first[0][1] < -0.9)
         for k, (nrm, hd, hw) in enumerate([first, opp][:2 if poly.area > 5000 else 1]):
@@ -987,6 +997,7 @@ def main():
     xs, ys = zip(*[iso(e, n) for e, n in shapely.get_coordinates(WORLD)])
     ox, oy = math.floor(min(xs)) - 64, math.floor(min(ys) - hmax * HS) - 64
     if A.align:                                       # whole AI-tile steps (768 px) from the old origin, so old tiles reuse
+        assert json.load(open(A.align)).get('view') == 'sw', 'can only align to a render from the same viewpoint'
         o0 = json.load(open(A.align))['origin']
         ox, oy = o0[0] - math.ceil((o0[0] - ox) / 768) * 768, o0[1] - math.ceil((o0[1] - oy) / 768) * 768
     Wpx, Hpx = math.ceil(max(xs)) + 64 - ox, math.ceil(max(ys)) + 64 - oy
@@ -1074,7 +1085,7 @@ def main():
         e, n = tr.transform(lon, lat); x, y = iso(e, n)
         if WORLD.contains(Point(e, n)): pl.append(dict(name=name, x=round(x - ox), y=round(y - oy)))
     os.makedirs(A.out, exist_ok=True)
-    json.dump(dict(width=Wpx, height=Hpx, chunk=CHUNK, ncx=G['ncx'], ncy=G['ncy'], scale=S, origin=[ox, oy], bbox=BBOX, places=pl),
+    json.dump(dict(width=Wpx, height=Hpx, chunk=CHUNK, ncx=G['ncx'], ncy=G['ncy'], scale=S, origin=[ox, oy], view='sw', bbox=BBOX, places=pl),
               open(f'{A.out}/meta.json', 'w'))
     keys = [(cx, cy) for cx in range(G['ncx']) for cy in range(G['ncy'])]
     if A.region:

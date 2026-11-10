@@ -1,22 +1,26 @@
 """Data for the map viewer (out/x.html): place cards, thumbnails cut from the AI map, a search index, and lat/lng <-> map pixel fits.
-uv run python viewer_data.py   ->  out/viewer_x.json, out/search_x.json, out/places/<slug>.webp
+uv run python viewer_data.py [x|x6]   ->  out/viewer_MAP.json, out/search_MAP.json, out/places[_MAP]/<slug>.webp, out/minimap_MAP.webp
+  x: the map on the site (out_x, out_ai_x); x6: the south-west render (out_x6, and out_ai_x6 once the AI layer exists)
 Blurbs are drafts pending the owner's review (REVIEWED below)."""
-import json, math, os, re
+import json, math, os, re, sys
 import numpy as np
 import pyproj
 from PIL import Image
 
-META = json.load(open('out/meta_x.json')); AI = 'out_ai_x'; AIM = json.load(open(f'{AI}/meta.json'))
-S, (OX, OY) = META['scale'], META['origin']
-fwd = pyproj.Transformer.from_crs(4326, 32644, always_xy=True); inv = pyproj.Transformer.from_crs(32644, 4326, always_xy=True)
+from proj import affine, en_to_px, ll_to_px, px_to_ll
+
+MAP = sys.argv[1] if len(sys.argv) > 1 else 'x'
+_meta, _ai, _proc = {'x': ('out/meta_x.json', 'out_ai_x', 'out_x'), 'x6': ('out_x6e/meta.json', 'out_ai_x6', 'out_x6e')}[MAP]
+META = json.load(open(_meta)); S = META['scale']
+AI = _ai if os.path.exists(f'{_ai}/meta.json') else _proc         # pictures come from the AI layer, or the procedural one until it exists
+AIM = json.load(open(f'{AI}/meta.json')); F = AIM['width'] / META['width']   # 2 for the AI layer, 1 for procedural
+PLACES_DIR = 'places' if MAP == 'x' else f'places_{MAP}'
+fwd = pyproj.Transformer.from_crs(4326, 32644, always_xy=True)
 REVIEWED = False
 
-def to_px(lon, lat):
-    e, n = fwd.transform(lon, lat); return (e - n) * S - OX, (e + n) * 0.5 * S - OY
+def to_px(lon, lat): return ll_to_px(META, lon, lat)
 
-def to_ll(x, y):
-    a, b = (x + OX) / S, 2 * (y + OY) / S; e, n = (a + b) / 2, (b - a) / 2   # a = e - n, b = e + n
-    return inv.transform(e, n)
+def to_ll(x, y): return px_to_ll(META, x, y)
 
 CATS = {'heritage': ('Temples & heritage', 'கோயில்களும் மரபும்'), 'coast': ('Coast & harbours', 'கடற்கரையும் துறைமுகங்களும்'),
         'landmarks': ('Landmarks', 'அடையாளங்கள்'), 'areas': ('Neighbourhoods', 'பகுதிகள்')}
@@ -80,10 +84,10 @@ def minimap(H=600, k=3, pad=1500):
     w = max(e1 - e0, (n1 - n0) / 2.4); c = (e0 + e1) / 2; e0, e1 = c - w / 2, c + w / 2   # at least 1:2.4, a map rather than a sliver
     W = round(H * (e1 - e0) / (n1 - n0))
     E, N = np.meshgrid(e0 + (np.arange(W * k) + 0.5) / (W * k) * (e1 - e0), n1 - (np.arange(H * k) + 0.5) / (H * k) * (n1 - n0))
-    sa, (ax, ay) = AIM['scale'], AIM['origin']
     pv = np.asarray(Image.open(f'{AI}/preview.png').convert('RGB'))
-    px = np.clip(((E - N) * sa - ax) * pv.shape[1] / AIM['width'], 0, pv.shape[1] - 1).astype(int)
-    py = np.clip(((E + N) * 0.5 * sa - ay) * pv.shape[0] / AIM['height'], 0, pv.shape[0] - 1).astype(int)
+    ax, ay = en_to_px(AIM, E, N)
+    px = np.clip(ax * pv.shape[1] / AIM['width'], 0, pv.shape[1] - 1).astype(int)
+    py = np.clip(ay * pv.shape[0] / AIM['height'], 0, pv.shape[0] - 1).astype(int)
     art = pv[py, px].astype(np.float32); bg = pv[0, 0].astype(np.float32)
     inside = contains_xy(R, E, N) & (np.abs(art - bg).sum(-1) > 18)        # drawn pixels only, not the blank canvas between tiles
     # open sea: east of the easternmost coastline point in each row
@@ -95,15 +99,16 @@ def minimap(H=600, k=3, pad=1500):
     edge = np.interp(np.arange(H * k), np.flatnonzero(have), best[have])
     sea = E > edge[:, None]
     blue = np.median(art[inside & sea & (art[..., 2] > art[..., 0] + 20)], 0)    # the AI map's own sea colour
-    out = np.empty_like(art); out[:] = (190, 183, 168); out[sea] = blue; land = inside & ~sea; out[land] = art[land]    # open sea flat: the art's sea band has a soft offshore edge
+    dark = MAP != 'x'                                                              # x6 sits on charcoal: dim what is not the city
+    out = np.empty_like(art); out[:] = (46, 43, 39) if dark else (190, 183, 168); out[sea] = blue * 0.5 + 16 if dark else blue; land = inside & ~sea; out[land] = art[land]    # open sea flat: the art's sea band has a soft offshore edge
     im = Image.fromarray(out.reshape(H, k, W, k, 3).mean((1, 3)).round().astype(np.uint8))
-    im.save('out/minimap_x.webp', 'WEBP', quality=86, method=6)
+    im.save(f'out/minimap_{MAP}.webp', 'WEBP', quality=86, method=6)
     print(f'minimap {W}x{H}, {(e1 - e0) / 1e3:.1f} x {(n1 - n0) / 1e3:.1f} km, sea {blue.round().tolist()}')
-    return dict(img='minimap_x.webp', w=W, h=H, e=[round(e0), round(e1)], n=[round(n0), round(n1)],
-                A=[S, -S, -OX, S / 2, S / 2, -OY])            # procedural px: x = A0 e + A1 n + A2, y = A3 e + A4 n + A5
+    return dict(img=f'minimap_{MAP}.webp', w=W, h=H, e=[round(e0), round(e1)], n=[round(n0), round(n1)],
+                A=affine(META))            # procedural px: x = A0 e + A1 n + A2, y = A3 e + A4 n + A5
 
 def main():
-    os.makedirs('out/places', exist_ok=True)
+    os.makedirs(f'out/{PLACES_DIR}', exist_ok=True)
     places = []
     for p in META['places']:
         ta, area, cat, blurb = PLACES[p['name']]; lon, lat = to_ll(p['x'], p['y'])
@@ -111,12 +116,13 @@ def main():
     places.sort(key=lambda p: -p['lat'])                                 # numbered north to south
     prov = {}
     for n, p in enumerate(places, 1):
-        p['n'] = n; f = f"places/{p['slug']}.webp"; p['img'] = f
+        p['n'] = n; f = f"{PLACES_DIR}/{p['slug']}.webp"; p['img'] = f
+        cx, cy, w, h = round(p['x'] * F), round((p['y'] - 60) * F), round(640 * F), round(400 * F)
         if not os.path.exists('out/' + f):
-            im = crop_ai(p['x'] * 2, p['y'] * 2 - 120, 1280, 800).resize((640, 400), Image.BOX)
+            im = crop_ai(cx, cy, w, h).resize((640, 400), Image.BOX)
             im.save('out/' + f, 'WEBP', quality=82, method=6)
-        prov[f] = f"cut from the Isometric Chennai AI map (out_ai_x), 1280x800 AI px around ({p['x'] * 2}, {p['y'] * 2 - 120}), downscaled 2x"
-    json.dump(prov, open('out/places/provenance.json', 'w'), indent=1)
+        prov[f] = f"cut from the Isometric Chennai map ({AI}), {w}x{h} px around ({cx}, {cy}), shown at 640x400"
+    json.dump(prov, open(f'out/{PLACES_DIR}/provenance.json', 'w'), indent=1)
 
     # lat/lng <-> procedural px as quadratic fits, so the browser needs no projection library
     b = META['bbox']; lo, la = np.meshgrid(np.linspace(b[0], b[2], 40), np.linspace(b[1], b[3], 40)); lo, la = lo.ravel(), la.ravel()
@@ -130,7 +136,7 @@ def main():
     print(f'fit error: lat/lng->px {err_px:.2f} m, px->lat/lng {err_ll:.2f} m')
     geo = dict(c0=c0, fx=fx.tolist(), fy=fy.tolist(), p0=p0.tolist(), glo=glo.tolist(), gla=gla.tolist(), bbox=b)
     json.dump(dict(cats=CATS, places=places, geo=geo, mini=minimap(), reviewed=REVIEWED, width=META['width'], height=META['height']),
-              open('out/viewer_x.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+              open(f'out/viewer_{MAP}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 
     # search index: named streets (one entry per name per ~2 km cell, longest piece wins) and named points of interest
     from shapely.geometry import Polygon, Point
@@ -163,7 +169,7 @@ def main():
     pois = []
     for q in json.load(open('data_x/pois.json')):
         x, y = to_px(q['lon'], q['lat']); pois.append([q['name'], q['what'], round(x), round(y), near(x, y)])
-    json.dump(dict(areas=areas, streets=streets, pois=pois), open('out/search_x.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(dict(areas=areas, streets=streets, pois=pois), open(f'out/search_{MAP}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     print(len(places), 'places,', len(areas), 'localities,', len(streets), 'streets,', len(pois), 'points of interest')
 
 if __name__ == '__main__':

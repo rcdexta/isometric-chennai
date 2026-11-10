@@ -1,6 +1,6 @@
 """Build a DZI tile pyramid from SRC/chunks.
 
-usage: uv run python tile.py [--src out] [--name chennai_v3] [--ext png|webp] [--dst out/tiles] [--preview out/preview.png]
+usage: uv run python tile.py [--src out] [--name chennai_v3] [--ext png|webp] [--dst out/tiles] [--preview out/preview.png] [--bg cfc9bc]
 """
 import argparse, json, math, os, multiprocessing
 from PIL import Image
@@ -8,8 +8,10 @@ from PIL import Image
 ap = argparse.ArgumentParser()
 ap.add_argument('--src', default='out'); ap.add_argument('--name', default='chennai_v3'); ap.add_argument('--ext', default='png')
 ap.add_argument('--dst', default='out/tiles'); ap.add_argument('--preview', default='out/preview.png')
+ap.add_argument('--bg', default='cfc9bc', help='off-map colour, hex')
 A = ap.parse_args()
 OUT, NAME, EXT, TILE = A.src, A.name, A.ext, 512
+BG = tuple(int(A.bg.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4))
 m = json.load(open(f'{OUT}/meta.json'))
 W, H, C = m['width'], m['height'], m['chunk']
 LMAX = math.ceil(math.log2(max(W, H)))
@@ -39,7 +41,7 @@ def down_tile(args):
     tw, th = min(TILE, lw - tx * TILE), min(TILE, lh - ty * TILE)
     kids = [(dx, dy) for dx in (0, 1) for dy in (0, 1) if os.path.exists(f'{FILES}/{level + 1}/{tx * 2 + dx}_{ty * 2 + dy}.{EXT}')]
     if not kids: return                                     # sparse maps: nothing under this tile
-    big = Image.new('RGB', (tw * 2, th * 2), (207, 201, 188))   # off-map colour where a child is missing
+    big = Image.new('RGB', (tw * 2, th * 2), BG)                # off-map colour where a child is missing
     for dx in (0, 1):
         for dy in (0, 1):
             p = f'{FILES}/{level + 1}/{tx * 2 + dx}_{ty * 2 + dy}.{EXT}'
@@ -65,7 +67,7 @@ def main():
     # preview: the level whose width is <= 4096
     level = next(l for l in range(LMAX, -1, -1) if dims(l)[0] <= 4096)
     lw, lh = dims(level)
-    prev = Image.new('RGB', (lw, lh), (207, 201, 188))
+    prev = Image.new('RGB', (lw, lh), BG)
     for tx in range(math.ceil(lw / TILE)):
         for ty in range(math.ceil(lh / TILE)):
             p = f'{FILES}/{level}/{tx}_{ty}.{EXT}'
