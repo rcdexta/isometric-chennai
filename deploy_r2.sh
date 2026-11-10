@@ -1,14 +1,14 @@
 #!/bin/sh
 # Upload the site in out/ to R2 over its S3 API, with cache headers on every object.
 # usage: ./deploy_r2.sh [tiles] [BUCKET]    needs R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY in .env
-#   pages and viewer data always go up; "tiles" first uploads the Greater Chennai pyramids (~1M objects, immutable)
+#   pages and viewer data always go up; "tiles" first syncs the Greater Chennai pyramids (~350k objects, immutable) with s5cmd
 # Tile names are cached for a year, so a re-rendered map must get new pyramid names, never overwrite these.
 set -eu
 cd "$(dirname "$0")"
 TILES=0; [ "${1:-}" = tiles ] && { TILES=1; shift; }
 B=${1:-pixelchennai}; ACCOUNT=9b3a4637d156db40bd85c878181819ec
 set -a; . ./.env; set +a
-export AWS_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY" AWS_DEFAULT_REGION=auto
+export AWS_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY" AWS_DEFAULT_REGION=auto AWS_REGION=auto
 export AWS_REQUEST_CHECKSUM_CALCULATION=when_required AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
 export AWS_CONFIG_FILE="$(mktemp)"; printf '[default]\ns3 =\n  max_concurrent_requests = 64\n' > "$AWS_CONFIG_FILE"
 S3="aws s3 --endpoint-url https://$ACCOUNT.r2.cloudflarestorage.com --only-show-errors"
@@ -19,7 +19,8 @@ put() { $S3 cp "out/$1" "s3://$B/${3:-$1}" --content-type "$2" --cache-control "
 if [ "$TILES" = 1 ]; then
   for n in chennai_x5 chennai_ai_x5; do
     $S3 cp "out/tiles/$n.dzi" "s3://$B/tiles/$n.dzi" --content-type application/xml --cache-control "$CC"
-    $S3 cp "out/tiles/${n}_files" "s3://$B/tiles/${n}_files" --recursive --content-type image/webp --cache-control "$CC"
+    s5cmd --endpoint-url "https://$ACCOUNT.r2.cloudflarestorage.com" --log error sync --size-only \
+      --content-type image/webp --cache-control "$CC" "out/tiles/${n}_files/" "s3://$B/tiles/${n}_files/"   # skips what is already up
     echo "tiles $n uploaded"
   done
 fi
