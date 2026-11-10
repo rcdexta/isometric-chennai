@@ -2,6 +2,7 @@
 [app]
 name = "pixel-chennai"
 org = "personal-53210e"   # the organization this folder builds in; agc uses this machine's agent there
+icon = "icon.svg"   # a gopuram in pixel steps
 starter = "python@v1.2.26"   # the agent.cloud starter this app began from (agc init wrote it)
 started = "live"   # it began on the Live screen: the welcome page says it's about to be built
 
