@@ -90,6 +90,15 @@
     urlT = setTimeout(() => { if (D && opened) history.replaceState(null, '', current ? location.pathname + '#' + current.slug : viewQuery()); }, 500);
   }
   v.addHandler('animation-finish', writeUrl);
+  // Pixel art shrunk by an odd factor with nearest-neighbour turns into speckle: smooth only while the art is shrunk,
+  // and keep pixels hard-edged once each one covers a device pixel or more. Zooms that land (0.5, 1) are exact pyramid levels.
+  let smoothing = null;
+  function smooth() {                // also when the AI layer arrives or the layer changes: its pixels are half the size
+    const it = aiOn && aiItem() ? aiItem() : base(); if (!it) return;
+    const want = it.viewportToImageZoom(v.viewport.getZoom(true)) * devicePixelRatio < 0.99;
+    if (want !== smoothing) { smoothing = want; v.drawer.setImageSmoothingEnabled(want); }
+  }
+  v.addHandler('zoom', smooth);
   const PRI = { heritage: 0, coast: 1, landmarks: 1, areas: 2 };
   let declT = 0;
   function declutter() {            // greedy: keep the current place, then landmarks before neighbourhoods; hide any pin that would overlap
@@ -104,7 +113,7 @@
   v.addHandler('update-viewport', () => { cancelAnimationFrame(declT); declT = requestAnimationFrame(declutter); });
 
   function setLayer(on) {
-    aiOn = on; const it = aiItem(); if (it) it.setOpacity(on ? 1 : 0);
+    aiOn = on; const it = aiItem(); if (it) it.setOpacity(on ? 1 : 0); smooth();
     const b = tool('layer'); b.setAttribute('aria-pressed', on);
     b.title = on ? 'Showing the AI pixel art. Switch to the procedural drawing (L)' : 'Showing the procedural drawing. Switch to the AI pixel art (L)';
   }
@@ -192,7 +201,7 @@
     const hit = h && (D.places.find(p => p.slug === h) || D.places.find(p => p.slug.startsWith(h)));
     if (Number.isFinite(lat) && Number.isFinite(lng)) { const [x, y] = ll2px(lng, lat); flyTo(x, y, Number.isFinite(z) ? z : 0.8, true); }
     else if (hit) openPlace(hit, true);
-    else { const [x, y] = ll2px(80.262, 13.058); flyTo(x, y, 0.32, true); }     // open on the old city: Triplicane, Chepauk and the Marina
+    else { const [x, y] = ll2px(80.2775, 13.0400); flyTo(x, y, 0.5, true); }   // open on the Marina and its lighthouse, at a pyramid level the art reads at
 
     miniMap();
   }
@@ -248,7 +257,7 @@
       </div>
       <div class="dock-f"><button type="button" data-act="go" data-n="${prev.n}" aria-label="Previous place: ${esc(prev.name)}">${icon('left')}<span>${esc(prev.name)}</span></button>
         <button type="button" data-act="go" data-n="${next.n}" aria-label="Next place: ${esc(next.name)}"><span>${esc(next.name)}</span>${icon('chev')}</button></div>`);
-    flyTo(p.x, p.y, 0.9, instant); writeUrl();
+    flyTo(p.x, p.y, 1, instant); writeUrl();
   }
   function showAbout() {
     setCurrent(null);
@@ -318,15 +327,15 @@
       let lat = +ll[1], lon = +ll[2]; if (lat > 60 && lon < 60) [lat, lon] = [lon, lat];
       const b = D.geo.bbox;
       if (lon >= b[0] - 0.02 && lon <= b[2] + 0.02 && lat >= b[1] - 0.02 && lat <= b[3] + 0.02) {
-        const [x, y] = ll2px(lon, lat); out.push({ kind: 'coord', title: `${lat.toFixed(5)}, ${lon.toFixed(5)}`, sub: 'Go to these coordinates', x, y, z: 1.2 });
+        const [x, y] = ll2px(lon, lat); out.push({ kind: 'coord', title: `${lat.toFixed(5)}, ${lon.toFixed(5)}`, sub: 'Go to these coordinates', x, y, z: 1 });
       } else out.push({ kind: 'none', title: 'Outside this map', sub: 'It covers 12.59 to 13.29° N, 80.13 to 80.37° E' });
     }
     take(D.places, q, 4).forEach(p => out.push({ kind: 'place', p, title: p.name, sub: `${p.ta} · ${p.area}` }));
     hits = out.slice(); render();
     const ix = await loadIndex(); if (norm(input.value.trim()) !== q) return;
-    take(ix.areas, q, 3).forEach(a => out.push({ kind: 'area', title: a[0], sub: [a[1], KIND[a[2]] || 'Area'].filter(Boolean).join(' · '), x: a[3], y: a[4], z: 0.45 }));
+    take(ix.areas, q, 3).forEach(a => out.push({ kind: 'area', title: a[0], sub: [a[1], KIND[a[2]] || 'Area'].filter(Boolean).join(' · '), x: a[3], y: a[4], z: 0.5 }));
     uniq(take(ix.streets, q, 12), s => s[0] + s[5]).slice(0, 5).forEach(s => out.push({ kind: 'street', title: s[0], sub: [s[5] || 'Street', s[1]].filter(Boolean).join(' · '), x: s[3], y: s[4], z: 1.0 }));
-    take(ix.pois, q, 5).forEach(p => out.push({ kind: 'poi', title: p[0], sub: [what(p[1]), p[4]].filter(Boolean).join(' · '), x: p[2], y: p[3], z: 1.4 }));
+    take(ix.pois, q, 5).forEach(p => out.push({ kind: 'poi', title: p[0], sub: [what(p[1]), p[4]].filter(Boolean).join(' · '), x: p[2], y: p[3], z: 1 }));
     hits = out; render();
   }
   function render() {
