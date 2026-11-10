@@ -1,0 +1,40 @@
+# agent.cloud runs this app. `agc init` sets the name; see AGENTS.md for how to work on it.
+[app]
+name = "pixel-chennai"
+org = "personal-53210e"   # the organization this folder builds in; agc uses this machine's agent there
+starter = "python@v1.2.26"   # the agent.cloud starter this app began from (agc init wrote it)
+started = "live"   # it began on the Live screen: the welcome page says it's about to be built
+
+[service.web]
+port    = 8080
+command = "python -m app"        # production: uvicorn on 0.0.0.0:$PORT, serving the API and web/dist
+dev     = "./dev.sh"             # agc up: the API and the UI on one port, reloading on save
+health  = "/api/health"
+
+[service.worker]
+command = "python -m app.worker"
+dev     = "uv run watchfiles 'python -m app.worker' app"
+
+[data.db]
+env        = "DATABASE_URL"
+migrations = "migrations/"
+seed       = "seed.sql"          # a demo person and three notes for a mirror that starts empty; never run in production
+
+[[check.smoke]]
+name  = "one note per title, even when racing"
+steps = [
+  "SIGN IN racer-{run}@example.test",
+  "POST /api/notes {title: 'Hello {run}'} -> 201|409 x10",
+  "GET /api/notes -> 200",
+]
+
+[[check.invariant]]
+name = "a title once per person"
+sql  = "SELECT user_id, title FROM notes GROUP BY user_id, title HAVING count(*) > 1"
+
+[mcp]
+server = "app"      # this app serves MCP at /mcp, its own OAuth on its own sign-in (SPEC.md AMCP-1); people's agents use its /api routes as tools
+
+# Your organization's default for new apps (an owner's setting); this app can choose otherwise here.
+[auth]
+provider = "edge"   # the target’s sign-in: people arrive signed in; read who from x-agc-user-email and x-agc-user-name
