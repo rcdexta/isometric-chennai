@@ -66,3 +66,4 @@ wheels/
 /data_x6/*
 !/data_x6/region_wide.geojson
 !/out/x6.html
+/out_ai_x6e/
