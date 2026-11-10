@@ -116,10 +116,16 @@ if (UI / "assets").is_dir():  # the map page bundles no scripts, so a build may 
     app.mount("/assets", StaticFiles(directory=UI / "assets"), name="assets")
 
 
+# Admin-looking paths: the map has no page there, so a scanner's /admin gets 404, never the map page (admin-route-answers).
+NOT_PAGES = {"admin", "internal", "debug", "_debug", "manage", "dashboard"}
+
+
 @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)  # the viewer asks HEAD first for the AI layer
 def page(path: str) -> Response:
     if path.startswith("api/") or path == "api":
         raise HTTPException(404, "No such API route.")
+    if path.split("/", 1)[0] in NOT_PAGES:
+        raise HTTPException(404, "Nothing here.")
     file = UI / path
     if path and file.is_file() and UI.resolve() in file.resolve().parents:
         return FileResponse(file)

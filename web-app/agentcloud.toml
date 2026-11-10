@@ -31,6 +31,18 @@ steps = [
 ]
 
 [[check.smoke]]
+name  = "admin-looking paths answer 404, never the map page"
+steps = [
+  "GET /admin -> 404",
+  "GET /internal -> 404",
+  "GET /debug -> 404",
+  "GET /_debug -> 404",
+  "GET /manage -> 404",
+  "GET /dashboard -> 404",
+  "GET /admin/users -> 404",
+]
+
+[[check.smoke]]
 name  = "a browser is counted once, however fast its heartbeats race"
 steps = [
   "POST /api/presence {sid: 'browser-{run}'} -> 200 x10",

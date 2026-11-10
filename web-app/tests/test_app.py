@@ -43,6 +43,12 @@ def test_taking_back_a_malformed_id_is_404_without_a_query() -> None:
     assert client.request("DELETE", "/api/issues/not-a-uuid", json={"sid": SID}).status_code == 404
 
 
+def test_admin_looking_paths_answer_404_not_the_map_page() -> None:
+    for path in ("/admin", "/internal", "/debug", "/_debug", "/manage", "/dashboard", "/admin/users"):
+        r = client.get(path)
+        assert r.status_code == 404 and r.json()["error"]["code"] == "http", path
+
+
 def test_unknown_api_paths_answer_json_404() -> None:
     r = client.get("/api/nothing-here")
     assert r.status_code == 404 and r.json()["error"]
