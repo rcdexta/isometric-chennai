@@ -10,7 +10,7 @@ from PIL import Image
 from proj import affine, en_to_px, ll_to_px, px_to_ll
 
 MAP = sys.argv[1] if len(sys.argv) > 1 else 'x'
-_meta, _ai, _proc = {'x': ('out/meta_x.json', 'out_ai_x', 'out_x'), 'x6': ('out_x6e/meta.json', 'out_ai_x6', 'out_x6e')}[MAP]
+_meta, _ai, _proc = {'x': ('out/meta_x.json', 'out_ai_x', 'out_x'), 'x6': ('out_x6e/meta.json', 'out_ai_x6e', 'out_x6e')}[MAP]
 META = json.load(open(_meta)); S = META['scale']
 AI = _ai if os.path.exists(f'{_ai}/meta.json') else _proc         # pictures come from the AI layer, or the procedural one until it exists
 AIM = json.load(open(f'{AI}/meta.json')); F = AIM['width'] / META['width']   # 2 for the AI layer, 1 for procedural

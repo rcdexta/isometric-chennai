@@ -435,6 +435,43 @@ def match_neighbours(tiles, iters=400, lam=0.05):
     log(f'colour matching: {len(I)} overlaps between {len(keys)} tiles')
     return {k: np.clip(np.exp(g[n]), 0.85, 1.15) for k, n in idx.items()}
 
+def clashes(pct=94.0, floor=28.0):
+    """mark force_redo on tiles whose land clashes with a neighbour in the overlap (sand against grey ground, two different
+    pavements): after the stitch's own colour matching, compare 16 px block means of the two overlap strips; pairs above
+    the pct percentile (and the floor) clash, and one tile of each pair is redrawn around the other by `redo`"""
+    from ai_checks import is_water
+    st = jload(f'{RUN}/state.json'); tiles = st['tiles']
+    keys = [k for k, t in tiles.items() if chosen(t)]; o = OV * 256 // T
+    with ThreadPoolExecutor(8) as ex:
+        sm = dict(zip(keys, ex.map(lambda k: np.asarray(Image.open(chosen(tiles[k])['path']).resize((256, 256), Image.BOX)).astype(np.float32), keys)))
+    gains = match_neighbours(tiles)
+    def blocks(a): h, w = a.shape[:2]; return a[:h - h % 16, :w - w % 16].reshape(h // 16, 16, w // 16, 16, 3).mean((1, 3))
+    pairs = []
+    for k in keys:
+        t = tiles[k]
+        for di, dj in ((1, 0), (0, 1)):
+            nb = f"{t['i'] + di}_{t['j'] + dj}"
+            if nb not in sm: continue
+            a, b = (sm[k][:, 256 - o:], sm[nb][:, :o]) if di else (sm[k][256 - o:, :], sm[nb][:o, :])
+            land = blocks((~(is_water(a) | is_water(b))).astype(np.float32)[..., None].repeat(3, -1))[..., 0] > 0.9
+            if land.sum() < 6: continue
+            d = np.abs(blocks(a * gains[k]) - blocks(b * gains[nb])).sum(-1)[land]
+            pairs.append((float(np.median(d)), k, nb))
+    if not pairs: log('clashes: no land overlaps'); return
+    cut = max(floor, float(np.percentile([p[0] for p in pairs], pct)))
+    bad = [(sc, a, b) for sc, a, b in pairs if sc > cut]
+    count = {}
+    for _, a, b in bad: count[a] = count.get(a, 0) + 1; count[b] = count.get(b, 0) + 1
+    mark = set()
+    for _, a, b in bad:
+        if any(x in mark for x in (a, b)): continue
+        mark.add(max((a, b), key=lambda x: (count[x], tiles[x]['pas'] == 0)))   # the tile in more clashes; pass 1 on a tie
+    for k in mark: tiles[k]['force_redo'] = True
+    jsave(f'{RUN}/state.json', st)
+    q = np.percentile([p[0] for p in pairs], [50, 90, 99]).round(1)
+    log(f'clashes: {len(pairs)} land overlaps (median, 90th, 99th: {q.tolist()}), cut {cut:.1f}, {len(bad)} clash; '
+        f'{len(mark)} tiles marked for redo (~${len(mark) * 1.5 * COST:.0f})')
+
 def stitch():
     st = jload(f'{RUN}/state.json'); tiles = st['tiles']
     os.makedirs(f'{RUN}/masks', exist_ok=True); os.makedirs(f'{OUT}/chunks', exist_ok=True)
@@ -484,10 +521,13 @@ def stitch():
             dst, src = window(t); img = load(k, t)
             a = (np.asarray(Image.open(mask_path(k, t))).astype(np.float32) / 255)[..., None]
             canvas[dst] = canvas[dst] * (1 - a[src]) + img[src] * a[src]
-        if sea_tex is not None:   # one coherent texture for open sea more than ~90 m offshore, feathered into the AI coast
+        if sea_tex is not None:   # one coherent texture for sea more than ~7 m offshore (harbour basins too), feathered into the AI foam line
             bsm = np.asarray(base.resize((C // 32, C // 32), Image.BOX)).astype(np.float32)   # 32 px cells average out wave lines
-            deep = (np.abs(bsm - np.array([63, 143, 184], np.float32)).sum(-1) < 22).astype(np.uint8) * 255
-            dm = Image.fromarray(deep).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(2)).resize((C, C), Image.BILINEAR)
+            deep = ((np.abs(bsm - np.array([63, 143, 184], np.float32)).sum(-1) < 22) |      # sea beyond 90 m
+                    (np.abs(bsm - np.array([79, 158, 196], np.float32)).sum(-1) < 16) |      # 35-90 m
+                    (np.abs(bsm - np.array([102, 179, 207], np.float32)).sum(-1) < 16)).astype(np.uint8) * 255   # 7-35 m: the AI keeps only the foam line
+            dm = Image.fromarray(deep).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(7))   # close the speckle wave lines leave, then pull back from the shore
+            dm = dm.filter(ImageFilter.GaussianBlur(2)).resize((C, C), Image.BILINEAR)
             m = (np.asarray(dm).astype(np.float32) / 255)[..., None]
             if m.max() > 0:
                 n = sea_tex.shape[0]; ys, xs = (np.arange(C) + Y0) % n, (np.arange(C) + X0) % n
@@ -503,6 +543,7 @@ def stitch():
     keys = sorted({(cx, cy) for bx, by in ((int(a), int(b)) for a, b in (os.path.basename(f)[:-4].split('_') for f in os.listdir(f'{BASE}/chunks')))
                    for cx in range(bx * META['chunk'] * UP // C, ((bx + 1) * META['chunk'] * UP - 1) // C + 1)
                    for cy in range(by * META['chunk'] * UP // C, ((by + 1) * META['chunk'] * UP - 1) // C + 1)})
+    keys = [k for k in keys if k in by_chunk]          # only where the AI drew; the ring lives in the procedural layer underneath
     if ONLY: keys = sorted(k for k in keys if any(kt[0] in ONLY for kt in by_chunk.get(k, [])))   # a sample: just its chunks
     log(f'{len(keys)} output chunks with content')
     with ThreadPoolExecutor(6) as ex:
@@ -593,4 +634,4 @@ if __name__ == '__main__':
     if a.only: ONLY.update(open(a.only).read().split())
     {'plan': plan, 'run': lambda: run(a.limit), 'stitch': stitch, 'status': status, 'recheck': recheck, 'redo': redo,
      'polish': lambda: redo(waves=((4, 0), (5, 1))), 'surface': full_surface_check,
-     'polish2': lambda: redo(waves=((6, 0), (7, 1))), 'hints': refresh_hints}[a.cmd]()
+     'polish2': lambda: redo(waves=((6, 0), (7, 1))), 'hints': refresh_hints, 'clashes': clashes}[a.cmd]()

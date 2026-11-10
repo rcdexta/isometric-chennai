@@ -9,6 +9,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--src', default='out'); ap.add_argument('--name', default='chennai_v3'); ap.add_argument('--ext', default='png')
 ap.add_argument('--dst', default='out/tiles'); ap.add_argument('--preview', default='out/preview.png')
 ap.add_argument('--bg', default='cfc9bc', help='off-map colour, hex')
+ap.add_argument('--alpha', action='store_true', help='transparent where no chunk exists, for a layer drawn over another (the AI layer)')
 A = ap.parse_args()
 OUT, NAME, EXT, TILE = A.src, A.name, A.ext, 512
 BG = tuple(int(A.bg.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4))
@@ -41,12 +42,12 @@ def down_tile(args):
     tw, th = min(TILE, lw - tx * TILE), min(TILE, lh - ty * TILE)
     kids = [(dx, dy) for dx in (0, 1) for dy in (0, 1) if os.path.exists(f'{FILES}/{level + 1}/{tx * 2 + dx}_{ty * 2 + dy}.{EXT}')]
     if not kids: return                                     # sparse maps: nothing under this tile
-    big = Image.new('RGB', (tw * 2, th * 2), BG)                # off-map colour where a child is missing
+    big = Image.new('RGBA', (tw * 2, th * 2), (0, 0, 0, 0)) if A.alpha else Image.new('RGB', (tw * 2, th * 2), BG)   # where a child is missing
     for dx in (0, 1):
         for dy in (0, 1):
             p = f'{FILES}/{level + 1}/{tx * 2 + dx}_{ty * 2 + dy}.{EXT}'
             if os.path.exists(p):
-                big.paste(Image.open(p), (dx * TILE, dy * TILE))
+                big.paste(Image.open(p).convert(big.mode), (dx * TILE, dy * TILE))
     save(big.resize((tw, th), Image.BOX), f'{FILES}/{level}/{tx}_{ty}.{EXT}')
 
 def main():
@@ -71,7 +72,7 @@ def main():
     for tx in range(math.ceil(lw / TILE)):
         for ty in range(math.ceil(lh / TILE)):
             p = f'{FILES}/{level}/{tx}_{ty}.{EXT}'
-            if os.path.exists(p): prev.paste(Image.open(p), (tx * TILE, ty * TILE))
+            if os.path.exists(p): im = Image.open(p).convert('RGBA'); prev.paste(im, (tx * TILE, ty * TILE), im)
     prev.save(A.preview)
     print('preview', lw, lh)
 
