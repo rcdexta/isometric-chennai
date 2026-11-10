@@ -21,20 +21,37 @@ migrations = "migrations/"
 seed       = "seed.sql"          # a demo person and three notes for a mirror that starts empty; never run in production
 
 [[check.smoke]]
-name  = "one note per title, even when racing"
+name  = "the map page, its data and a tile descriptor load"
 steps = [
-  "SIGN IN racer-{run}@example.test",
-  "POST /api/notes {title: 'Hello {run}'} -> 201|409 x10",
-  "GET /api/notes -> 200",
+  "GET / -> 200",
+  "GET /viewer_x.json -> 200",
+  "GET /tiles/chennai_x5.dzi -> 200",
+]
+
+[[check.smoke]]
+name  = "a browser is counted once, however fast its heartbeats race"
+steps = [
+  "POST /api/presence {sid: 'browser-{run}'} -> 200 x10",
+  "GET /api/presence -> 200",
+]
+
+[[check.smoke]]
+name  = "a fault is flagged, listed, and taken back only by its own browser"
+steps = [
+  "POST /api/issues {x: 1000, y: 2000, kind: 'Seam', note: 'smoke {run}', sid: 'browser-{run}'} -> 201 as r",
+  "GET /api/issues -> 200",
+  "DELETE /api/issues/{r.id} {sid: 'someone-else-{run}'} -> 404",
+  "DELETE /api/issues/{r.id} {sid: 'browser-{run}'} -> 200",
 ]
 
 [[check.invariant]]
-name = "a title once per person"
-sql  = "SELECT user_id, title FROM notes GROUP BY user_id, title HAVING count(*) > 1"
+name = "one row per browser"
+sql  = "SELECT sid FROM visitors GROUP BY sid HAVING count(*) > 1"
 
-[mcp]
-server = "app"      # this app serves MCP at /mcp, its own OAuth on its own sign-in (SPEC.md AMCP-1); people's agents use its /api routes as tools
+[[check.invariant]]
+name = "every report has a known kind and status"
+sql  = "SELECT id FROM reports WHERE kind NOT IN ('Seam', 'Sea', 'Wrong place', 'Looks off', 'Other') OR status NOT IN ('new', 'filed', 'fixed', 'dismissed')"
 
 # Your organization's default for new apps (an owner's setting); this app can choose otherwise here.
 [auth]
-provider = "edge"   # the target’s sign-in: people arrive signed in; read who from x-agc-user-email and x-agc-user-name
+provider = "none"   # the map is public: nobody signs in (rc, 2026-11-10); a browser keeps its own random id
