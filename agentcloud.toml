@@ -27,6 +27,7 @@ steps = [
   "GET / -> 200",
   "GET /viewer_x.json -> 200",
   "GET /tiles/chennai_x5.dzi -> 200",
+  "GET /tiles/chennai_ai_x5.dzi -> 200",
 ]
 
 [[check.smoke]]

@@ -1,6 +1,7 @@
 """Pixel Chennai: the public map (web/dist in production), its visitor counter and fault reports, and health, all on one port."""
 
 import asyncio
+import mimetypes
 import os
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -18,6 +19,7 @@ from .db import pool
 from .map import router as map_router
 
 UI = Path("web/dist")
+mimetypes.add_type("application/xml", ".dzi")  # the map's tile descriptors
 
 
 @asynccontextmanager
@@ -114,7 +116,7 @@ if (UI / "assets").is_dir():  # the map page bundles no scripts, so a build may 
     app.mount("/assets", StaticFiles(directory=UI / "assets"), name="assets")
 
 
-@app.get("/{path:path}", include_in_schema=False)
+@app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)  # the viewer asks HEAD first for the AI layer
 def page(path: str) -> Response:
     if path.startswith("api/") or path == "api":
         raise HTTPException(404, "No such API route.")
