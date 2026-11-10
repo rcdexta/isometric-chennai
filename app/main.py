@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import log, mcp
+from . import log
 from .db import pool
 from .map import router as map_router
 
@@ -50,11 +50,11 @@ async def guard(request: Request, call_next: Callable[[Request], Awaitable[Respo
     # revoke requests are forms by their standard, and read no cookie: only the code, verifier or token they carry count.
     # An agent's own client may say where it runs (claude.ai does) on the paths that read no cookie (AMCP-2).
     unsafe = request.method not in ("GET", "HEAD", "OPTIONS")
-    if unsafe and request.url.path not in mcp.COOKIE_FREE and not _ours(request):
+    if unsafe and not _ours(request):
         response: Response = JSONResponse(
             {"error": {"code": "cross_origin", "message": "Changes come from this app\u2019s own pages."}}, 403
         )
-    elif unsafe and request.url.path not in mcp.FORM_PATHS and not request.headers.get("content-type", "").startswith("application/json"):
+    elif unsafe and not request.headers.get("content-type", "").startswith("application/json"):
         refusal = {"code": "json_required", "message": "Send a JSON body (Content-Type: application/json)."}
         response = JSONResponse({"error": refusal}, 415)
     else:
@@ -71,7 +71,7 @@ async def guard(request: Request, call_next: Callable[[Request], Awaitable[Respo
 
 
 # Health answers as soon as the server can serve, without touching the database: agent.cloud asks every 2 seconds.
-@app.get("/api/health", openapi_extra=mcp.exclude("agent.cloud\u2019s health probe, not something a person does"))
+@app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
@@ -83,11 +83,11 @@ app.include_router(map_router)
 # Only for agent.cloud's conformance suite: an error and a slow request, to prove logging and graceful shutdown.
 if os.environ.get("AGENTCLOUD_CONFORMANCE") == "1":
 
-    @app.get("/api/debug/error", openapi_extra=mcp.exclude("conformance only: a deliberate failure"))
+    @app.get("/api/debug/error")
     def debug_error() -> None:
         raise RuntimeError("a deliberate failure, for the conformance suite")
 
-    @app.get("/api/debug/slow", openapi_extra=mcp.exclude("conformance only: a slow request"))
+    @app.get("/api/debug/slow")
     async def debug_slow(ms: int = 0) -> dict[str, bool]:
         log.info("slow request started")
         await asyncio.sleep(min(ms, 10_000) / 1000)
@@ -110,7 +110,7 @@ async def bad_request(_: Request, e: RequestValidationError) -> Response:
 
 
 # The UI: its built files, and any other path is a page of it (it routes on the client).
-if UI.is_dir():
+if (UI / "assets").is_dir():  # the map page bundles no scripts, so a build may make no assets folder
     app.mount("/assets", StaticFiles(directory=UI / "assets"), name="assets")
 
 
