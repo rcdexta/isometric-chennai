@@ -53,6 +53,10 @@ sql  = "SELECT sid FROM visitors GROUP BY sid HAVING count(*) > 1"
 name = "every report has a known kind and status"
 sql  = "SELECT id FROM reports WHERE kind NOT IN ('Seam', 'Sea', 'Wrong place', 'Looks off', 'Other') OR status NOT IN ('new', 'filed', 'fixed', 'dismissed')"
 
+[mcp]
+server = "none"
+reason = "A public map with no accounts: nothing personal for an agent to act on, and its few routes are already public"
+
 # Your organization's default for new apps (an owner's setting); this app can choose otherwise here.
 [auth]
 provider = "none"   # the map is public: nobody signs in (rc, 2026-11-10); a browser keeps its own random id
