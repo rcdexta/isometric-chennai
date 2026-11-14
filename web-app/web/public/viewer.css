@@ -101,10 +101,17 @@ html[lang="ta"] .dock-h h2 { font: 700 16px/1.35 var(--f-sign); } html[lang="ta"
 
 /* map pins: little boards on a stem, the stem tip on the spot */
 .pin { display: flex; flex-direction: column; align-items: center; cursor: pointer; transform-origin: 50% 100%; transition: transform .2s var(--ease); }
-.pin .b { display: grid; place-items: center; min-width: 25px; height: 21px; padding: 0 5px; border-radius: 4px; background: var(--green); color: var(--cream); font: 700 11.5px/1 var(--f-text); outline: 1px solid var(--cream); outline-offset: -3px; box-shadow: 0 3px 8px rgba(10, 9, 8, .4); font-variant-numeric: tabular-nums; }
+.pin .b { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 25px; height: 21px; padding: 0 5px; border-radius: 4px; background: var(--green); color: var(--cream); font: 700 11.5px/1 var(--f-text); outline: 1px solid var(--cream); outline-offset: -3px; box-shadow: 0 3px 8px rgba(10, 9, 8, .4); font-variant-numeric: tabular-nums; }
 .pin i { display: block; width: 2px; height: 7px; background: var(--cream); box-shadow: 0 3px 8px rgba(10, 9, 8, .4); }
 .pin:hover, .pin.hint { transform: scale(1.15); }
 .pin.on { transform: scale(1.25); z-index: 2; } .pin.on .b { background: var(--gold); color: var(--ink); outline-color: var(--ink); }
+.pin .nm { display: none; font: 600 11.5px/1 var(--f-text); font-style: normal; white-space: nowrap; padding-right: 2px; }
+.pin .nm[lang="ta"] { font: 600 12px/1.3 var(--f-sign); }
+body.labels .pin .nm { display: block; }
+/* labels mode: the main roads named along their course, like a street map */
+.roads { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.road { position: absolute; left: 0; top: 0; padding: 3px 7px 2px; border-radius: 4px; background: rgba(32, 30, 28, .78); color: var(--cream); font: 700 10.5px/1 var(--f-text); letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 2px 6px rgba(10, 9, 8, .35); will-change: transform; }
+.road[lang="ta"] { font: 600 12px/1.35 var(--f-sign); letter-spacing: 0; text-transform: none; padding: 2px 7px 1px; }
 .pin.hide { visibility: hidden; pointer-events: none; }   /* decluttered: a pin that would overlap a more important one waits for a closer zoom */
 .spot { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
 .spot b, .spot i, .spot u { display: block; } .spot b { padding: 5px 10px; border-radius: 999px; background: var(--ink); color: var(--cream); font-weight: 600; font-size: 13px; white-space: nowrap; box-shadow: var(--lift); }
@@ -184,7 +191,7 @@ body.strip-open .credit { bottom: calc(var(--gap) + 148px + 8px); }   /* the cre
 /* focus mode: a click on the map leaves only the map; the next click, or Esc, brings everything back as it was */
 .brand, .topright, .mini, .credit, .strip, .dock, .hud { transition: opacity .2s, transform .35s var(--ease); }
 .pin { transition: transform .2s var(--ease), opacity .2s; }
-body.focus :is(.brand, .topright, .dock, .strip, .mini, .credit, .pin, .spot, .hud, #rep-pop) { opacity: 0 !important; pointer-events: none !important; }
+body.focus :is(.brand, .topright, .dock, .strip, .mini, .credit, .pin, .roads, .spot, .hud, #rep-pop) { opacity: 0 !important; pointer-events: none !important; }
 body.searching .credit, body.searching .mini { display: none; }
 @media (max-width: 1180px) {
   .tool-search { display: flex; }

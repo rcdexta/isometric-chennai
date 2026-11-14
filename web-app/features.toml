@@ -51,7 +51,7 @@ ways = [
   { kind = "page", how = "The locator in the bottom corner: click a spot to fly there, drag to pan" },
 ]
 try = [
-  { do = "Open the app", see = "The map opens on the Marina and its lighthouse" },
+  { do = "Open the app with no link", see = "The map opens on one of its featured places (the Marina, the lighthouse, Kapaleeshwarar Temple, Central and others), with the places carousel open and that place picked" },
   { do = "Scroll or pinch to zoom in", see = "Buildings, roads and trees in hard-edged pixel art" },
   { do = "Zoom right out", see = "The art stays smooth, never speckled" },
   { do = "Click a spot on the locator", see = "The map glides there" },
@@ -77,6 +77,33 @@ name = "The locator shows the current view and flies where it's clicked"
 [[feature.part]]
 id = "map.zoom-tools"
 name = "The zoom and full-screen tools move the map"
+
+[[feature]]
+id = "labels"
+stage = "look"
+name = "Labels"
+story = "See the names of places and main roads written on the map."
+summary = "Labels mode writes each numbered place's name beside its pin and names the main roads (Anna Salai, East Coast Road, Kamarajar Salai and about twenty more) along their course, more of them the closer you zoom. It is on for a new visitor, follows the chosen language, and the Labels tool or the N key turns it off and on; the choice is remembered in this browser."
+ways = [
+  { kind = "button", how = "“Labels” in the tools at the top right, or the N key" },
+]
+try = [
+  { do = "Open the map and zoom to the Marina", see = "“Marina Beach” beside pin 14 and “Kamarajar Salai” written along the beach road" },
+  { do = "Click “Labels”", see = "The names go; the numbered pins stay" },
+]
+gotchas = ["Road names appear from a middling zoom inwards, and one gives way where it would cover a pin or a bigger road's name."]
+
+[[feature.part]]
+id = "labels.places"
+name = "Each place's name shows beside its pin"
+
+[[feature.part]]
+id = "labels.roads"
+name = "Main roads are named along their course, in the chosen language"
+
+[[feature.part]]
+id = "labels.toggle"
+name = "Labels turn off and on, and the choice is remembered"
 
 [[feature]]
 id = "language"
@@ -155,7 +182,7 @@ id = "about"
 stage = "look"
 name = "About this map"
 story = "Read how the map was made, how to get around it, and whose data it draws."
-summary = "The About panel credits the builder (@rcdexta), explains the drawing from open data and the local image model that illustrates it (Qwen-Image-Edit-2511 with a style LoRA, trained with a few Nano Banana tiles, then run locally), lists the keyboard shortcuts, and credits OpenStreetMap, Overture and the other sources."
+summary = "The About panel credits the builder (@rcdexta) and where it is hosted (agent.cloud), explains the drawing from open data and the local image model that illustrates it (Qwen-Image-Edit-2511 with a style LoRA, trained with a few Nano Banana tiles, then run locally), lists the keyboard shortcuts, and credits OpenStreetMap, Overture and the other sources."
 ways = [
   { kind = "button", how = "“About” in the tools at the top right" },
   { kind = "link", how = "The “Featured on Isometric Cities” badge at the top of About opens isometriccities.com in a new tab" },
