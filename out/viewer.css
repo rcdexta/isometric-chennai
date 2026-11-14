@@ -61,7 +61,6 @@ a { color: var(--gold); text-underline-offset: 3px; text-decoration-thickness: 1
 .tool:hover { background: var(--ink-3); color: var(--cream); }
 .tool[aria-pressed="true"] { background: var(--terra); color: #fff8ec; }
 .tool[aria-pressed="true"]:hover { background: var(--terra-2); }
-.tool .badge { position: absolute; transform: translate(12px, -14px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--gold); color: var(--ink); font: 700 10px/16px var(--f-text); }
 .tool { position: relative; }
 .tool .i { width: 18px; height: 18px; }
 .tools .sep { width: 1px; margin: 8px 3px; background: var(--line); }
@@ -101,7 +100,7 @@ a { color: var(--gold); text-underline-offset: 3px; text-decoration-thickness: 1
 .spot i { width: 2px; height: 10px; background: var(--ink); }
 .spot u { width: 14px; height: 14px; margin-top: -2px; border-radius: 50%; background: var(--gold); border: 2px solid var(--ink); animation: live 1.2s var(--ease) 2; }
 
-/* left dock: places list, place card, about */
+/* left dock: about */
 .dock { position: fixed; z-index: 7; top: 96px; left: var(--gap); bottom: var(--gap); width: 324px; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; transition: transform .35s var(--ease), opacity .25s var(--ease); }
 .dock.enter { transform: translateX(-16px); opacity: 0; }
 .dock-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 10px 8px 16px; border-bottom: 1px solid var(--line); }
@@ -145,6 +144,24 @@ a { color: var(--gold); text-underline-offset: 3px; text-decoration-thickness: 1
 
 body.dock-open { --dock-w: 352px; }
 
+/* places: a carousel along the bottom, left of the locator. Picture, number, name in English and Tamil. */
+.strip { position: fixed; z-index: 7; left: var(--gap); right: calc(var(--gap) + min(204px, 30vh) * 250 / 600 + 8px); bottom: var(--gap); height: 148px; display: flex; align-items: stretch; gap: 2px; padding: 8px 4px; border-radius: 16px; transition: transform .35s var(--ease), opacity .25s; }
+.strip.enter { transform: translateY(16px); opacity: 0; }
+.strip-row { flex: 1; min-width: 0; display: flex; gap: 8px; margin: 0; padding: 2px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior: contain; }
+.strip-row::-webkit-scrollbar { display: none; }
+.strip-row li { flex: none; scroll-snap-align: center; }
+.pc { display: flex; flex-direction: column; width: max-content; min-width: 152px; max-width: 236px; height: 100%; border-radius: 10px; overflow: hidden; text-align: left; color: var(--cream); background: var(--ink-2); outline: 2px solid transparent; transition: background .15s, outline-color .15s; }
+.pc img { display: block; width: 100%; flex: 1; min-height: 0; object-fit: cover; image-rendering: pixelated; background: var(--ink-3); -webkit-user-drag: none; }
+.pc-t { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 7px; row-gap: 1px; align-items: center; padding: 6px 8px 7px; }
+.pc-t .num { grid-row: 1 / 3; min-width: 24px; height: 22px; font-size: 12px; }
+.pc-t b { font: 700 12.5px/1.25 var(--f-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-t [lang="ta"] { font: 600 12px/1.35 var(--f-sign); color: var(--cream-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc:hover { background: var(--ink-3); }
+.pc[aria-current="true"] { outline-color: var(--gold); } .pc[aria-current="true"] .num { background: var(--gold); color: var(--ink); outline-color: var(--ink); }
+.strip-go { flex: none; display: grid; place-items: center; width: 28px; border-radius: 10px; color: var(--cream-2); }
+.strip-go:hover { background: var(--ink-3); color: var(--cream); }
+body.strip-open .credit { bottom: calc(var(--gap) + 148px + 8px); }   /* the credit sits above the carousel, still left of the locator */
+
 .credit { position: fixed; z-index: 3; right: calc(var(--gap) + min(204px, 30vh) * 250 / 600 + 8px); bottom: var(--gap);   /* on the bottom edge, left of the locator */ padding: 5px 10px; border-radius: 999px; font-size: 11.5px; color: var(--cream-2); }
 .credit a { color: var(--cream); }
 .toast { position: fixed; z-index: 9; left: 50%; top: 78px; transform: translate(-50%, -8px); padding: 9px 16px; border-radius: 999px; background: var(--cream); color: var(--ink); font-weight: 600; box-shadow: var(--lift); opacity: 0; pointer-events: none; transition: opacity .25s var(--ease), transform .35s var(--ease); }
@@ -158,7 +175,7 @@ body.searching .credit, body.searching .mini { display: none; }
   body.searching .search { display: flex; }
   .results { position: fixed; top: 118px; right: var(--gap); width: min(352px, calc(100vw - 2 * var(--gap))); }
 }
-@media (max-width: 1100px) { :root { --nav-w: 0px; } .mini { display: none !important; } .credit { right: var(--gap); } }
+@media (max-width: 1100px) { :root { --nav-w: 0px; } .mini { display: none !important; } .credit { right: var(--gap); } .strip { right: var(--gap); } }
 @media (max-width: 960px) { .tool span.lbl { display: none; } .tool { min-width: 38px; } }
 @media (max-width: 900px) { [data-tool="out"], [data-tool="in"] { display: none !important; } }
 @media (max-width: 820px) { [data-tool="full"] { display: none !important; } }
@@ -178,7 +195,10 @@ body.searching .credit, body.searching .mini { display: none; }
   .dock.enter { transform: translateY(24px); }
   .dock::before { content: ''; display: block; width: 40px; height: 4px; margin: 8px auto 0; border-radius: 999px; background: var(--ink-3); }
   body.dock-open { --dock-w: 0px; }
-  .credit { left: auto; right: var(--gap); top: 52px; bottom: auto; font-size: 11px; padding: 3px 8px; }
+  .credit { left: var(--gap); right: auto; top: 86px; bottom: auto; font-size: 11px; padding: 3px 8px; }   /* under the visitor pill, not across it */
+  .strip { left: 0; right: 0; bottom: calc(57px + env(safe-area-inset-bottom)); height: 132px; padding: 8px; border-radius: 18px 18px 0 0; border-width: 1px 0 0; }
+  .strip.enter { transform: translateY(24px); } .strip-go { display: none; } .pc { min-width: 136px; }
+  body.strip-open .credit { bottom: auto; }
   body.searching .credit, body.dock-open .credit { display: none; }
   .toast { top: 60px; }
 }

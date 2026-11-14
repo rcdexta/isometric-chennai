@@ -67,7 +67,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.reply(200, {'ok': True})
 
     def end_headers(self):                                    # always revalidate code and data, so local edits show up
-        if self.path.split('?')[0].endswith(('.html', '.js', '.css', '.json', '/')): self.send_header('Cache-Control', 'no-cache')
+        if self.path.split('?')[0].endswith(('.html', '.js', '.css', '.json', '.dzi', '.webp', '/')): self.send_header('Cache-Control', 'no-cache')   # tiles too: a re-stitch keeps their names
         super().end_headers()
 
     def log_message(self, *a): pass

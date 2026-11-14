@@ -85,3 +85,68 @@ def surface_lazy(base, art):
         reg = fn(bb) & live
         out.append(float((d[reg] < 6).mean()) if reg.sum() > max(8, 0.03 * reg.size) else None)
     return tuple(out)
+
+
+def ref_leak(out, ref):
+    """how much of the style reference the model pasted into its drawing, in centre-window equivalents that survive the
+    stitch's feathering: local correlation of 256 px greyscale edges in 32 px windows (8 x 8), the same window of tile and
+    reference. A real drawing of elsewhere scores 0; a pasted corner ~0.3-1; a pasted row of reference buildings 2+.
+    Found 2026-11-10: ~10% of a 16k-tile run carried pasted reference content that the other checks passed."""
+    def prep(im):
+        g = np.asarray(im.convert('L').resize((256, 256), Image.BOX).filter(ImageFilter.FIND_EDGES)).astype(np.float32)
+        w = g.reshape(8, 32, 8, 32).transpose(0, 2, 1, 3).reshape(64, -1)
+        return w - w.mean(1, keepdims=True)
+    a, b = prep(out), prep(ref)
+    ncc = (a * b).sum(1) / (np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1) + 1e-6)
+    r = np.clip(np.minimum(np.arange(8) + 0.5, 7.5 - np.arange(8)) / 2, 0, 1)
+    return round(float((r[:, None] * r[None, :]).ravel()[ncc > 0.5].sum()), 2)
+
+
+def strip_copies_ref(strip, ref_crop):
+    """does a neighbour's border strip carry pasted reference content at this spot? (a tile drawn around a copy inherits it)
+    the same 32 px window test as ref_leak, on the strip and the reference crop at the strip's place in the tile"""
+    def prep(im):
+        w, h = im.size; g = np.asarray(im.convert('L').resize((w // 4, h // 4), Image.BOX).filter(ImageFilter.FIND_EDGES)).astype(np.float32)
+        H, W = g.shape; g = g[:H - H % 32, :W - W % 32]
+        win = g.reshape(H // 32, 32, W // 32, 32).transpose(0, 2, 1, 3).reshape(-1, 1024)
+        return win - win.mean(1, keepdims=True)
+    a, b = prep(strip), prep(ref_crop)
+    ncc = (a * b).sum(1) / (np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1) + 1e-6)
+    return bool((ncc > 0.5).any())
+
+# ---------------------------------------------------------------- coast (2026-11-11)
+# The procedural base draws shallow sea as pale blue bands; the model often reads them as beach and moves the shore, and
+# neighbours copying that art spread the error. These compare art with the BASE (never with the model's input).
+_SEA_BANDS = np.array([[63, 143, 184], [79, 158, 196], [102, 179, 207], [94, 168, 200]], np.float32)
+def coast_base_classes(a):
+    """procedural render (float RGB) -> 0 water, 1 beach sand, 2 other land"""
+    sea = (np.abs(a[:, :, None, :] - _SEA_BANDS[None, None]).sum(-1) < 24).any(-1) | is_water(a)
+    sand = (a[..., 0] > 200) & (a[..., 1] > 180) & (a[..., 0] - a[..., 2] > 40) & ~sea
+    return np.where(sea, 0, np.where(sand, 1, 2))
+def coast_art_classes(a):
+    """AI art (float RGB) -> 0 water (deep, navy shadows, pale shallows), 1 sand, 2 other"""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    water = is_water(a) | ((b - r > 22) & (b >= g) & (r < 120)) | ((g - r > 12) & (b - r > -5) & (r > 110) & (b > 150))
+    sand = (r > 160) & (g > 120) & (r - b > 35) & (g - b > 8) & ~water
+    return np.where(water, 0, np.where(sand, 1, 2))
+def coast_compare(base, art, n=128):
+    """base, art: PIL images of the same area. geo = share of the area where water/land differs; beach_kept = share of the
+    base's beach that the art still draws as sand (None when the base has little beach)"""
+    B = coast_base_classes(np.asarray(base.convert('RGB').resize((n, n), Image.BOX)).astype(np.float32))
+    X = coast_art_classes(np.asarray(art.convert('RGB').resize((n, n), Image.BOX)).astype(np.float32))
+    sand = B == 1
+    return dict(geo=float(((X == 0) != (B == 0)).mean()), beach_kept=float((X[sand] == 1).mean()) if sand.mean() > 0.04 else None,
+                water=float((B == 0).mean()))
+def coast_rules(src, raw, res, cc):
+    """acceptance for coast tiles, whose water is replaced by the plain sea texture: judged on land only. src: the model's input,
+    raw: its art (same window), res: check(src, raw), cc: coast_compare(tile base, composite)"""
+    a4 = np.asarray(src.convert('RGB').resize((256, 256), Image.BOX)).astype(np.float32)
+    o4 = np.asarray(raw.convert('RGB').resize((256, 256), Image.BOX)).astype(np.float32)
+    d = np.abs(o4 - a4).mean(-1).reshape(64, 4, 64, 4).mean((1, 3))
+    land = (coast_base_classes(a4) != 0).reshape(64, 4, 64, 4).mean((1, 3)) > 0.75
+    res['untouched'] = float((d[land] < 6).mean()) if land.mean() > 0.05 else 0.0
+    res['coast_ok'] = cc['geo'] <= 0.03 and (cc['beach_kept'] is None or cc['beach_kept'] >= 0.6)
+    res['ok'] = bool(res['coast_ok'] and res['untouched'] < 0.30 and res['sand_untouched'] < 0.5 and res['grass_built'] < 0.22
+                     and res['sand_built'] < 0.22 and res['layout'] >= 0.45)
+    res['score'] = 3 * cc['geo'] + res['untouched'] + res['grass_built'] + res['sand_built'] + 0.5 * (1 - res['layout'])
+    return res

@@ -9,7 +9,7 @@ Tiles are 1024 px of the 4 px/m procedural render (out/), redrawn at 2048 px (8 
 Pass 1 draws a checkerboard of tiles from the render alone; pass 2 draws the rest with finished neighbour art
 in all four border strips. Every result is checked against the render (ai_checks) and redrawn up to TRIES times.
 """
-import argparse, base64, io, json, math, os, sys, time
+import argparse, base64, io, json, math, os, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 import numpy as np
@@ -18,7 +18,7 @@ from google import genai
 from google.genai import types
 import ai_tile
 from proj import ll_to_px
-from ai_checks import check
+from ai_checks import check, ref_leak
 
 BASE, RUN, OUT = (os.environ.get(k, d) for k, d in (('AI_BASE', 'out'), ('AI_RUN', 'ai_run'), ('AI_OUT', 'out_ai')))
 DATA = os.environ.get('AI_DATA', 'data')          # named places (pois.json) for automatic hints
@@ -27,6 +27,8 @@ CORE = os.environ.get('AI_CORE')                # outline (lon/lat GeoJSON) the 
 COST = 99.19 / 3356                              # $ per batch request, measured on the core run
 CAP = float(os.environ.get('AI_CAP_USD', 'inf'))
 ONLY = set()                                     # run --only FILE: restrict submissions to these tile keys (samples)
+NO_REF = bool(os.environ.get('AI_NO_REF'))       # leave the style reference out: the model sometimes pastes it in (ref_leak)
+LEAK_MAX = 1.0                                   # ai_checks.ref_leak above this fails the tile
 MODEL = 'models/gemini-nano-banana-2.1'
 T, OV, UP, TRIES, JOB_MAX = 1024, 256, 2, 3, 400
 ST = T - OV
@@ -73,6 +75,24 @@ LANDMARKS = [
 STYLE = ('The SECOND image is a style reference from another part of the same map. Match its palette, light grey concrete '
          'ground, warm lighting, pixel scale, outline style and density of street-level detail exactly, but do not copy any of its '
          'content: the layout comes only from the FIRST image. Keep open ground light grey concrete as in the first image, never desert sand.')
+STYLE_TEXT = ('Match the rest of this map: light grey concrete ground, warm lighting, the same pixel scale, outline style and '
+              'density of street-level detail. Keep open ground light grey concrete as in the first image, never desert sand.')
+STYLE_SAND = ('Match the rest of this map: warm lighting, the same pixel scale, outline style and density of street-level detail. '
+              'Open ground must carry on from the finished border strips: where they show golden sand, continue that sand into the '
+              'centre; where they show light grey ground, keep it grey. Any change between sand and grey ground follows a road, wall '
+              'or plot edge, never a straight line along the inner edge of a border strip.')
+COAST = ('Match the rest of this map: warm lighting, the same pixel scale, outline style and density of detail. This tile is on '
+         'the coast or a river. Colour key for the first image: every shade of blue, including the pale turquoise bands and the thin '
+         'white line along the shore, is WATER; draw the pale bands as shallow water with small waves, never as sand or land. Pale '
+         'yellow is beach sand: keep all of it sand, exactly as wide as shown, with people, boats and stalls on it, never grey paving. '
+         'Light grey-beige is bare ground or paving. The shoreline, where blue meets yellow or grey, must stay exactly where it is '
+         'in the first image.')
+HARBOURS = []   # (lat, lon, radius m) to keep the art's water; tried for Kasimedu, Chennai port, Ennore: the art put sand between the jetties, plain water is cleaner
+COAST_GEO, COAST_BEACH, COAST_STRIP = 0.03, 0.6, 0.02   # gate vs the base: water/land off by at most 3% of the tile, 60% of the
+                                                        # beach still sand; a neighbour's strip is reused only within 2%
+EMPTY = ('This tile is almost entirely open land: the first image shows no buildings or roads here. Draw it as quiet open ground '
+         'in the same colour as the first image (grey-beige ground stays grey-beige, sand stays sand), with sparse scrub, a few trees and a footpath or two. Add no buildings, '
+         'roads, crowds, markets, stalls or vehicles that the first image does not show.')
 ANTI_COPY = ('The flat colours, untextured boxes, stick-figure people and plain blue water in the first image are only placeholders. '
              'Redraw EVERY part of the tile in full detail: textured roofs, rich facades, real crowds, rippled water and textured sand. '
              'No flat placeholder area may survive unchanged.')
@@ -193,8 +213,10 @@ def best(t):
     return min(ok, key=lambda x: x['check']['score']) if ok else None
 
 def chosen(t):
-    tries = [x for x in t['tries'] if x.get('check')]
+    tries = [x for x in t['tries'] if x.get('check') and not x.get('rejected')]
     if not tries: return None
+    pref = [x for x in tries if x.get('prefer') and x['check']['ok']]
+    if pref: return pref[-1]                     # a seam or landmark fix that passes wins over a slightly better score
     ok_redo = [x for x in tries if x.get('wave', 0) >= 2 and x['check']['ok']]
     return min(ok_redo or tries, key=lambda x: x['check']['score'])
 
@@ -238,27 +260,46 @@ def refs():
         out[text] = (c['name'], {'inline_data': {'mime_type': 'image/jpeg', 'data': base64.b64encode(buf.getvalue()).decode()}})
     return out
 
+def empty_input(k):
+    """the procedural tile has almost no structure (no buildings, roads): left alone, the model invents a neighbourhood"""
+    g = np.asarray(Image.open(f'{RUN}/inputs/{k}.png').convert('L').resize((256, 256), Image.BOX).filter(ImageFilter.FIND_EDGES))
+    return float((g[64:192, 64:192] > 20).mean()) < 0.05
+
+def has_sand(path):
+    """the input (procedural sand, or AI sand in its border strips, which is darker than ai_checks.is_sand expects) shows sand"""
+    a = np.asarray(Image.open(path).convert('RGB').resize((256, 256), Image.BOX)).astype(np.float32)
+    return float(((a[..., 0] > 190) & (a[..., 1] > 150) & (a[..., 0] - a[..., 2] > 50)).mean()) > 0.06
+
 def request_line(key, k, t, inp=None, border=None):
-    prompt = ai_tile.PROMPT + '\n' + STYLE + '\n' + ANTI_COPY + '\n' + STANDING
+    style = COAST if t.get('coast') else STYLE if not NO_REF else STYLE_SAND if has_sand(inp or f'{RUN}/inputs/{k}.png') else STYLE_TEXT
+    prompt = ai_tile.PROMPT + '\n' + style + '\n' + ANTI_COPY + '\n' + STANDING
+    if NO_REF and empty_input(k) and not t.get('coast'): prompt += '\n' + EMPTY
     if t['hints']:
         prompt += ('\nThis tile contains these real places (positions approximate): ' + '; '.join(t['hints'])
                    + '. Draw each one as described, where it stands in the first image.')
     border = t.get('border') if border is None else border
+    if t.get('coast'):
+        prompt += ('\nThe textured sea in the first image is ALREADY finished art: keep it exactly as it is and where it is. Draw the '
+                   'surf, beach and land up to its edge, and never put sand, people, boats on sand or buildings on it.')
+    for x, y, r, name in t.get('lm_nb', []):
+        prompt += (f'\n{name} stands at the edge of this tile and is ALREADY drawn in the finished border art from the neighbouring '
+                   'tile. Continue it exactly as drawn there and do not draw another copy of it anywhere in this tile.')
     if no_water(k, t):
         prompt += '\nThere is NO sea, river or pond anywhere in this tile; do not draw any water.'
     if border:
         prompt += (f"\nThe {', '.join(border)} border strips of the input ({OV * 100 // T}% wide) are ALREADY finished art from "
                    'neighbouring tiles. Continue them seamlessly where they meet the centre, and redraw the whole centre, which is still a '
-                   'flat placeholder, in the same rich detail.')
+                   'flat placeholder, in the same rich detail.' + (' Match the palette, lighting, pixel scale, outline style and density '
+                   'of detail of those finished borders exactly.' if NO_REF else ''))
     buf = io.BytesIO(); Image.open(inp or f'{RUN}/inputs/{k}.png').save(buf, 'JPEG', quality=94, subsampling=0)
     img = {'inline_data': {'mime_type': 'image/jpeg', 'data': base64.b64encode(buf.getvalue()).decode()}}
     photos = [refs()[x] for x in t.get('landmarks', []) if x in refs()][:2]
     if photos:
-        prompt += ('\nThe images after the style reference are real photographs of ' + ' and '.join(n for n, _ in photos)
+        prompt += (('\nThe images after the first are' if NO_REF else '\nThe images after the style reference are') + ' real photographs of ' + ' and '.join(n for n, _ in photos)
                    + ', in that order. Use them only for each landmark\'s true shape, materials and colours; keep its position and size '
                    'from the first image and draw it in the same isometric pixel-art style as the rest of the map, never as a photo.')
     return json.dumps({'key': key, 'request': {
-        'contents': [{'role': 'user', 'parts': [{'text': prompt}, img, style_ref(), *[p for _, p in photos]]}],
+        'contents': [{'role': 'user', 'parts': [{'text': prompt}, img, *([] if NO_REF else [style_ref()]), *[p for _, p in photos]]}],
         'generation_config': {'response_modalities': ['IMAGE'], 'image_config': {'aspect_ratio': '1:1', 'image_size': '2K'}}}})
 
 def spent(st): return sum(1 for t in st['tiles'].values() if not t.get('imported') for _ in t['tries']) * COST
@@ -266,6 +307,14 @@ def spent(st): return sum(1 for t in st['tiles'].values() if not t.get('imported
 def over_cap(st, n):
     if spent(st) + n * COST <= CAP: return False
     log(f'spend cap ${CAP:.0f} reached (spent ~${spent(st):.0f}, next job ~${n * COST:.0f}); not submitting'); return True
+
+def upload(c, path, tries=6):
+    """a reset connection mid-upload should cost a retry, not the run"""
+    for i in range(tries):
+        try: return c.files.upload(file=path, config=types.UploadFileConfig(display_name=os.path.basename(path), mime_type='jsonl'))
+        except Exception as ex:
+            if i == tries - 1: raise
+            log(f'upload failed ({str(ex)[:120]}), retrying in {60 * (i + 1)}s'); time.sleep(60 * (i + 1))
 
 def submit(st, pas, rnd, limit=None):
     tiles = st['tiles']
@@ -281,7 +330,7 @@ def submit(st, pas, rnd, limit=None):
         with open(path, 'w') as fh:
             for k in part: fh.write(request_line(f'{k}|{rnd}', k, tiles[k]) + '\n')
         log(f'uploading {path} ({os.path.getsize(path) / 1e6:.0f} MB, {len(part)} tiles)')
-        f = c.files.upload(file=path, config=types.UploadFileConfig(display_name=os.path.basename(path), mime_type='jsonl'))
+        f = upload(c, path)
         while True:
             try:
                 job = c.batches.create(model=MODEL, src=f.name, config={'display_name': f'chennai-p{pas + 1}-r{rnd + 1}-{n}'}); break
@@ -293,9 +342,26 @@ def submit(st, pas, rnd, limit=None):
         log(f'submitted {job.name} with {len(part)} tiles')
     return len(todo)
 
+def download(name, tries=4, limit=1200):
+    """the client's timeout doesn't catch a connection that goes silent mid-download (twice on 2026-11-10), so each try
+    runs in a daemon thread with a hard 20 min limit and a fresh client; a stalled thread is simply abandoned"""
+    for i in range(tries):
+        box = {}
+        def go():
+            cl = client()                                    # held: a dropped Client closes its connection mid-call
+            try: box['raw'] = cl.files.download(file=name)
+            except Exception as ex: box['err'] = ex
+        th = threading.Thread(target=go, daemon=True); th.start(); th.join(limit)
+        if 'raw' in box: return box['raw']
+        log(f"download of {name} {'failed: ' + str(box['err'])[:100] if 'err' in box else 'stalled'}, try {i + 1} of {tries}")
+    raise RuntimeError(f'download of {name} kept failing')
+
+@lru_cache(maxsize=1)
+def leak_ref(): return Image.open(f'{RUN}/style_ref.png').convert('RGB')
+
 def collect(st, job, j):
-    c = client(); tiles = st['tiles']
-    raw = c.files.download(file=j.dest.file_name)
+    tiles = st['tiles']
+    raw = download(j.dest.file_name)
     os.makedirs(f'{RUN}/results', exist_ok=True)
     rp = f"{RUN}/results/{job['name'].split('/')[-1]}.jsonl"; open(rp, 'wb').write(raw)
     def handle(line):
@@ -309,7 +375,23 @@ def collect(st, job, j):
         img = img.resize((T * UP, T * UP), Image.LANCZOS)
         p = f'{RUN}/outs/{k}_t{rnd}.png'; img.save(p, compress_level=1)
         tr0 = t['tries'][rnd]
-        return k, rnd, p, check(Image.open(tr0.get('input', f'{RUN}/inputs/{k}.png')), img, centre_only=bool(tr0.get('border', t.get('border'))))
+        res = check(Image.open(tr0.get('input', f'{RUN}/inputs/{k}.png')), img, centre_only=bool(tr0.get('border', t.get('border'))))
+        drawn = img
+        if t.get('coast'):                            # the model's art on land only; water is the plain sea texture
+            img.save(f'{RUN}/outs/{k}_t{rnd}_raw.png', compress_level=1)
+            img = coast_composite(t, img, *(tr0.get('window') or (None, None))); img.save(p, compress_level=1)
+        if NO_REF and empty_input(k):                 # open land: quiet ground is the goal (it reads as "untouched"), and the real
+            res['ok'] = (res['invented_water'] < 0.05 and res['lost_water'] < 0.35 and res['layout'] >= 0.45   # coast may nudge
+                         and res['grass_built'] < 0.22 and res['sand_built'] < 0.22                           # water a little;
+                         and res['water_untouched'] < 0.5 and res['sand_untouched'] < 0.5)                    # no made-up buildings
+        if t.get('coast'):                            # judged on land against the base: the water is the plain sea texture
+            from ai_checks import coast_compare, coast_rules
+            cc = coast_compare(base_crop(t['x0'], t['y0'], T, T), img); res['coast'] = cc
+            res = coast_rules(Image.open(tr0.get('input', f'{RUN}/inputs/{k}.png')), drawn, res, cc)
+        res['ref_leak'] = ref_leak(img, leak_ref())
+        if res['ref_leak'] > LEAK_MAX: res['ok'] = False
+        res['score'] += 0.5 * res['ref_leak']
+        return k, rnd, p, res
     lines = [l for l in raw.decode().splitlines() if l.strip()]
     with ThreadPoolExecutor(8) as ex:
         for k, rnd, p, res in ex.map(handle, lines):
@@ -382,11 +464,43 @@ def vseam(cost):
     for y in range(H - 1, 0, -1): path[y - 1] = path[y] + back[y, path[y]]
     return path
 
-def seam_mask(k, t, tiles):
+def stale_bands(tiles, thr=15.0):
+    """a redrawn tile copied its neighbours' art into its border strips; a neighbour redrawn after that leaves the copy stale, and
+    the stale band shows as a square patch. For each stale copy the current art takes the overlap ('deep') and the stale tile keeps
+    only the part next to its centre ('yield'); both cut along the same seam, so nothing shows through. -> {(key, side): kind}"""
+    n = 256; o = OV * n // T; opp = {'left': 'right', 'right': 'left', 'top': 'bottom', 'bottom': 'top'}
+    mid = {'left': (np.s_[o:n - o, :o], np.s_[o:n - o, n - o:]), 'right': (np.s_[o:n - o, n - o:], np.s_[o:n - o, :o]),
+           'top': (np.s_[:o, o:n - o], np.s_[n - o:, o:n - o]), 'bottom': (np.s_[n - o:, o:n - o], np.s_[:o, o:n - o])}
+    @lru_cache(maxsize=6000)
+    def art(k): return np.asarray(Image.open(chosen(tiles[k])['path']).resize((n, n), Image.BOX))
+    def one(kt):
+        k, t = kt; c = chosen(t)
+        if not c or wave_of(t, c) < 1: return []
+        sides = c['border'] if 'border' in c else (t.get('border') or []); ip = c.get('input', f'{RUN}/inputs/{k}.png')
+        if not sides or not os.path.exists(ip): return []
+        inp = np.asarray(Image.open(ip).convert('RGB').resize((n, n), Image.BOX)).astype(np.float32); res = []
+        for side in sides:
+            nk = f"{t['i'] + NEIGH[side][0]}_{t['j'] + NEIGH[side][1]}"
+            if nk not in tiles or not chosen(tiles[nk]): continue
+            mine, theirs = mid[side]
+            if np.abs(inp[mine] - art(nk)[theirs].astype(np.float32)).mean() > thr: res.append((k, side, nk, opp[side]))
+        return res
+    with ThreadPoolExecutor(8) as ex: rel = [r for rs in ex.map(one, tiles.items()) for r in rs]
+    pairs = {(k, s_) for k, s_, _, _ in rel}
+    out = {}
+    for k, s_, nk, os_ in rel:
+        if (nk, os_) in pairs: continue                  # each holds a stale copy of the other: leave that seam alone
+        out[(k, s_)] = 'yield'; out[(nk, os_)] = 'deep'
+    log(f'stale borders: {len(rel)} stale copies, {sum(v == "yield" for v in out.values())} seams handed to the current art')
+    return out
+
+def seam_mask(k, t, tiles, bands=None):
     """alpha for a layered tile: 1 inside the min-difference seams cut through each neighbour's overlap strip"""
     me = np.asarray(Image.open(chosen(t)['path'])).astype(np.int16); N = T * UP; O = OV * UP
-    alpha = np.ones((N, N), bool); lo, hi = int(O * 0.12), int(O * 0.88)
+    alpha = np.ones((N, N), bool); cover = chosen(t).get('cover', [])
     for side, (di, dj, dst_box, src_box) in NEIGH.items():
+        kind = 'deep' if side in cover else (bands or {}).get((k, side))
+        lo, hi = (int(O * f) for f in {'deep': (0.04, 0.35), 'yield': (0.65, 0.96)}.get(kind, (0.12, 0.88)))
         nb = tiles.get(f"{t['i'] + di}_{t['j'] + dj}"); b = chosen(nb) if nb else None
         if not b: continue
         other = np.asarray(Image.open(b['path'])).astype(np.int16)
@@ -405,6 +519,13 @@ def seam_mask(k, t, tiles):
         else: full[N - O:, :] = keep.T
         alpha &= full
     m = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))
+    if t.get('lm_own') or t.get('lm_nb'):            # a landmark is drawn once: its owner's art fills the disc, the others step aside
+        a = np.asarray(m).astype(np.float32) / 255; yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
+        for own, marks in ((True, t.get('lm_own', [])), (False, [m_[:3] for m_ in t.get('lm_nb', [])])):
+            for x, y, r in marks:
+                d = np.hypot(xx - (x - t['x0']) * UP, yy - (y - t['y0']) * UP); disc = np.clip((r * UP - d) / (48 * UP) + 0.5, 0, 1)
+                a = np.maximum(a, disc) if own else np.minimum(a, 1 - disc)
+        m = Image.fromarray((a * 255).round().astype(np.uint8))
     m.save(mask_path(k, t))
 
 def mask_path(k, t):
@@ -473,19 +594,80 @@ def clashes(pct=94.0, floor=28.0):
     log(f'clashes: {len(pairs)} land overlaps (median, 90th, 99th: {q.tolist()}), cut {cut:.1f}, {len(bad)} clash; '
         f'{len(mark)} tiles marked for redo (~${len(mark) * 1.5 * COST:.0f})')
 
+def gblur(a, s):
+    """gaussian blur of a small square float array (n, n[, c]), zero outside"""
+    x = np.arange(a.shape[0], dtype=np.float32); G = np.exp(-(x[:, None] - x[None, :]) ** 2 / (2 * s * s)) / (np.sqrt(2 * np.pi) * s)
+    return np.einsum('ij,jk...,lk->il...', G, a, G, optimize=True)
+
+def level_tiles(tiles, low, LF=16):
+    """tone levelling for layered tiles (AI_LEVEL): a redrawn tile whose sand or ground is a shade off its neighbours shows as a
+    straight-edged rectangle along its seam cut. Measure the low-frequency difference to the art already under it along the cut
+    (neighbours painted earlier), spread it along the seam and fade it into the tile over ~100 m, so the tile meets its
+    neighbours in tone and keeps its own colour inside. low: chosen art at 1/LF scale, gains applied. Returns per-tile offsets."""
+    n = T * UP // LF; corr = {}
+    lay = sorted(((k, t) for k, t in tiles.items() if chosen(t) and wave_of(t, chosen(t)) >= 1 and k in low), key=lambda kt: wave_of(kt[1], chosen(kt[1])))
+    o = OV * UP // LF                                    # a border strip's inner edge, in low-res px from the tile edge
+    def inner(X, sides):
+        """the model copies a pasted border strip faithfully but draws the centre a shade (or a ground type) off, leaving a
+        straight step along the strip's inner edge: lift the centre to the strip's tone there, fading out over ~100 m"""
+        C = np.zeros_like(X); taper = 0.5 * (1 + np.cos(np.pi * np.minimum(np.arange(n - o) / 24, 1)))
+        for side in sides:
+            Y = {'left': X, 'right': X[:, ::-1], 'top': X.transpose(1, 0, 2), 'bottom': X[::-1].transpose(1, 0, 2)}[side]
+            d = Y[:, o - 6:o - 2].mean(1) - Y[:, o + 2:o + 6].mean(1)              # strip side minus centre side, along the edge
+            w = np.exp(-(np.abs(d).mean(-1) / 35) ** 2); d = np.clip(d, -45, 45)
+            g = np.exp(-(np.arange(-24, 25) ** 2) / (2 * 8 ** 2)); sm = lambda v: np.convolve(v, g, 'same')
+            ds = np.stack([sm(d[:, c] * w) for c in range(3)], -1) / np.maximum(sm(w), 1e-6)[:, None]
+            ds *= np.clip((sm(w) / sm(np.ones_like(w)) - 0.3) / 0.5, 0, 1)[:, None]      # mostly different content: leave it
+            add = np.zeros_like(Y); add[:, o:] = ds[:, None, :] * taper[None, :, None]
+            C += {'left': add, 'right': add[:, ::-1], 'top': add.transpose(1, 0, 2), 'bottom': add.transpose(1, 0, 2)[::-1]}[side]
+        return C
+    def one(kt):
+        k, t = kt; w_me = wave_of(t, chosen(t)); c0 = chosen(t)
+        sides = c0['border'] if 'border' in c0 else (t.get('border') or [])
+        Ci = inner(low[k], sides) if sides else 0; X = low[k] + Ci
+        a = np.asarray(Image.open(mask_path(k, t)).resize((n, n), Image.BOX)).astype(np.float32) / 255
+        D = np.zeros((n, n, 3), np.float32); W = np.zeros((n, n), np.float32); out = np.zeros((n, n), bool)
+        ring = np.clip(4 * a * (1 - a), 0, 1)
+        for side, (di, dj, dst, src) in NEIGH.items():
+            nk = f"{t['i'] + di}_{t['j'] + dj}"; nb = tiles.get(nk)
+            if not nb or nk not in low or wave_of(nb, chosen(nb)) >= w_me: continue    # only art painted before this tile
+            d = [v * n // T for v in dst]; s_ = [v * n // T for v in src]
+            Y = low[nk] + corr.get(nk, 0)
+            D[d[1]:d[3], d[0]:d[2]] = Y[s_[1]:s_[3], s_[0]:s_[2]] - X[d[1]:d[3], d[0]:d[2]]
+            W[d[1]:d[3], d[0]:d[2]] = ring[d[1]:d[3], d[0]:d[2]]
+            out[d[1]:d[3], d[0]:d[2]] |= a[d[1]:d[3], d[0]:d[2]] < 0.5
+        if not out.any(): return k, (Ci.astype(np.float32) if sides else None)
+        ring_den = gblur(W, 8); W *= np.exp(-(np.abs(D).mean(-1) / 35) ** 2); D = np.clip(D, -45, 45)
+        num, den = gblur(D * W[..., None], 8), gblur(W, 8)
+        Ds = num / np.maximum(den, 1e-6)[..., None]
+        conf = np.clip(ring_den / 0.02, 0, 1) * np.clip((den / np.maximum(ring_den, 1e-6) - 0.3) / 0.5, 0, 1)
+        inside = Image.fromarray(((~out) * 255).astype(np.uint8)); dist = np.zeros((n, n), np.float32)
+        for _ in range(24): inside = inside.filter(ImageFilter.MinFilter(3)); dist += np.asarray(inside) > 0
+        fall = 0.5 * (1 + np.cos(np.pi * np.minimum(dist / 24, 1)))
+        return k, (Ds * (conf * fall)[..., None] + Ci).astype(np.float32)
+    for w in sorted({wave_of(t, chosen(t)) for _, t in lay}):     # a wave's tiles never touch each other, so each wave runs at once
+        with ThreadPoolExecutor(8) as ex:
+            for k, c in ex.map(one, [kt for kt in lay if wave_of(kt[1], chosen(kt[1])) == w]):
+                if c is not None: corr[k] = c
+    log(f'tone levelling: {len(corr)} layered tiles, mean |offset| {np.mean([np.abs(c).mean() for c in corr.values()]):.2f}')
+    return corr
+
 def stitch():
     st = jload(f'{RUN}/state.json'); tiles = st['tiles']
     os.makedirs(f'{RUN}/masks', exist_ok=True); os.makedirs(f'{OUT}/chunks', exist_ok=True)
     layered = [(k, t) for k, t in tiles.items() if chosen(t) and wave_of(t, chosen(t)) >= 1]
+    bands = stale_bands(tiles) if os.environ.get('AI_STALE') else {}
     with ThreadPoolExecutor(8) as ex:
-        list(ex.map(lambda kt: seam_mask(kt[0], kt[1], tiles) if not os.path.exists(mask_path(*kt)) else None, layered))
+        list(ex.map(lambda kt: seam_mask(kt[0], kt[1], tiles, bands) if not os.path.exists(mask_path(*kt)) else None, layered))
     log(f'{len(layered)} seam masks ready')
     from ai_checks import is_water
-    def tone(t):
+    LEVEL = bool(os.environ.get('AI_LEVEL')); low = {}
+    def tone(t, k=None):
         a = np.asarray(Image.open(chosen(t)['path']).resize((256, 256), Image.BOX)).astype(np.float32); w = is_water(a)
+        if LEVEL and k: low[k] = a.reshape(128, 2, 128, 2, 3).mean((1, 3))
         land, water = a[~w], a[w]
         return (land.mean(0) if len(land) > 2000 else None), (water.mean(0) if len(water) > 2000 else None)
-    tones = {k: tone(t) for k, t in tiles.items() if chosen(t)}
+    tones = {k: tone(t, k) for k, t in tiles.items() if chosen(t)}
     gains = {}
     for i, name in ((1, 'water'),):
         target = np.median(np.array([v[i] for v in tones.values() if v[i] is not None]), 0)
@@ -494,15 +676,58 @@ def stitch():
         log(f'{name} tone target {target.round(1)}, gain spread {np.std([g[i] for g in gains.values()], 0).round(3)}')
     for k, g in match_neighbours(tiles).items(): gains[k][0] = g
     log(f"land: per-tile neighbour matching, gain spread {np.std([g[0] for g in gains.values()], 0).round(3)}")
+    corr = {}
+    if LEVEL:
+        for k, a in low.items():
+            w = is_water(a)[..., None]; low[k] = a * (gains[k][0] * (1 - w) + gains[k][1] * w)
+        corr = level_tiles(tiles, low, LF=T * UP // 128); low.clear()
+    def up(c): return np.stack([np.asarray(Image.fromarray(c[..., i]).resize((T * UP, T * UP), Image.BILINEAR)) for i in range(3)], -1)
     def load(k, t):
         img = np.asarray(Image.open(chosen(t)['path'])).astype(np.float32)
         w = np.asarray(Image.fromarray((is_water(img) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(6))).astype(np.float32)[..., None] / 255
         gl, gw = (g.astype(np.float32)[None, None, :] for g in gains[k])
-        return img * (gl * (1 - w) + gw * w)
+        return img * (gl * (1 - w) + gw * w) + (up(corr[k]) if k in corr else 0)
     sea_tex = np.asarray(Image.open(f'{RUN}/sea_seamless.png')).astype(np.float32) if os.path.exists(f'{RUN}/sea_seamless.png') else None
+    PLAIN = bool(os.environ.get('AI_PLAIN_WATER')) and sea_tex is not None
+    GROUND = bool(os.environ.get('AI_GROUND')); GROUND_SAND, GROUND_GREY = (246, 206, 146), (212, 200, 186)
+    rng_ = np.random.default_rng(7); lowres = rng_.random((64, 64)).astype(np.float32)        # tileable noise that wobbles the surf line
+    nt = Image.fromarray((np.tile(lowres, (3, 3)) * 255).astype(np.uint8)).resize((3 * 2048, 3 * 2048), Image.BICUBIC).crop((2048, 2048, 4096, 4096))
+    surf_noise = np.asarray(nt).astype(np.float32) / 255
+    if PLAIN:
+        # plain water (rc 2026-11-11: "keep water as simple as possible"): every tile drew its own sea, river and estuary water,
+        # so water showed as rectangles in different blues, and stray sand or grey sat in the sea. Wherever the base has water
+        # connected to the sea (sea, estuaries, backwaters, rivers that open into them) the stitch shows one plain texture:
+        # waves at sea, a calm version inland. Tanks, ponds and lakes on their own keep their art.
+        from ai_checks import coast_base_classes
+        prev = Image.open(f'{BASE}/preview.png').convert('RGB'); pf = META['width'] / prev.width; pa = np.asarray(prev).astype(np.float32)
+        pw = coast_base_classes(pa) == 0
+        net = (np.abs(pa - np.array([63, 143, 184], np.float32)).sum(-1) < 22) & pw          # open sea beyond 90 m as the seed
+        for _ in range(4000):
+            g = net.copy(); g[1:] |= net[:-1]; g[:-1] |= net[1:]; g[:, 1:] |= net[:, :-1]; g[:, :-1] |= net[:, 1:]; g &= pw
+            if (g == net).all(): break
+            net = g
+        yy_, xx_ = np.mgrid[0:net.shape[0], 0:net.shape[1]]
+        for lat_, lon_, r_m in HARBOURS:              # working harbours keep the art's water, with its moored boats and quays
+            hx, hy = (float(v) / pf for v in ll_to_px(META, lon_, lat_))
+            net &= np.hypot(xx_ - hx, yy_ - hy) > r_m * META['scale'] / pf
+        log(f'plain water: sea network covers {net.sum() / max(pw.sum(), 1):.0%} of the water in the base')
+        net_im = Image.fromarray((net * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))
+        t_ = sea_tex.copy(); lum = t_.mean(-1); med = np.median(t_.reshape(-1, 3), 0)
+        calm_tex = np.where((lum > np.percentile(lum, 88))[..., None], med, t_)              # no whitecaps on rivers and backwaters
+        calm_tex = np.asarray(Image.fromarray(calm_tex.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1))).astype(np.float32)
     W, H, C = META['width'] * UP, META['height'] * UP, 4096
     N = T * UP; ramp = np.clip(np.minimum(np.arange(N), np.arange(N)[::-1]) / (OV * UP), 0.02, 1).astype(np.float32)
     feather = (ramp[:, None] * ramp[None, :])[..., None]
+    # first-pass tiles sit in a checkerboard: diagonal neighbours overlap in a corner square and a linear cross-fade there shows
+    # both drawings at once (a ghost gopuram). A steep feather hands each pixel to one tile with a narrow blend (2026-11-11).
+    POW = float(os.environ.get('AI_FEATHER_POW', '1')); feather_lin = feather
+    if POW != 1: feather = np.maximum(feather ** POW, 1e-6).astype(np.float32)
+    # two-band blend: broad colour mixes over the wide linear feather (and a blurred seam mask), fine detail over the steep
+    # feather (and the sharp mask), so tone differences fade softly while buildings never show twice (2026-11-11)
+    TB = float(os.environ.get('AI_TWO_BAND', '0'))
+    def split(img):
+        lo = np.asarray(Image.fromarray(img.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(TB))).astype(np.float32)
+        return lo, img - lo
     def one(key):
         cx, cy = key; X0, Y0 = cx * C, cy * C
         base = base_crop(X0 // UP, Y0 // UP, C // UP, C // UP).resize((C, C), Image.NEAREST)
@@ -512,27 +737,114 @@ def stitch():
         def window(t):
             tx, ty = t['x0'] * UP - X0, t['y0'] * UP - Y0
             return (slice(max(0, ty), min(C, ty + N)), slice(max(0, tx), min(C, tx + N))), (slice(max(0, -ty), min(N, C - ty)), slice(max(0, -tx), min(N, C - tx)))
-        for k, t in near:
-            if wave_of(t, chosen(t)) != 0: continue
-            dst, src = window(t); img = load(k, t)
-            acc[dst] += img[src] * feather[src]; ws[dst] += feather[src]
-        canvas = np.where(ws > 0, acc / np.maximum(ws, 1e-6), canvas)
-        for k, t in sorted(near, key=lambda kt: wave_of(kt[1], chosen(kt[1]))):
-            if wave_of(t, chosen(t)) == 0: continue
-            dst, src = window(t); img = load(k, t)
-            a = (np.asarray(Image.open(mask_path(k, t))).astype(np.float32) / 255)[..., None]
-            canvas[dst] = canvas[dst] * (1 - a[src]) + img[src] * a[src]
+        if TB:
+            lo, hi = split(canvas); acc_lo = np.zeros_like(acc); ws_lo = np.zeros_like(ws)
+            for k, t in near:
+                if wave_of(t, chosen(t)) != 0: continue
+                dst, src = window(t); il, ih = split(load(k, t))
+                acc_lo[dst] += il[src] * feather_lin[src]; ws_lo[dst] += feather_lin[src]
+                acc[dst] += ih[src] * feather[src]; ws[dst] += feather[src]
+            lo = np.where(ws_lo > 0, acc_lo / np.maximum(ws_lo, 1e-6), lo); hi = np.where(ws > 0, acc / np.maximum(ws, 1e-6), hi)
+            del acc_lo, ws_lo
+            for k, t in sorted(near, key=lambda kt: wave_of(kt[1], chosen(kt[1]))):
+                if wave_of(t, chosen(t)) == 0: continue
+                dst, src = window(t); il, ih = split(load(k, t)); m = Image.open(mask_path(k, t))
+                a = (np.asarray(m).astype(np.float32) / 255)[..., None]
+                aw = (np.asarray(m.filter(ImageFilter.GaussianBlur(TB))).astype(np.float32) / 255)[..., None]
+                lo[dst] = lo[dst] * (1 - aw[src]) + il[src] * aw[src]; hi[dst] = hi[dst] * (1 - a[src]) + ih[src] * a[src]
+            canvas = lo + hi; del lo, hi
+        else:
+            for k, t in near:
+                if wave_of(t, chosen(t)) != 0: continue
+                dst, src = window(t); img = load(k, t)
+                acc[dst] += img[src] * feather[src]; ws[dst] += feather[src]
+            canvas = np.where(ws > 0, acc / np.maximum(ws, 1e-6), canvas)
+            for k, t in sorted(near, key=lambda kt: wave_of(kt[1], chosen(kt[1]))):
+                if wave_of(t, chosen(t)) == 0: continue
+                dst, src = window(t); img = load(k, t)
+                a = (np.asarray(Image.open(mask_path(k, t))).astype(np.float32) / 255)[..., None]
+                canvas[dst] = canvas[dst] * (1 - a[src]) + img[src] * a[src]
         if sea_tex is not None:   # one coherent texture for sea more than ~7 m offshore (harbour basins too), feathered into the AI foam line
             bsm = np.asarray(base.resize((C // 32, C // 32), Image.BOX)).astype(np.float32)   # 32 px cells average out wave lines
             deep = ((np.abs(bsm - np.array([63, 143, 184], np.float32)).sum(-1) < 22) |      # sea beyond 90 m
                     (np.abs(bsm - np.array([79, 158, 196], np.float32)).sum(-1) < 16) |      # 35-90 m
                     (np.abs(bsm - np.array([102, 179, 207], np.float32)).sum(-1) < 16)).astype(np.uint8) * 255   # 7-35 m: the AI keeps only the foam line
-            dm = Image.fromarray(deep).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(7))   # close the speckle wave lines leave, then pull back from the shore
-            dm = dm.filter(ImageFilter.GaussianBlur(2)).resize((C, C), Image.BILINEAR)
+            closed = Image.fromarray(deep).filter(ImageFilter.MaxFilter(3))                  # close the speckle wave lines leave
+            dm = closed.filter(ImageFilter.MinFilter(7)).filter(ImageFilter.GaussianBlur(2)).resize((C, C), Image.BILINEAR)   # pull back from the shore
             m = (np.asarray(dm).astype(np.float32) / 255)[..., None]
+            if os.environ.get('AI_SEA_ON_WATER') and m.max() > 0:   # keep what the AI drew on the water (piers, sheds, boats) solid
+                r_, g_, b_ = canvas[..., 0], canvas[..., 1], canvas[..., 2]
+                sealike = (is_water(canvas) | ((b_ - r_ > 22) & (b_ >= g_) & (b_ > 40) & (r_ < 90)) # dark navy wave shadows are water too
+                           | ((g_ - r_ > 12) & (b_ - r_ > -5) & (r_ > 110))                        # pale shallows the AI drew offshore
+                           | (canvas.min(-1) > 205))                                                # and foam
+                aw = Image.fromarray((sealike * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(13)).filter(ImageFilter.GaussianBlur(3))   # foam lines count as water; anything bigger stays
+                m = m * (np.asarray(aw).astype(np.float32) / 255)[..., None]
+                if os.environ.get('AI_COAST'):
+                    # the base map's coastline wins (2026-11-11): tiles read the pale shallows as beach and each put the shore somewhere
+                    # else, so sand blocks with straight tile edges stood out in the sea. Per 4 m cell: where the base has sea and the
+                    # art's mean colour is sand or bare ground, it goes back to sea, with whatever stands on it (crowds, stalls).
+                    # One or two cells alone are left (a boat's deck); boats on real water are untouched.
+                    cm = np.asarray(Image.fromarray(canvas.clip(0, 255).astype(np.uint8)).resize((C // 32, C // 32), Image.BOX)).astype(np.float32)
+                    cr, cg, cb = cm[..., 0], cm[..., 1], cm[..., 2]
+                    landlike = (((cr > 150) & (cg > 110) & (cr - cb > 35) & (cg - cb > 8))                           # sand: dry, wet, crowded
+                                | ((cm.min(-1) > 150) & (np.abs(cb - cr) < 18) & (np.abs(cg - cr) < 18)))           # grey ground, pale flats
+                    s2 = np.asarray(closed.filter(ImageFilter.MinFilter(3))) > 0                    # one cell in from where the sea bands start
+                    f0 = Image.fromarray(((landlike & s2) * 255).astype(np.uint8))
+                    many = np.asarray(f0.filter(ImageFilter.BoxBlur(1))) > 255 * 2.5 / 9             # 3 of the 9 cells around: strips stay, a lone deck goes
+                    f = Image.fromarray(((np.asarray(f0) > 0) & many).astype(np.uint8) * 255)
+                    f = (np.asarray(f.filter(ImageFilter.MaxFilter(9))) > 0) & s2                   # grow 16 m over what stands on that sand
+                    fm = Image.fromarray((f * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7)).resize((C, C), Image.BILINEAR)
+                    m = np.maximum(m, (np.asarray(fm).astype(np.float32) / 255)[..., None])
             if m.max() > 0:
                 n = sea_tex.shape[0]; ys, xs = (np.arange(C) + Y0) % n, (np.arange(C) + X0) % n
                 canvas = canvas * (1 - m) + sea_tex[ys][:, xs] * m
+        if PLAIN or GROUND:
+            from ai_checks import coast_base_classes
+            P = 64; bx0, by0, bs = X0 // UP, Y0 // UP, C // UP                       # base read with a margin so filters agree across chunks
+            bp = np.asarray(base_crop(bx0 - P, by0 - P, bs + 2 * P, bs + 2 * P)).astype(np.float32); cls = coast_base_classes(bp)
+            def up(m, blur=0):                                                       # padded base-res mask -> chunk-res float 0..1
+                im = Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8)).crop((P, P, P + bs, P + bs)).resize((C, C), Image.BILINEAR)
+                if blur: im = im.filter(ImageFilter.GaussianBlur(blur))
+                return np.asarray(im).astype(np.float32) / 255
+            def closed(m, k=5): return np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(k)).filter(ImageFilter.MinFilter(k))) > 0
+        if GROUND:
+            # open ground follows the base (2026-11-13): tiles disagreed on sand vs grey ground, invented paving on beaches and gave
+            # every tile its own sand tone. Where the base is beach sand, ground-like art (sand or grey) takes one sand colour;
+            # where the base is bare ground, it takes one grey-beige; the art's own light and shade is kept. Buildings, roads,
+            # trees, people and stalls are not ground-like and stay as drawn.
+            near = lambda c, tol: np.abs(bp - np.array(c, np.float32)).sum(-1) < tol
+            sand_b = closed((cls == 1) | near((239, 223, 174), 24) | near((226, 206, 154), 24) | near((216, 192, 136), 24) | near((200, 176, 120), 24))
+            grey_b = closed(near((219, 213, 199), 16) | near((217, 209, 191), 16)) & ~sand_b
+            r_, g_, b_ = canvas[..., 0], canvas[..., 1], canvas[..., 2]; lum = (r_ + g_ + b_) / 3
+            sandlike = (r_ > 150) & (r_ - b_ > 35) & (r_ - b_ < 140) & (g_ > r_ * 0.7) & (g_ < r_ * 0.97)
+            greylike = (canvas.min(-1) > 140) & (canvas.max(-1) - canvas.min(-1) < 45) & ~sandlike
+            for base_m, tgt, swap, same in ((sand_b, GROUND_SAND, greylike, sandlike), (grey_b, GROUND_GREY, sandlike, greylike)):
+                bm = up(base_m, 2)
+                if bm.max() <= 0: continue
+                t3 = np.array(tgt, np.float32); tl = t3.mean()
+                w = bm * np.asarray(Image.fromarray(((swap * 1.0 + same * 0.7) * 255).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1))).astype(np.float32) / 255
+                canvas += (np.clip(lum / tl, 0.55, 1.08)[..., None] * t3 - canvas) * w[..., None]
+            del sandlike, greylike, lum
+        if PLAIN:
+            netc = np.asarray(net_im.transform((bs + 2 * P,) * 2, Image.EXTENT, ((bx0 - P) / pf, (by0 - P) / pf, (bx0 + bs + P) / pf, (by0 + bs + P) / pf), Image.NEAREST)) > 0
+            wat = closed((cls == 0) & netc, 11) & (cls != 1)                         # close the base's wave dashes and swimmers, never over beach
+            if wat.any():
+                seaband = (np.abs(bp - np.array([63, 143, 184], np.float32)).sum(-1) < 22) | (np.abs(bp - np.array([79, 158, 196], np.float32)).sum(-1) < 16) \
+                          | (np.abs(bp - np.array([102, 179, 207], np.float32)).sum(-1) < 16)     # not (94,168,200): rivers and estuaries share it
+                seaw = closed(seaband, 11) & wat
+                mw = up(np.asarray(Image.fromarray((wat * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))) > 0, 3)[..., None]
+                ms = up(np.asarray(Image.fromarray((seaw * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(12))) / 255.0)[..., None]
+                n_ = sea_tex.shape[0]; ys, xs = (np.arange(C) + Y0) % n_, (np.arange(C) + X0) % n_
+                wtex = sea_tex[ys][:, xs] * ms + calm_tex[ys][:, xs] * (1 - ms)
+                if seaw.any():                                                       # one surf line along the open-sea shore, the same everywhere
+                    prox = np.asarray(Image.fromarray(((~wat) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(16))).astype(np.float32) / 255
+                    prox = up(prox * seaw) ; nz = surf_noise[ys][:, xs]; f = prox + (nz - 0.5) * 0.10
+                    tint = (np.clip((prox - 0.02) / 0.38, 0, 1) ** 1.3 * 0.6)[..., None]
+                    wtex = wtex * (1 - tint) + np.array([92, 168, 184], np.float32) * tint
+                    foam = np.clip(1 - np.abs(f - 0.40) / 0.045, 0, 1) * 0.9 + np.clip(1 - np.abs(f - 0.20) / 0.03, 0, 1) * 0.45 * (nz > 0.5)
+                    foam = np.clip(foam, 0, 0.9)[..., None]
+                    wtex = wtex * (1 - foam) + np.array([240, 246, 246], np.float32) * foam
+                canvas = canvas * (1 - mw) + wtex * mw
         canvas[off] = OFFMAP
         Image.fromarray(canvas.clip(0, 255).astype(np.uint8)).save(f'{OUT}/chunks/{cx}_{cy}.png', compress_level=1)
         return key
@@ -544,8 +856,18 @@ def stitch():
     keys = sorted({(cx, cy) for bx, by in ((int(a), int(b)) for a, b in (os.path.basename(f)[:-4].split('_') for f in os.listdir(f'{BASE}/chunks')))
                    for cx in range(bx * META['chunk'] * UP // C, ((bx + 1) * META['chunk'] * UP - 1) // C + 1)
                    for cy in range(by * META['chunk'] * UP // C, ((by + 1) * META['chunk'] * UP - 1) // C + 1)})
-    keys = [k for k in keys if k in by_chunk]          # only where the AI drew; the ring lives in the procedural layer underneath
-    if ONLY: keys = sorted(k for k in keys if any(kt[0] in ONLY for kt in by_chunk.get(k, [])))   # a sample: just its chunks
+    if os.environ.get('AI_SEA_RING'):                  # open sea next to the AI's coast: no tiles were drawn there (status 'sea'), so the
+        def wet(k):                                    # flat procedural sea showed as squares beside the AI's textured sea (2026-11-11)
+            b = np.asarray(base_crop(k[0] * C // UP, k[1] * C // UP, C // UP, C // UP).resize((64, 64), Image.BOX)).astype(np.float32)
+            return float((np.abs(b - np.array([63, 143, 184], np.float32)).sum(-1) < 22).mean()) > 0.3
+        ring = {(cx + dx, cy + dy) for cx, cy in by_chunk for dx in (-1, 0, 1) for dy in (-1, 0, 1)} & set(keys) - set(by_chunk)
+        sea_only = sorted(k for k in ring if wet(k)); log(f'{len(sea_only)} open-sea chunks beside the AI coast get the sea texture')
+    else: sea_only = []
+    keys = [k for k in keys if k in by_chunk] + sea_only   # where the AI drew (plus that open sea); the ring lives in the procedural layer
+    if ONLY: keys = sorted(k for k in keys if any(kt[0] in ONLY for kt in by_chunk.get(k, [])) or (k in sea_only and any(
+        kt[0] in ONLY for dx in (-1, 0, 1) for dy in (-1, 0, 1) for kt in by_chunk.get((k[0] + dx, k[1] + dy), []))))   # a sample: its chunks
+    if os.environ.get('AI_CHUNKS'):                    # re-stitch only these chunks ("cx_cy" per line), e.g. the coast after a sea-rule change
+        want = set(open(os.environ['AI_CHUNKS']).read().split()); keys = [k for k in keys if f'{k[0]}_{k[1]}' in want]
     log(f'{len(keys)} output chunks with content')
     with ThreadPoolExecutor(6) as ex:
         for n, _ in enumerate(ex.map(one, keys), 1):
@@ -555,25 +877,110 @@ def stitch():
                                    origin=[o * UP for o in META['origin']], view=META.get('view', 'ne'), bbox=META['bbox'], places=places))
     log('stitch complete')
 
+def coast_window(t, limits=(0.15, 0.25)):
+    """Gemini keeps the shore where it is only when a tile is mostly land (base-only tiles: 0% moved below 15% sea, ~80% above
+    70%). For a coastal tile, find the nearest window of tile size, slid inland in 64 px steps, whose sea share is under the
+    limit while it still holds at least 97% of this tile's land. -> (wx0, wy0) or None (keep the tile's own window)"""
+    from ai_checks import coast_base_classes
+    R = 768; big = base_crop(t['x0'] - R, t['y0'] - R, T + 2 * R, T + 2 * R)
+    a = np.asarray(big.resize(((T + 2 * R) // 8,) * 2, Image.BOX)).astype(np.float32)
+    W = coast_base_classes(a) == 0; off = np.abs(a - np.array(OFFMAP, np.float32)).sum(-1) < 8
+    g0, n = R // 8, T // 8; land = ~W[g0:g0 + n, g0:g0 + n] & ~off[g0:g0 + n, g0:g0 + n]
+    if W[g0:g0 + n, g0:g0 + n].mean() <= limits[0] or land.sum() < 20: return None
+    for lim in limits:
+        best = None
+        for dy in range(-R, R + 1, 64):
+            for dx in range(-R, R + 1, 64):
+                y, x = g0 + dy // 8, g0 + dx // 8; win = W[y:y + n, x:x + n]
+                if win.mean() > lim or off[y:y + n, x:x + n].mean() > 0.02: continue
+                ys, xs = max(0, dy // 8), max(0, dx // 8); ye, xe = min(n, n + dy // 8), min(n, n + dx // 8)     # tile cells inside the window
+                cov = land[ys:ye, xs:xe].sum() / land.sum() if ye > ys and xe > xs else 0
+                if cov >= 0.97 and (best is None or abs(dx) + abs(dy) < abs(best[0]) + abs(best[1])): best = (dx, dy)
+        if best: return t['x0'] + best[0], t['y0'] + best[1]
+    return None
+
+def sea_patch(x0, y0, size):
+    """the stitch's sea texture for a square at base px (x0, y0), at output scale"""
+    tex = np.asarray(Image.open(f'{RUN}/sea_seamless.png').convert('RGB')); n_ = tex.shape[0]
+    ys, xs = (y0 * UP + np.arange(size * UP)) % n_, (x0 * UP + np.arange(size * UP)) % n_
+    return tex[ys][:, xs]
+
+def coast_composite(t, art, wx0=None, wy0=None):
+    """a coast tile's final art. The model's art (from the tile itself, or from a window drawn further inland) is used on land;
+    wherever the base has water the plain sea texture shows (rc: keep water as simple as possible), with the model's surf kept
+    in a thin band along the shore. The window's own edges fade over 64 px where they cut through the tile."""
+    from ai_checks import coast_base_classes
+    N, r = T * UP, 64 * UP; sea = sea_patch(t['x0'], t['y0'], T).astype(np.float32); out = sea.copy()
+    wx0, wy0 = (t['x0'], t['y0']) if wx0 is None else (wx0, wy0)
+    w = np.asarray(art.convert('RGB').resize((N, N), Image.LANCZOS)).astype(np.float32)
+    ox, oy = (wx0 - t['x0']) * UP, (wy0 - t['y0']) * UP
+    ys0, xs0, ys1, xs1 = max(0, oy), max(0, ox), min(N, oy + N), min(N, ox + N)
+    ea = np.ones((ys1 - ys0, xs1 - xs0), np.float32)
+    if oy > 0: ea[:r, :] *= np.linspace(0, 1, r)[:, None]          # the window's top edge lies inside the tile
+    if oy < 0: ea[-r:, :] *= np.linspace(1, 0, r)[:, None]         # its bottom edge lies inside the tile
+    if ox > 0: ea[:, :r] *= np.linspace(0, 1, r)[None, :]
+    if ox < 0: ea[:, -r:] *= np.linspace(1, 0, r)[None, :]
+    out[ys0:ys1, xs0:xs1] = sea[ys0:ys1, xs0:xs1] * (1 - ea[..., None]) + w[ys0 - oy:ys1 - oy, xs0 - ox:xs1 - ox] * ea[..., None]
+    water = coast_base_classes(np.asarray(base_crop(t['x0'], t['y0'], T, T)).astype(np.float32)) == 0
+    m = Image.fromarray((water * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.MinFilter(11))   # wave dashes, swimmers
+    m = Image.fromarray(((np.asarray(m) > 0) & (coast_base_classes(np.asarray(base_crop(t['x0'], t['y0'], T, T)).astype(np.float32)) != 1)).astype(np.uint8) * 255)
+    m = m.filter(ImageFilter.MinFilter(9))                                                          # keep ~4 px (2 m) of surf
+    m = np.asarray(m.resize((N, N), Image.BILINEAR).filter(ImageFilter.GaussianBlur(6))).astype(np.float32)[..., None] / 255
+    return Image.fromarray((out * (1 - m) + sea * m).clip(0, 255).astype(np.uint8))
+
 def border_input(k, t, tiles, path):
     """procedural tile with finished neighbour art pasted into its border strips, skipping strips that are placeholders"""
-    from ai_checks import surface_lazy
-    inp = base_crop(t['x0'], t['y0'], T, T); base = inp.copy(); border = []
+    from ai_checks import surface_lazy, strip_copies_ref
+    if t.get('coast'):
+        w = coast_window(t)
+        if w:
+            wx0, wy0 = w; inp = base_crop(wx0, wy0, T, T)
+            from ai_checks import coast_base_classes
+            water = Image.fromarray(((coast_base_classes(np.asarray(inp).astype(np.float32)) == 0) * 255).astype(np.uint8))
+            inp.paste(Image.fromarray(sea_patch(wx0, wy0, T)).resize((T, T), Image.BOX), (0, 0), water)
+            inp.save(path); t['_cover'] = []; t['_window'] = [wx0, wy0]; return []
+    inp = base_crop(t['x0'], t['y0'], T, T); base = inp.copy(); border = []; cover = []
+    if t.get('no_border'): inp.save(path); t['_cover'] = []; return []   # drawn fresh: neighbours that disagree pass nothing on
+    ref = leak_ref().resize((T, T), Image.LANCZOS)
     for side, (di, dj, dst_box, src_box) in NEIGH.items():
         nb = tiles.get(f"{t['i'] + di}_{t['j'] + dj}"); b = chosen(nb) if nb else None
-        if not b: continue
+        if not b or (nb.get('leak') and nb.get('force_redo')): continue          # don't pass a pasted reference on
+        if f"{t['i'] + di}_{t['j'] + dj}" in t.get('lm_skip', []): cover.append(side); continue   # holds a stray landmark copy
         strip = Image.open(b['path']).resize((T, T), Image.LANCZOS).crop(src_box)
         if any(v is not None and v > 0.5 for v in surface_lazy(base.crop(dst_box), strip)): continue
+        if strip_copies_ref(strip, ref.crop(dst_box)): cover.append(side); continue   # an inherited copy of the reference: draw fresh, cover it
+        if t.get('coast'):
+            from ai_checks import coast_compare
+            cc = coast_compare(base.crop(dst_box), strip, n=64)
+            if cc['geo'] > COAST_STRIP or (cc['beach_kept'] is not None and cc['beach_kept'] < COAST_BEACH):
+                cover.append(side); continue                                          # its shore or beach is off the base: draw fresh
+        x0, y0, x1, y1 = dst_box
+        if any(x0 - r / 2 <= x - t['x0'] <= x1 + r / 2 and y0 - r / 2 <= y - t['y0'] <= y1 + r / 2 for x, y, r in t.get('lm_own', [])):
+            cover.append(side); continue                                              # a neighbour's copy of this tile's landmark
         inp.paste(strip, dst_box[:2]); border.append(side)
-    inp.save(path); return border
+    if t.get('coast') and os.path.exists(f'{RUN}/sea_seamless.png'):
+        # the model reads the base's pale shallow bands as beach and moves the shore, but keeps finished art faithfully: show
+        # it finished sea (the stitch's own texture, same coordinates) wherever the base has water, outside the kept strips
+        from ai_checks import coast_base_classes
+        water = coast_base_classes(np.asarray(base).astype(np.float32)) == 0
+        keep = np.zeros((T, T), bool)
+        for side in border:
+            x0_, y0_, x1_, y1_ = NEIGH[side][2]; keep[y0_:y1_, x0_:x1_] = True
+        tex = np.asarray(Image.open(f'{RUN}/sea_seamless.png').convert('RGB')); n_ = tex.shape[0]
+        ys, xs = (t['y0'] * UP + np.arange(T * UP)) % n_, (t['x0'] * UP + np.arange(T * UP)) % n_
+        sea = Image.fromarray(tex[ys][:, xs]).resize((T, T), Image.BOX)
+        m = Image.fromarray(((water & ~keep) * 255).astype(np.uint8))
+        inp.paste(sea, (0, 0), m); t['_seafill'] = float((water & ~keep).mean())
+    inp.save(path); t['_cover'] = cover; return border
 
-def redo(attempts=3, waves=((2, 0), (3, 1))):
+def redo(attempts=3, waves=((2, 0), (3, 1)), prefer=False):
     st = jload(f'{RUN}/state.json'); tiles = st['tiles']; c = client()
     for wave, pas in waves:
         for a in range(attempts):
             wait(st)
-            keys = [k for k, t in sorted(tiles.items()) if t['pas'] == pas and chosen(t) and not t.get('imported') and (not chosen(t)['check']['ok'] or t.get('force_redo'))
+            keys = [k for k, t in sorted(tiles.items()) if (t['pas'] == pas if isinstance(pas, int) else k in pas) and chosen(t) and not t.get('imported') and (not chosen(t)['check']['ok'] or t.get('force_redo'))
                     and sum(1 for x in t['tries'] if x.get('wave') == wave) == a]
+            if ONLY: keys = [k for k in keys if k in ONLY]
             if not keys: break
             log(f'redo wave {wave} attempt {a + 1}: {len(keys)} tiles')
             for n, s0 in enumerate(range(0, len(keys), JOB_MAX)):
@@ -582,13 +989,13 @@ def redo(attempts=3, waves=((2, 0), (3, 1))):
                 with open(path, 'w') as fh:
                     for k in part:
                         t = tiles[k]; ip = f'{RUN}/inputs/{k}_w{wave}a{a}.png'; border = border_input(k, t, tiles, ip)
-                        idx[k] = len(t['tries']); t['tries'].append(dict(wave=wave, input=ip, border=border))
+                        idx[k] = len(t['tries']); t['tries'].append(dict(wave=wave, input=ip, border=border, cover=t.pop('_cover', []), **({'window': t.pop('_window')} if t.get('_window') else {}), **({'prefer': True} if prefer else {})))
                         fh.write(request_line(f'{k}|{idx[k]}', k, t, inp=ip, border=border) + '\n')
                 log(f'uploading {path} ({os.path.getsize(path) / 1e6:.0f} MB, {len(part)} tiles)')
-                f = c.files.upload(file=path, config=types.UploadFileConfig(display_name=os.path.basename(path), mime_type='jsonl'))
+                f = upload(c, path)
                 job = c.batches.create(model=MODEL, src=f.name, config={'display_name': f'chennai-w{wave}-a{a + 1}-{n}'})
                 for k in part: tiles[k]['tries'][idx[k]]['job'] = job.name
-                st['jobs'].append(dict(name=job.name, pas=pas, rnd=None, idx=idx, keys=part, state='SUBMITTED', file=path, src=f.name))
+                st['jobs'].append(dict(name=job.name, pas=pas if isinstance(pas, int) else -1, rnd=None, idx=idx, keys=part, state='SUBMITTED', file=path, src=f.name))
                 jsave(f'{RUN}/state.json', st); log(f'submitted {job.name} with {len(part)} tiles')
             wait(st)
     left = sum(1 for t in tiles.values() if chosen(t) and not chosen(t)['check']['ok'])
@@ -629,10 +1036,106 @@ def status():
     print(Counter((('pass %d' % (t['pas'] + 1)), t['status'], len(t['tries'])) for t in st['tiles'].values()))
     for j in st['jobs']: print(j['name'], j['state'], f"pass {j['pas'] + 1} round {j['rnd'] + 1}", len(j['keys']))
 
+# ---------------------------------------------------------------- regrade (2026-11-14)
+def regrade_ctx():
+    """shared inputs for regrade(): textures and the map of water that gets one plain texture: everything connected to the open
+    sea, plus any water body wider than ~200 m (backwaters, lakes). Temple tanks and ponds keep their art."""
+    from ai_checks import coast_base_classes
+    sea_tex = np.asarray(Image.open(f'{RUN}/sea_seamless.png').convert('RGB')).astype(np.float32)
+    lum = sea_tex.mean(-1); med = np.median(sea_tex.reshape(-1, 3), 0)
+    calm = np.where((lum > np.percentile(lum, 88))[..., None], med, sea_tex)
+    calm = np.asarray(Image.fromarray(calm.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1))).astype(np.float32)
+    rng = np.random.default_rng(7); low = rng.random((64, 64)).astype(np.float32)
+    nt = Image.fromarray((np.tile(low, (3, 3)) * 255).astype(np.uint8)).resize((3 * 2048, 3 * 2048), Image.BICUBIC).crop((2048, 2048, 4096, 4096))
+    prev = Image.open(f'{BASE}/preview.png').convert('RGB'); pf = META['width'] / prev.width; pa = np.asarray(prev).astype(np.float32)
+    pw = coast_base_classes(pa) == 0
+    net = (np.abs(pa - np.array([63, 143, 184], np.float32)).sum(-1) < 22) & pw                    # open sea beyond 90 m
+    net |= np.asarray(Image.fromarray((pw * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(7))) > 0   # cores of wide water bodies
+    for _ in range(4000):
+        g = net.copy(); g[1:] |= net[:-1]; g[:-1] |= net[1:]; g[:, 1:] |= net[:, :-1]; g[:, :-1] |= net[:, 1:]; g &= pw
+        if (g == net).all(): break
+        net = g
+    log(f'regrade: plain water covers {net.sum() / max(pw.sum(), 1):.0%} of the water in the base')
+    return dict(sea=sea_tex, calm=calm, noise=np.asarray(nt).astype(np.float32) / 255, pf=pf,
+                net=Image.fromarray((net * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)))
+
+def regrade(canvas, X0, Y0, ctx, C=4096):
+    """the finishing rules on one stitched chunk (float RGB, output px), safe to apply again:
+    ground: where the base is beach sand or bare ground, ground-like art takes that surface's one colour and an even tone (the
+            art's fine texture is kept, tile-to-tile brightness differences are not); buildings, roads, trees and people stay.
+    water:  plain texture on the water in ctx['net']: waves and one surf line at sea, calm inland."""
+    from ai_checks import coast_base_classes
+    P = 64; bx0, by0, bs = X0 // UP, Y0 // UP, C // UP
+    bp = np.asarray(base_crop(bx0 - P, by0 - P, bs + 2 * P, bs + 2 * P)).astype(np.float32); cls = coast_base_classes(bp)
+    offm = np.asarray(Image.fromarray((np.all(bp == np.array(OFFMAP, np.float32), -1) * 255).astype(np.uint8)).crop((P, P, P + bs, P + bs)).resize((C, C), Image.NEAREST)) > 0
+    def up(m, blur=0):
+        im = Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8)).crop((P, P, P + bs, P + bs)).resize((C, C), Image.BILINEAR)
+        if blur: im = im.filter(ImageFilter.GaussianBlur(blur))
+        return np.asarray(im).astype(np.float32) / 255
+    def closed(m, k=5): return np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(k)).filter(ImageFilter.MinFilter(k))) > 0
+    def gb(a, r): return np.asarray(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))).astype(np.float32)
+    near = lambda c, tol: np.abs(bp - np.array(c, np.float32)).sum(-1) < tol
+    sand_b = closed((cls == 1) | near((239, 223, 174), 24) | near((226, 206, 154), 24) | near((216, 192, 136), 24) | near((200, 176, 120), 24))
+    grey_b = closed(near((219, 213, 199), 16) | near((217, 209, 191), 16)) & ~sand_b
+    r_, g_, b_ = canvas[..., 0], canvas[..., 1], canvas[..., 2]; lum = (r_ + g_ + b_) / 3
+    sandlike = (r_ > 150) & (r_ - b_ > 35) & (r_ - b_ < 140) & (g_ > r_ * 0.7) & (g_ < r_ * 0.97)
+    greylike = (canvas.min(-1) > 140) & (canvas.max(-1) - canvas.min(-1) < 45) & ~sandlike
+    for base_m, tgt, swap, same in ((sand_b, (246, 206, 146), greylike, sandlike), (grey_b, (212, 200, 186), sandlike, greylike)):
+        bm = up(base_m, 2)
+        if bm.max() <= 0: continue
+        w = bm * gb((swap * 1.0 + same * 1.0) * 255, 1) / 255
+        ref = gb(lum * w, 40) / np.maximum(gb(w * 255, 40) / 255, 0.02)                              # the local ground tone
+        ratio = np.clip(lum / np.maximum(ref, 1), 0.80, 1.12)                                       # fine texture relative to it
+        canvas = canvas + (ratio[..., None] * np.array(tgt, np.float32) - canvas) * w[..., None]
+    pf = ctx['pf']
+    netc = np.asarray(ctx['net'].transform((bs + 2 * P,) * 2, Image.EXTENT, ((bx0 - P) / pf, (by0 - P) / pf, (bx0 + bs + P) / pf, (by0 + bs + P) / pf), Image.NEAREST)) > 0
+    wat = closed((cls == 0) & netc, 11) & (cls != 1)
+    if wat.any():
+        seaband = (np.abs(bp - np.array([63, 143, 184], np.float32)).sum(-1) < 22) | (np.abs(bp - np.array([79, 158, 196], np.float32)).sum(-1) < 16) \
+                  | (np.abs(bp - np.array([102, 179, 207], np.float32)).sum(-1) < 16)
+        seaw = closed(seaband, 11) & wat
+        mw = up(np.asarray(Image.fromarray((wat * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))) > 0, 3)[..., None]
+        ms = up(np.asarray(Image.fromarray((seaw * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(12))) / 255.0)[..., None]
+        n_ = ctx['sea'].shape[0]; ys, xs = (np.arange(C) + Y0) % n_, (np.arange(C) + X0) % n_
+        wtex = ctx['sea'][ys][:, xs] * ms + ctx['calm'][ys][:, xs] * (1 - ms)
+        if seaw.any():
+            prox = np.asarray(Image.fromarray(((~wat) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(16))).astype(np.float32) / 255
+            prox = up(prox * seaw); nz = ctx['noise'][ys][:, xs]; f = prox + (nz - 0.5) * 0.10
+            tint = (np.clip((prox - 0.02) / 0.38, 0, 1) ** 1.3 * 0.6)[..., None]
+            wtex = wtex * (1 - tint) + np.array([92, 168, 184], np.float32) * tint
+            foam = np.clip(1 - np.abs(f - 0.40) / 0.045, 0, 1) * 0.9 + np.clip(1 - np.abs(f - 0.20) / 0.03, 0, 1) * 0.45 * (nz > 0.5)
+            foam = np.clip(foam, 0, 0.9)[..., None]
+            wtex = wtex * (1 - foam) + np.array([240, 246, 246], np.float32) * foam
+        canvas = canvas * (1 - mw) + wtex * mw
+    canvas[offm] = OFFMAP
+    return canvas
+
+_RG = {}
+def _rg_init():
+    _RG['ctx'] = regrade_ctx(); _RG['dst'] = os.environ.get('AI_REGRADE_OUT', f'{OUT}/chunks')
+def _rg_one(k):
+    cx, cy = (int(v) for v in k.split('_')); dst = _RG['dst']
+    out = regrade(np.asarray(Image.open(f'{OUT}/chunks/{k}.png').convert('RGB')).astype(np.float32), cx * 4096, cy * 4096, _RG['ctx'])
+    Image.fromarray(out.clip(0, 255).astype(np.uint8)).save(f'{dst}/{k}.tmp.png', compress_level=1); os.replace(f'{dst}/{k}.tmp.png', f'{dst}/{k}.png')
+    return k
+
+def regrade_chunks():
+    """apply regrade() to stitched chunks in place, in worker processes (AI_CHUNKS limits them; AI_REGRADE_OUT writes copies
+    to another folder instead)"""
+    from concurrent.futures import ProcessPoolExecutor
+    dst = os.environ.get('AI_REGRADE_OUT', f'{OUT}/chunks'); os.makedirs(dst, exist_ok=True)
+    keys = sorted(f[:-4] for f in os.listdir(f'{OUT}/chunks') if f.endswith('.png') and not f.endswith('.tmp.png'))
+    if os.environ.get('AI_CHUNKS'): want = set(open(os.environ['AI_CHUNKS']).read().split()); keys = [k for k in keys if k in want]
+    log(f'regrade: {len(keys)} chunks')
+    with ProcessPoolExecutor(int(os.environ.get('AI_WORKERS', '10')), initializer=_rg_init) as ex:
+        for n, _ in enumerate(ex.map(_rg_one, keys, chunksize=4), 1):
+            if n % 200 == 0: log(f'regraded {n}/{len(keys)} chunks')
+    log('regrade complete')
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('cmd'); ap.add_argument('--limit', type=int); ap.add_argument('--only')
     a = ap.parse_args(); os.makedirs(RUN, exist_ok=True)
     if a.only: ONLY.update(open(a.only).read().split())
     {'plan': plan, 'run': lambda: run(a.limit), 'stitch': stitch, 'status': status, 'recheck': recheck, 'redo': redo,
      'polish': lambda: redo(waves=((4, 0), (5, 1))), 'surface': full_surface_check,
-     'polish2': lambda: redo(waves=((6, 0), (7, 1))), 'hints': refresh_hints, 'clashes': clashes}[a.cmd]()
+     'polish2': lambda: redo(waves=((6, 0), (7, 1))), 'deleak': lambda: redo(waves=((10, 0), (11, 1))), 'hints': refresh_hints, 'clashes': clashes, 'regrade': regrade_chunks}[a.cmd]()
