@@ -1,7 +1,7 @@
 # agent.cloud runs this app. `agc init` sets the name; see AGENTS.md for how to work on it.
 [app]
 name = "pixel-chennai"
-org = "personal-53210e"   # the organization this folder builds in; agc uses this machine's agent there
+org = "personal-org"   # the organization this folder builds in; agc uses this machine's agent there
 icon = "icon.svg"   # a gopuram in pixel steps
 starter = "python@v1.2.26"   # the agent.cloud starter this app began from (agc init wrote it)
 started = "live"   # it began on the Live screen: the welcome page says it's about to be built
@@ -21,6 +21,8 @@ env        = "DATABASE_URL"
 migrations = "migrations/"
 seed       = "seed.sql"          # a demo person and three notes for a mirror that starts empty; never run in production
 
+# Every check below that proves a part of features.toml names it in `proves`. map.stays-on-https (v12) has none:
+# a smoke step asserts only a status, never a header, so only tests/test_app.py proves it today.
 [[check.smoke]]
 name  = "the map page, its data and a tile descriptor load"
 proves = ["map.loads", "art-layer.loads"]
@@ -29,6 +31,8 @@ steps = [
   "GET /viewer_x6.json -> 200",
   "GET /tiles/chennai_x6b.dzi -> 200",
   "GET /tiles/chennai_ai_x6.dzi -> 200",
+  "GET /favicon.svg -> 200",
+  "GET /favicon.ico -> 200",
 ]
 
 [[check.smoke]]   # no proves: it guards the server, and no part of features.toml covers it
@@ -70,6 +74,10 @@ sql  = "SELECT sid FROM visitors GROUP BY sid HAVING count(*) > 1"
 name = "every report has a known kind and status"
 proves = ["report.kinds"]
 sql  = "SELECT id FROM reports WHERE kind NOT IN ('Seam', 'Sea', 'Wrong place', 'Looks off', 'Other') OR status NOT IN ('new', 'filed', 'fixed', 'dismissed')"
+
+[[check.invariant]]   # no proves: it guards the schema, and no part of features.toml covers it
+name = "the unused starter tables are declared kept"
+sql  = "SELECT c.relname FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r' AND c.relname IN ('users', 'sessions', 'notes', 'jobs', 'mcp_grants', 'mcp_refresh', 'mcp_nonces', 'mcp_registrations', 'mcp_calls', 'mcp_approvals', 'mcp_blocked', 'mcp_points') AND coalesce(obj_description(c.oid, 'pg_class'), '') NOT LIKE 'agc:kept:%'"
 
 [mcp]
 server = "none"

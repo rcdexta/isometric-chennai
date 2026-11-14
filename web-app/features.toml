@@ -62,6 +62,10 @@ gotchas = ["The map viewer loads from cdnjs.cloudflare.com: a browser that block
 id = "map.loads"
 name = "The map page, its data and its tiles load"
 
+[[feature.part]]   # v12: a part of the map feature, beside map.loads
+id = "map.stays-on-https"
+name = "A browser that has opened the map once comes back over HTTPS for half a year, even by an http:// link"
+
 [[feature.part]]
 id = "map.smooth-zoomed-out"
 name = "Zoomed out, the art stays smooth; zoomed in, its pixels stay hard-edged"
@@ -73,6 +77,56 @@ name = "The locator shows the current view and flies where it's clicked"
 [[feature.part]]
 id = "map.zoom-tools"
 name = "The zoom and full-screen tools move the map"
+
+[[feature]]
+id = "language"
+stage = "look"
+name = "English or Tamil"
+story = "Use the whole map interface in English or in Tamil."
+summary = "A switch in the tools (EN | த) turns every label, tip, message, the About panel, the report form and the place names between English and Tamil. It stays on the same view with the same panel open, remembers the choice in this browser, and starts in Tamil for a browser set to Tamil. Street and shop names in search stay as the open data has them."
+ways = [
+  { kind = "button", how = "The EN | த switch at the end of the tools" },
+  { kind = "url", how = "/?lang=ta or /?lang=en opens the map in that language" },
+]
+try = [
+  { do = "Click the EN | த switch", see = "The tools, search box, visitor pill and credit turn to Tamil, on the same view" },
+  { do = "Open Places in Tamil", see = "Each card leads with the Tamil name, with the English one under it" },
+  { do = "Click the switch again", see = "Everything is back in English" },
+]
+gotchas = ["An error message that comes from the server stays in English."]
+
+[[feature.part]]
+id = "language.switch"
+name = "The switch turns the whole interface between English and Tamil and remembers the choice"
+
+[[feature.part]]
+id = "language.keeps-place"
+name = "Switching keeps the view and the open panel"
+
+[[feature]]
+id = "focus"
+stage = "look"
+name = "Focus mode"
+story = "Click the map to see nothing but the map."
+summary = "A click anywhere on the map hides every widget: the logo, the tools, search, the places carousel, the pins, the locator and the credit. The next click, or Esc, brings them back as they were. Dragging and zooming never switch it, and it stays off while reporting a fault."
+ways = [
+  { kind = "page", how = "Click or tap the map itself (not a pin)" },
+  { kind = "button", how = "Esc, or the / P and R keys, bring the widgets back" },
+]
+try = [
+  { do = "Click the map", see = "Only the map is left; the first time, a note says how to get the tools back" },
+  { do = "Click the map again", see = "Every widget returns as it was, an open carousel included" },
+  { do = "Click a numbered pin", see = "That place opens; focus mode does not start" },
+]
+gotchas = ["The OpenStreetMap credit is hidden too while in focus mode; it is also in About."]
+
+[[feature.part]]
+id = "focus.toggle"
+name = "A click on the map hides every widget, and the next click or Esc brings them back"
+
+[[feature.part]]
+id = "focus.not-on-widgets"
+name = "Pins, an open search and Report keep their own clicks"
 
 [[feature]]
 id = "art-layer"
@@ -101,9 +155,10 @@ id = "about"
 stage = "look"
 name = "About this map"
 story = "Read how the map was made, how to get around it, and whose data it draws."
-summary = "The About panel explains the drawing and AI repainting, lists the keyboard shortcuts, and credits OpenStreetMap, Overture and the other sources."
+summary = "The About panel credits the builder (@rcdexta), explains the drawing from open data and the local image model that illustrates it (Qwen-Image-Edit-2511 with a style LoRA, trained with a few Nano Banana tiles, then run locally), lists the keyboard shortcuts, and credits OpenStreetMap, Overture and the other sources."
 ways = [
   { kind = "button", how = "“About” in the tools at the top right" },
+  { kind = "link", how = "The “Featured on Isometric Cities” badge at the top of About opens isometriccities.com in a new tab" },
   { kind = "link", how = "The OpenStreetMap credit on the bottom edge of the map, above the Places carousel while it's open; on a phone, top left under the visitor pill" },
 ]
 try = [

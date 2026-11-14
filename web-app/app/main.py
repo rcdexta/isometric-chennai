@@ -13,6 +13,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.middleware.gzip import GZipMiddleware
+from starlette.types import Receive, Scope, Send
 
 from . import log
 from .db import pool
@@ -30,6 +32,22 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+
+ALREADY_COMPRESSED = (".webp", ".woff2", ".png", ".jpg", ".jpeg", ".gif", ".avif", ".ico")
+
+
+class Gzip(GZipMiddleware):
+    """gzip for what compresses (the search index goes from 850 KB to about 240 KB; also the page, scripts, styles and
+    JSON answers of 1 KB or more). Pictures and fonts are compressed already, so they pass through untouched."""
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope["path"].lower().endswith(ALREADY_COMPRESSED):
+            await self.app(scope, receive, send)
+        else:
+            await super().__call__(scope, receive, send)
+
+
+app.add_middleware(Gzip, minimum_size=1024)
 
 
 def _ours(request: Request) -> bool:
@@ -72,7 +90,30 @@ async def guard(request: Request, call_next: Callable[[Request], Awaitable[Respo
     response.headers["Strict-Transport-Security"] = "max-age=15552000"
     if response.headers.get("content-type", "").startswith("text/html"):
         response.headers["Content-Security-Policy"] = "frame-ancestors 'none'"
+    cache = _cache_for(request, response)
+    if cache:
+        response.headers["Cache-Control"] = cache
     return response
+
+
+YEAR = "public, max-age=31536000, immutable"
+PICTURES = (".webp", ".png", ".ico", ".svg", ".jpg", ".jpeg")
+
+
+def _cache_for(request: Request, response: Response) -> str | None:
+    """How long a browser may keep one of the map's own files. A file asked for with ?v=N never changes under that address
+    (the page bumps N when it does), and nor does a font, so both are kept for a year and repeat visits skip them. The page
+    itself is checked every time, so a new release shows at once. The API's answers are left alone."""
+    path = request.url.path
+    if request.method not in ("GET", "HEAD") or response.status_code != 200 or path == "/api" or path.startswith("/api/"):
+        return None
+    if response.headers.get("content-type", "").startswith("text/html"):
+        return "no-cache"  # also every unknown path, which answers the page
+    if "v" in request.query_params or path.endswith(".woff2"):
+        return YEAR
+    if path.endswith(PICTURES):
+        return "public, max-age=86400"  # place pictures, the locator, icons: a day
+    return "public, max-age=300"  # the map's data and tile descriptors: five minutes
 
 
 # Health answers as soon as the server can serve, without touching the database: agent.cloud asks every 2 seconds.

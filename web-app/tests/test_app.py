@@ -2,11 +2,15 @@
 before any query runs. The routes' database behaviour is proven by agentcloud.toml's checks (agc check)."""
 
 import os
+from pathlib import Path
+
+import pytest
 
 os.environ.setdefault("DATABASE_URL", "postgresql://nobody@127.0.0.1:1/none")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app import main  # noqa: E402
 from app.main import app  # noqa: E402
 
 client = TestClient(app)
@@ -56,3 +60,36 @@ def test_unknown_api_paths_answer_json_404() -> None:
 
 def test_every_answer_asks_the_browser_to_stay_on_https() -> None:
     assert client.get("/api/health").headers["strict-transport-security"] == "max-age=15552000"
+
+
+def test_text_answers_are_gzipped_and_pictures_are_not(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "search_x6.json").write_text('{"streets": [' + ", ".join(['"Anna Salai"'] * 400) + "]}")
+    (tmp_path / "minimap_x6.webp").write_bytes(b"RIFF" + bytes(4000))
+    monkeypatch.setattr(main, "UI", tmp_path)
+    text = client.get("/search_x6.json", headers={"accept-encoding": "gzip"})
+    assert text.status_code == 200 and text.headers["content-encoding"] == "gzip" and text.json()["streets"][0] == "Anna Salai"
+    assert int(text.headers["content-length"]) < 1000
+    picture = client.get("/minimap_x6.webp", headers={"accept-encoding": "gzip"})
+    assert picture.status_code == 200 and "content-encoding" not in picture.headers
+    assert "content-encoding" not in client.get("/search_x6.json", headers={"accept-encoding": "identity"}).headers
+
+
+def test_versioned_files_and_fonts_are_kept_for_a_year_and_the_page_is_always_checked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for name, body in {"viewer.js": "x = 1", "index.html": "<!doctype html><title>map</title>", "viewer_x6.json": "{}"}.items():
+        (tmp_path / name).write_text(body)
+    (tmp_path / "fonts").mkdir()
+    (tmp_path / "fonts" / "latin.woff2").write_bytes(b"wOF2")
+    (tmp_path / "minimap_x6.webp").write_bytes(b"RIFF")
+    monkeypatch.setattr(main, "UI", tmp_path)
+    year = "public, max-age=31536000, immutable"
+    assert client.get("/viewer.js?v=21").headers["cache-control"] == year
+    assert client.get("/fonts/latin.woff2").headers["cache-control"] == year
+    assert client.get("/viewer.js").headers["cache-control"] == "public, max-age=300"  # no version: it may change
+    assert client.get("/viewer_x6.json").headers["cache-control"] == "public, max-age=300"
+    assert client.get("/minimap_x6.webp").headers["cache-control"] == "public, max-age=86400"
+    assert client.get("/").headers["cache-control"] == "no-cache"
+    assert client.get("/?v=9").headers["cache-control"] == "no-cache"  # a version on the page's own address changes nothing
+    assert client.get("/some/unknown/page").headers["cache-control"] == "no-cache"
+    assert "cache-control" not in client.get("/api/health").headers
