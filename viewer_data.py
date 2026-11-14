@@ -107,6 +107,76 @@ def minimap(H=600, k=3, pad=1500):
     return dict(img=f'minimap_{MAP}.webp', w=W, h=H, e=[round(e0), round(e1)], n=[round(n0), round(n1)],
                 A=affine(META))            # procedural px: x = A0 e + A1 n + A2, y = A3 e + A4 n + A5
 
+# The main roads the labels mode names on the map: (name shown, Tamil, the OSM names that are this road). OSM's own names
+# are often long ("East Coast Road (Thiruvanmiyur - Mahabalipuram - ...)"), so each road gets the name people use.
+ROADS = [
+    ('East Coast Road', 'கிழக்குக் கடற்கரைச் சாலை', ('East Coast Road',)),
+    ('Rajiv Gandhi Salai (OMR)', 'ராஜீவ் காந்தி சாலை (OMR)', ('Rajiv Gandhi Salai', 'Old Mahabalipuram Road')),
+    ('Anna Salai', 'அண்ணா சாலை', ('Anna Salai',)),
+    ('Kamarajar Salai', 'காமராஜர் சாலை', ('Kamarajar Salai',)),
+    ('GST Road', 'ஜி.எஸ்.டி. சாலை', ('Grand Southern Trunk Road',)),
+    ('GNT Road', 'ஜி.என்.டி. சாலை', ('Grand Northern Trunk Road',)),
+    ('EVR Periyar Salai', 'ஈ.வெ.ரா. பெரியார் சாலை', ('EVR Periyar Salai',)),
+    ('Inner Ring Road', 'உள்வட்டச் சாலை', ('Inner Ring Road', 'Jawaharlal Nehru Road')),
+    ('Chennai Bypass', 'சென்னை புறவழிச்சாலை', ('Chennai Bypass',)),
+    ('Outer Ring Road', 'வெளிவட்டச் சாலை', ('Outer Ring Road',)),
+    ('Mount Poonamallee Road', 'மவுண்ட் பூந்தமல்லி சாலை', ('Mount - Poonamallee - Avadi Road',)),
+    ('Arcot Road', 'ஆற்காடு சாலை', ('Arcot Road',)),
+    ('Sardar Patel Road', 'சர்தார் படேல் சாலை', ('Sardar Patel Road',)),
+    ('Radial Road', 'ரேடியல் சாலை', ('Pallavaram - Thoraipakkam Road',)),
+    ('Velachery Main Road', 'வேளச்சேரி முதன்மைச் சாலை', ('Velachery Main Road', 'Velachery Road')),
+    ('Ennore Expressway', 'எண்ணூர் விரைவுச்சாலை', ('Chennai - Ennore Expressway Road', 'Chennai - Ennore Road')),
+    ('Rajaji Salai', 'ராஜாஜி சாலை', ('Rajaji Salai',)),
+    ('Dr Radhakrishnan Salai', 'டாக்டர் ராதாகிருஷ்ணன் சாலை', ('Dr Radhakrishnan Salai',)),
+    ('Cathedral Road', 'கதீட்ரல் சாலை', ('Cathedral Road',)),
+    ('Nungambakkam High Road', 'நுங்கம்பாக்கம் நெடுஞ்சாலை', ('Uttamar Gandhi Salai',)),
+    ('Santhome High Road', 'சாந்தோம் நெடுஞ்சாலை', ('Santhome High Road',)),
+    ('TTK Road', 'டி.டி.கே. சாலை', ('TTK Road',)),
+    ('Taramani Link Road', 'தரமணி இணைப்புச் சாலை', ('Taramani Link Road',)),
+    ('Medavakkam Main Road', 'மேடவாக்கம் முதன்மைச் சாலை', ('Mount - Medavakkam Road', 'Medavakkam - Mambakkam - Sembakkam Road')),
+    ('Vandalur Kelambakkam Road', 'வண்டலூர் கேளம்பாக்கம் சாலை', ('Vandalur - Mambakkam - Kelambakkam Road',)),
+]
+
+def road_labels(cells=(0.022, 0.008, 0.0035)):
+    """where to write each main road's name, at three densities the viewer brings in as it zooms: one spot per ~2.4 km of a
+    road, then per ~900 m, then per ~400 m, each turned along the road as it runs on the map.
+    -> [[name, ta, x, y, degrees, rank, tier]], rank = the road's place in ROADS (0 first), tier 0 = shown from far out"""
+    from shapely.geometry import Point, shape
+    from shapely.ops import unary_union
+    region = json.load(open('data_x/region.geojson')); R = unary_union([shape(f['geometry']) for f in region.get('features', [region])])
+    cand = []
+    for e in json.load(open('data_x/landuse.json'))['elements']:
+        t = e.get('tags', {}); nm = t.get('name', '')
+        if e['type'] != 'way' or not t.get('highway') or not nm or not e.get('geometry') or len(e['geometry']) < 2: continue
+        rk = next((i for i, (_, _, osm) in enumerate(ROADS) if any(nm == o or nm.startswith(o + ' ') for o in osm)), None)
+        if rk is None: continue
+        g = e['geometry']; seg = [math.hypot((a['lon'] - c['lon']) * 108.4, (a['lat'] - c['lat']) * 110.6) for a, c in zip(g, g[1:])]
+        km = sum(seg); n = max(1, round(km / 0.35)); acc = 0.0; want = [(j + 0.5) * km / n for j in range(n)]; j = 0
+        for i, d in enumerate(seg):                              # a spot every ~350 m along the way, with the way's direction there
+            while j < n and acc + d >= want[j]:
+                f = (want[j] - acc) / d if d else 0; a, c = g[i], g[i + 1]
+                lon, lat = a['lon'] + f * (c['lon'] - a['lon']), a['lat'] + f * (c['lat'] - a['lat'])
+                if R.contains(Point(lon, lat)): cand.append((rk, km, lon, lat, g[max(0, i - 1)], g[min(len(g) - 1, i + 2)]))
+                j += 1
+            acc += d
+    out = []; taken = set()
+    for tier, cell in enumerate(cells):
+        best = {}
+        for c in cand:
+            k = (c[0], round(c[2] / cell), round(c[3] / cell))
+            if k not in best or c[1] > best[k][1]: best[k] = c
+        for k, (rk, km, lon, lat, a, b) in sorted(best.items(), key=lambda kv: (kv[1][0], -kv[1][1])):
+            x, y = (float(v) for v in to_px(lon, lat))
+            near = (rk, round(x / 900), round(y / 900))          # skip a spot within ~200 m of one a coarser tier already has
+            if any((rk, near[1] + dx, near[2] + dy) in taken for dx in (-1, 0, 1) for dy in (-1, 0, 1)): continue
+            taken.add(near)
+            (ax, ay), (bx, by) = to_px(a['lon'], a['lat']), to_px(b['lon'], b['lat'])
+            deg = math.degrees(math.atan2(by - ay, bx - ax))
+            if deg > 90: deg -= 180
+            if deg <= -90: deg += 180                            # never upside down
+            out.append([ROADS[rk][0], ROADS[rk][1], round(x), round(y), round(deg), rk, tier])
+    return out
+
 def main():
     os.makedirs(f'out/{PLACES_DIR}', exist_ok=True)
     places = []
@@ -135,7 +205,7 @@ def main():
     err_ll = np.hypot((B @ glo - lo) * 108e3, (B @ gla - la) * 110e3).max()
     print(f'fit error: lat/lng->px {err_px:.2f} m, px->lat/lng {err_ll:.2f} m')
     geo = dict(c0=c0, fx=fx.tolist(), fy=fy.tolist(), p0=p0.tolist(), glo=glo.tolist(), gla=gla.tolist(), bbox=b)
-    json.dump(dict(cats=CATS, places=places, geo=geo, mini=minimap(), reviewed=REVIEWED, width=META['width'], height=META['height']),
+    json.dump(dict(cats=CATS, places=places, roads=road_labels(), geo=geo, mini=minimap(), reviewed=REVIEWED, width=META['width'], height=META['height']),
               open(f'out/viewer_{MAP}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 
     # search index: named streets (one entry per name per ~2 km cell, longest piece wins) and named points of interest

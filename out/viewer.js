@@ -1,4 +1,4 @@
-// Isometric Chennai viewer: the OpenSeadragon map plus places (pins and a carousel along the bottom), search,
+// Isometric Chennai viewer: the OpenSeadragon map plus places (pins and a carousel along the bottom), labels (place and main-road names), search,
 // an English | Tamil switch, shareable view links (?lat=&lng=&zoom= or #place), focus mode (click the map to hide every widget) and the visitor pill. Data: viewer_x.json, search_x.json (lazy).
 (() => {
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -8,6 +8,7 @@
   // ?lang=ta or ?lang=en in the address wins, then the last choice, then the browser's own language
   const TA = {
     search: 'தேடல்', places: 'இடங்கள்', out: 'சிறிது', in: 'பெரிது', full: 'முழுத்திரை', layer: 'AI ஓவியம்', share: 'பகிர்', report: 'புகார்', done: 'முடிந்தது', about: 'பற்றி',
+    labels: 'பெயர்கள்', tipLabels: 'இடங்கள், முக்கியச் சாலைகளின் பெயர்களை வரைபடத்தில் காட்டு (N)', kLabels: 'இடம், சாலைப் பெயர்களைக் காட்ட / மறைக்க',
     lang: 'மொழி', langTip: 'மொழி: தமிழ். ஆங்கிலத்துக்கு மாற', hideTools: 'கருவிகளை மறை', showTools: 'கருவிகளைக் காட்டு',
     tipSearch: 'தேடல் (/)', tipPlaces: 'இந்த வரைபடத்தின் இடங்கள் (P)', tipFull: 'முழுத்திரை (F)', tipAbout: 'இந்த வரைபடம் பற்றி', tipIn: 'பெரிதாக்கு', tipOut: 'சிறிதாக்கு',
     tipShare: 'இந்தக் காட்சியின் இணைப்பைப் பகிர்', tipAi: 'AI பிக்சல் ஓவியம் காட்டப்படுகிறது. அடிப்படை வரைபடத்துக்கு மாற (L)', tipPlain: 'அடிப்படை வரைபடம் காட்டப்படுகிறது. AI பிக்சல் ஓவியத்துக்கு மாற (L)',
@@ -36,6 +37,7 @@
   };
   const EN = {
     search: 'Search', places: 'Places', out: 'Out', in: 'In', full: 'Full', layer: 'AI art', share: 'Share', report: 'Report', done: 'Done', about: 'About',
+    labels: 'Labels', tipLabels: 'Names of places and main roads on the map (N)', kLabels: 'Place and road names on or off',
     lang: 'Language', langTip: 'Language: English. Switch to Tamil', hideTools: 'Hide tools', showTools: 'Show tools',
     tipSearch: 'Search (/)', tipPlaces: 'Places on this map (P)', tipFull: 'Full screen (F)', tipAbout: 'About this map', tipIn: 'Zoom in', tipOut: 'Zoom out',
     tipShare: 'Share a link to this view', tipAi: 'Showing the AI pixel art. Switch to the procedural drawing (L)', tipPlain: 'Showing the procedural drawing. Switch to the AI pixel art (L)',
@@ -69,7 +71,8 @@
   const tr = t;
   const pname = p => ta ? p.ta : p.name, pother = p => ta ? p.name : p.ta;            // a place's name in this language, and in the other
 
-  const ICONS = {   // drawn in one 24px grid, 1.75 stroke (shapes after Lucide, ISC licence)
+  const ICONS = {
+    labels: '<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><path d="M7.5 7.5h.01"/>',   // drawn in one 24px grid, 1.75 stroke (shapes after Lucide, ISC licence)
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     places: '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
     out: '<path d="M5 12h14"/>', in: '<path d="M5 12h14M12 5v14"/>',
@@ -171,6 +174,7 @@
   v.addHandler('zoom', smooth);
   const PRI = { heritage: 0, coast: 1, landmarks: 1, areas: 2 };
   let declT = 0;
+  const FEATURED = ['marina-beach', 'lighthouse', 'kapaleeshwarar-temple', 'mylapore', 'parthasarathy-temple', 'chennai-central', 'elliot-s-beach', 'shore-temple'];
   function declutter() {            // greedy: keep the current place, then landmarks before neighbourhoods; hide any pin that would overlap
     if (!D || !D.places[0].pin) return;
     const kept = [], order = [...D.places].sort((a, b) => (b === current) - (a === current) || PRI[a.cat] - PRI[b.cat] || a.n - b.n);
@@ -179,6 +183,38 @@
       const hit = p !== current && kept.some(k => box[0] < k[2] && box[2] > k[0] && box[1] < k[3] && box[3] > k[1]);
       p.pin.classList.toggle('hide', hit); if (!hit) kept.push(box);
     }
+    drawRoads(kept);
+  }
+  // labels mode: every place's name beside its number, and the main roads named along their course.
+  // D.roads holds [name, Tamil, x, y, degrees, rank, tier]. Only the names in view are drawn, coarser tiers from further
+  // out, and a name gives way to a pin or to a bigger road's name it would overlap.
+  let labelsOn = store.get('ic-labels') !== 'off';
+  const roadLayer = document.createElement('div'); roadLayer.className = 'roads'; $('#map').appendChild(roadLayer);
+  const roadEls = new Map(), TIER_ZOOM = [0.045, 0.11, 0.26];
+  function drawRoads(kept) {
+    const show = new Map();
+    if (labelsOn && D && D.roads && opened) {
+      const z = centre()[2], it = base(), W = innerWidth, H = innerHeight;
+      D.roads.forEach((r, i) => {
+        if (z < TIER_ZOOM[r[6]]) return;
+        const p = v.viewport.pixelFromPoint(it.imageToViewportCoordinates(r[2], r[3]), true);
+        if (p.x < -60 || p.x > W + 60 || p.y < -30 || p.y > H + 30) return;
+        const text = ta ? r[1] : r[0], w = text.length * (ta ? 7.4 : 8.2) + 16, h = 20, c = Math.abs(Math.cos(r[4] * Math.PI / 180)), sn = Math.abs(Math.sin(r[4] * Math.PI / 180));
+        const bw = (w * c + h * sn) / 2 + 8, bh = (w * sn + h * c) / 2 + 6, box = [p.x - bw, p.y - bh, p.x + bw, p.y + bh];
+        if (kept.some(k => box[0] < k[2] && box[2] > k[0] && box[1] < k[3] && box[3] > k[1])) return;
+        kept.push(box); show.set(i, [p, r, text]);
+      });
+    }
+    for (const [i, el] of roadEls) if (!show.has(i)) { el.remove(); roadEls.delete(i); }
+    for (const [i, [p, r, text]] of show) {
+      let el = roadEls.get(i);
+      if (!el) { el = document.createElement('span'); el.className = 'road'; if (ta) el.lang = 'ta'; el.textContent = text; roadLayer.appendChild(el); roadEls.set(i, el); }
+      el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -50%) rotate(${r[4]}deg)`;
+    }
+  }
+  function setLabels(on) {
+    labelsOn = on; store.set('ic-labels', on ? 'on' : 'off'); document.body.classList.toggle('labels', on);
+    tool('labels').setAttribute('aria-pressed', on); declutter();
   }
   v.addHandler('update-viewport', () => { cancelAnimationFrame(declT); declT = requestAnimationFrame(declutter); });
 
@@ -198,7 +234,7 @@
 
   // ---------------------------------------------------------------- tools
   const TOOLS = [['search', t('search')], ['places', t('places')], 0, ['out', t('out')], ['in', t('in')], ['full', t('full')], 0,
-    ['layer', t('layer')], ['share', t('share')], ['report', t('report')], ['about', t('about')], ['lang', t('lang')], 0, ['collapse', '']];
+    ['layer', t('layer')], ['labels', t('labels')], ['share', t('share')], ['report', t('report')], ['about', t('about')], ['lang', t('lang')], 0, ['collapse', '']];
   const nav = $('.tools');
   nav.innerHTML = TOOLS.map(t => !t ? '<i class="sep" aria-hidden="true"></i>' :
     `<button class="tool${t[0] === 'search' ? ' tool-search' : ''}" type="button" data-tool="${t[0]}"${t[0] === 'report' ? ' hidden' : ''}
@@ -208,6 +244,7 @@
   tool('full').hidden = !document.documentElement.requestFullscreen;
   tool('search').title = t('tipSearch'); tool('places').title = t('tipPlaces'); tool('full').title = t('tipFull'); tool('about').title = t('tipAbout');
   tool('in').title = t('tipIn'); tool('out').title = t('tipOut'); tool('share').title = t('tipShare');
+  tool('labels').title = t('tipLabels');
   tool('lang').title = t('langTip'); tool('lang').setAttribute('aria-label', t('langTip')); tool('collapse').setAttribute('aria-label', t('hideTools'));
   if (store.get('ic-tools') === 'collapsed') nav.classList.add('collapsed'), tool('collapse').setAttribute('aria-label', t('showTools'));
   nav.addEventListener('click', e => {
@@ -219,6 +256,7 @@
     if (t === 'in' || t === 'out') { v.viewport.zoomBy(t === 'in' ? 1.6 : 1 / 1.6); v.viewport.applyConstraints(); }
     if (t === 'full') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
     if (t === 'layer') setLayer(!aiOn);
+    if (t === 'labels') setLabels(!labelsOn);
     if (t === 'share') share();
     if (t === 'about') dockMode === 'about' ? closeDock() : showAbout();
     if (t === 'collapse') { const c = nav.classList.toggle('collapsed'); store.set('ic-tools', c ? 'collapsed' : ''); b.setAttribute('aria-label', tr(c ? 'showTools' : 'hideTools')); }
@@ -270,17 +308,21 @@
     if (!D || !opened) return;
     for (const p of D.places) {
       const el = document.createElement('div'); el.className = 'pin'; el.title = pname(p);
-      el.innerHTML = `<span class="b">${p.n}</span><i></i>`;
+      el.innerHTML = `<span class="b"><span>${p.n}</span><em class="nm"${ta ? ' lang="ta"' : ''}>${esc(pname(p))}</em></span><i></i>`;
       v.addOverlay({ element: el, location: base().imageToViewportCoordinates(p.x, p.y), placement: OpenSeadragon.Placement.BOTTOM });
       new OpenSeadragon.MouseTracker({ element: el, clickHandler: () => openPlace(p) });
       p.pin = el;
     }
+    setLabels(labelsOn);
     const q = new URLSearchParams(location.search), h = decodeURIComponent(location.hash.slice(1));
     const lat = parseFloat(q.get('lat')), lng = parseFloat(q.get('lng')), z = parseFloat(q.get('zoom'));
     const hit = h && (D.places.find(p => p.slug === h) || D.places.find(p => p.slug.startsWith(h)));
     if (Number.isFinite(lat) && Number.isFinite(lng)) { const [x, y] = ll2px(lng, lat); flyTo(x, y, Number.isFinite(z) ? z : 0.8, true); }
     else if (hit) openPlace(hit, true);
-    else { const [x, y] = ll2px(80.2775, 13.0400); flyTo(x, y, 0.5, true); }   // open on the Marina and its lighthouse, at a pyramid level the art reads at
+    else {       // no link: land on one of the places the map shows best, a different one each visit
+      const pick = FEATURED.map(sl => D.places.find(p => p.slug === sl)).filter(Boolean);
+      openPlace(pick[Math.floor(Math.random() * pick.length)] || D.places[0], true, 0.5);   // wide enough to see where it sits
+    }
 
     miniMap();
     let reopen = ''; try { reopen = sessionStorage.getItem('ic-reopen') || ''; sessionStorage.removeItem('ic-reopen'); } catch {}
@@ -323,12 +365,12 @@
   function closePlaces() {
     strip.hidden = true; document.body.classList.remove('strip-open'); setCurrent(null); syncTools(); writeUrl();
   }
-  function openPlace(p, instant) {
+  function openPlace(p, instant, z = 1) {
     if (!p) return;
     clearSpot(); showPlaces(); setCurrent(p);
     const card = $(`.pc[data-n="${p.n}"]`, strip), row = $('.strip-row', strip);
     if (card) row.scrollTo({ left: card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2, behavior: instant || calm.matches ? 'auto' : 'smooth' });
-    flyTo(p.x, p.y, 1, instant); writeUrl();
+    flyTo(p.x, p.y, z, instant); writeUrl();
   }
   strip.addEventListener('click', e => {
     const go = e.target.closest('.strip-go'), row = $('.strip-row', strip);
@@ -350,14 +392,15 @@
       <a class="featured" href="https://isometriccities.com/" target="_blank" rel="noopener" title="Featured on Isometric Cities">
         <img src="https://isometriccities.com/badge.svg" alt="Featured on Isometric Cities" width="200" height="48"></a>
       <p>${t('aboutIntro')}</p>
-      <p class="by">${t('builtBy')} <a href="https://x.com/rcdexta" target="_blank" rel="noopener">@rcdexta</a>${ta ? '' : '.'}</p>
+      <p class="by">${t('builtBy')} <a href="https://x.com/rcdexta" target="_blank" rel="noopener">@rcdexta</a>${ta ? '' : '.'}<br>
+        ${ta ? '<a href="https://agent.cloud" target="_blank" rel="noopener">agent.cloud</a>-இல் இயங்குகிறது' : 'Hosted on <a href="https://agent.cloud" target="_blank" rel="noopener">agent.cloud</a>.'}</p>
       <h3>${t('madeH')}</h3>
       <p>${t('made1')}</p>
       <p>${t('made2')}</p>
       <p>${t('made3')}</p>
       <h3>${t('aroundH')}</h3>
       <div class="keys"><span>${t('kDrag')}</span><span>${t('kMove')}</span><span><kbd>/</kbd></span><span>${t('kSearch')}</span>
-        <span><kbd>P</kbd></span><span>${t('kPlaces')}</span><span><kbd>L</kbd></span><span>${t('kLayer')}</span><span><kbd>F</kbd></span><span>${t('kFull')}</span><span><kbd>Esc</kbd></span><span>${t('kClose')}</span></div>
+        <span><kbd>P</kbd></span><span>${t('kPlaces')}</span><span><kbd>L</kbd></span><span>${t('kLayer')}</span><span><kbd>N</kbd></span><span>${t('kLabels')}</span><span><kbd>F</kbd></span><span>${t('kFull')}</span><span><kbd>Esc</kbd></span><span>${t('kClose')}</span></div>
       <h3>${t('creditsH')}</h3>
       <ul><li>${t('cData')} <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ${t('cContrib')}</li>
         <li>${t('cFoot')} <a href="https://overturemaps.org">Overture Maps Foundation</a></li>
@@ -468,6 +511,7 @@
     if (e.key === '/') { e.preventDefault(); openSearch(); }
     else if (e.key === 'p' || e.key === 'P') tool('places').click();
     else if (e.key === 'l' || e.key === 'L') { if (!tool('layer').hidden) setLayer(!aiOn); }
+    else if (e.key === 'n' || e.key === 'N') setLabels(!labelsOn);
     else if ((e.key === 'f' || e.key === 'F') && !tool('full').hidden) tool('full').click();
     else if (e.key === 'Escape') { if (!results.hidden) closeSearch(); else if (spot) clearSpot(); else if (!dock.hidden) closeDock(); else if (!strip.hidden) closePlaces(); }
   });
