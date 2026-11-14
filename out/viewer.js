@@ -1,9 +1,74 @@
 // Isometric Chennai viewer: the OpenSeadragon map plus places (pins and a carousel along the bottom), search,
-// shareable view links (?lat=&lng=&zoom= or #place) and the visitor pill. Data: viewer_x.json, search_x.json (lazy).
+// an English | Tamil switch, shareable view links (?lat=&lng=&zoom= or #place), focus mode (click the map to hide every widget) and the visitor pill. Data: viewer_x.json, search_x.json (lazy).
 (() => {
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+  // ---------------------------------------------------------------- language: English or Tamil, the whole interface
+  // ?lang=ta or ?lang=en in the address wins, then the last choice, then the browser's own language
+  const TA = {
+    search: 'தேடல்', places: 'இடங்கள்', out: 'சிறிது', in: 'பெரிது', full: 'முழுத்திரை', layer: 'AI ஓவியம்', share: 'பகிர்', report: 'புகார்', done: 'முடிந்தது', about: 'பற்றி',
+    lang: 'மொழி', langTip: 'மொழி: தமிழ். ஆங்கிலத்துக்கு மாற', hideTools: 'கருவிகளை மறை', showTools: 'கருவிகளைக் காட்டு',
+    tipSearch: 'தேடல் (/)', tipPlaces: 'இந்த வரைபடத்தின் இடங்கள் (P)', tipFull: 'முழுத்திரை (F)', tipAbout: 'இந்த வரைபடம் பற்றி', tipIn: 'பெரிதாக்கு', tipOut: 'சிறிதாக்கு',
+    tipShare: 'இந்தக் காட்சியின் இணைப்பைப் பகிர்', tipAi: 'AI பிக்சல் ஓவியம் காட்டப்படுகிறது. அடிப்படை வரைபடத்துக்கு மாற (L)', tipPlain: 'அடிப்படை வரைபடம் காட்டப்படுகிறது. AI பிக்சல் ஓவியத்துக்கு மாற (L)',
+    close: 'மூடு', earlier: 'முந்தைய இடங்கள்', later: 'அடுத்த இடங்கள்', placesNav: 'இந்த வரைபடத்தின் இடங்கள்',
+    copied: 'இணைப்பு நகலெடுக்கப்பட்டது', copyFailed: 'நகலெடுக்க முடியவில்லை. முகவரிப் பட்டியை அழுத்திப் பிடித்து நகலெடுக்கவும்.',
+    focusHint: 'வரைபடம் மட்டும். கருவிகளைத் திரும்பப் பெற மீண்டும் தொடவும்.',
+    searchPh: 'இடம், தெரு, அட்ச-தீர்க்கம்', searchLabel: 'வரைபடத்தில் தேடு', goCoords: 'இந்த இடத்துக்குச் செல்', outside: 'இந்த வரைபடத்துக்கு வெளியே',
+    covers: 'இது 12.59 முதல் 13.29° வ, 80.13 முதல் 80.37° கி வரை உள்ளடக்கும்', noMatch: 'பொருத்தம் இல்லை. ஓர் இடம், தெரு அல்லது 13.0500, 80.2824 போன்ற அட்ச தீர்க்க ரேகையை முயலவும்.',
+    Neighbourhood: 'பகுதி', Village: 'கிராமம்', Town: 'நகரம்', Area: 'பகுதி', Street: 'தெரு',
+    hereNow: 'இப்போது இங்கே', visitor: 'பார்வையாளர்', visitors: 'பார்வையாளர்கள்', presenceTip: 'கடந்த ஒரு நிமிடத்தில் வரைபடத்தில் இருந்தவர்கள், இதுவரை வந்த அனைவரும்',
+    credit: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> பங்களிப்பாளர்கள், Overture Maps',
+    mapLabel: 'பெருநகர சென்னை வரைபடம். நகர்த்த இழுக்கவும், பெரிதாக்க உருட்டவும் அல்லது கிள்ளவும்.', miniLabel: 'பெருநகர சென்னையில் நீங்கள் இருக்கும் இடம், வடக்கு மேலே', logoLabel: 'Pixel Chennai, முழு வரைபடம்',
+    aboutH: 'இந்த வரைபடம் பற்றி',
+    aboutIntro: 'பெருநகர சென்னை முழுவதும் ஒரே பிக்சல் ஓவிய வரைபடமாக. வடக்கே எண்ணூர் துறைமுகம் முதல் தெற்கே மாமல்லபுரம் வரை சுமார் 60 கி.மீ. கடற்கரையை நெருங்கிப் பெரிதாக்கிப் பார்க்கலாம்.',
+    builtBy: 'உருவாக்கியவர்:', madeH: 'எப்படி உருவானது',
+    made1: 'ஒவ்வொரு கட்டடமும் சாலையும் ஏரியும் மரமும் திறந்த தரவிலிருந்து தொடங்குகிறது: OpenStreetMap, Overture கட்டட அடித்தடங்கள், Google Open Buildings உயரங்கள், மரங்களின் பரப்பைக் காட்டும் செயற்கைக்கோள் வரைபடம். ஒரு நிரல் அந்தத் தரவை எளிய ஐசோமெட்ரிக் வரைபடமாக வரைகிறது. ஒவ்வொரு காட்சியும் ஒரே ஐசோமெட்ரிக் வரைவு; வரைபடமும் AI ஓவியமும் ஒரே கேமராவைப் பகிர்வதால் இரண்டும் சரியாகப் பொருந்துகின்றன.',
+    made2: 'ஓவியத்தை வரைவது உள்ளூரில் இயங்கும் பட மாதிரியான Qwen-Image-Edit-2511. அது ஒரு MacBook-இன் GPU-வில், வேகத்துக்கான 4-படி LoRA-வுடனும், அதே Mac-இல் பயிற்றுவித்த எங்கள் சொந்த பாணி LoRA-வுடனும் இயங்குகிறது. அந்தப் பாணி திறந்த தரவிலிருந்து, Google-இன் Nano Banana வரைந்த சில ஓடுகளைக் கொண்டு பயிற்றுவிக்கப்பட்டது; அதன் பிறகு எல்லாம் முழுக்க உள்ளூரிலேயே இயங்குகிறது.',
+    made3: 'மாதிரி ஒவ்வொரு வரைவின் அமைப்பையும் அப்படியே வைத்திருக்கிறது. ஆனாலும் மொட்டைமாடிப் பொருட்கள், மக்கள், போக்குவரத்து, கடைப் பலகைகள் போன்ற சிறு விவரங்களைத் தானே கற்பனை செய்கிறது. அதனால் ஒவ்வொரு படமும் சரிபார்க்கப்பட்டு, AI ஓவியம் என்று குறிக்கப்படுகிறது. கடல், ஆறுகள், உப்பங்கழிகள் ஆகியவை வரையப்பட்ட ஒரே நீர்ப்பரப்பு; தரவைப் பின்பற்றி வரையப்பட்டவை அல்ல. அடியில் உள்ள எளிய வரைபடத்தைப் பார்க்க, கருவிகளில் <b>AI ஓவியம்</b> என்பதை அணைக்கவும்.',
+    aroundH: 'பயன்படுத்தும் முறை', kDrag: 'இழு, உருட்டு அல்லது கிள்ளு', kMove: 'நகர்த்த, பெரிதாக்க', kSearch: 'இடங்கள், தெருக்கள் அல்லது அட்ச தீர்க்க ரேகையைத் தேட', kPlaces: 'இந்த வரைபடத்தின் இடங்கள்',
+    kLayer: 'AI ஓவியத்தை இயக்க / அணைக்க', kFull: 'முழுத்திரை', kClose: 'மூட',
+    creditsH: 'தரவும் நன்றியும்', cData: 'வரைபடத் தரவு ©', cContrib: 'பங்களிப்பாளர்கள் (ODbL)', cFoot: 'கட்டட அடித்தடங்கள்:', cHeights: 'கட்டட உயரங்கள்: Google Open Buildings 2.5D (CC BY 4.0)',
+    cCanopy: 'மரங்களின் பரப்பு: Meta, World Resources Institute (CC BY 4.0); கடற்கரைகள்: ESA WorldCover (CC BY 4.0)', cType: 'எழுத்துருக்கள்: Baloo Thambi 2, Mukta Malar, Hind Madurai, Silkscreen (SIL Open Font License)', cViewer: 'காட்சிக் கருவி:',
+    repTip: 'வரைபடத்தில் உள்ள பிழையைக் குறிக்க (R)', repHint: 'தவறாகத் தெரியும் இடத்தைத் தொடவும் · R மாற்றும் · Esc நிறுத்தும்', repAsk: 'இங்கே என்ன தவறு?', repNote: 'விருப்பக் குறிப்பு, எ.கா. ஓடுகளுக்கு இடையே கூர்மையான விளிம்பு',
+    cancel: 'ரத்து', save: 'சேமி', repFail: 'அந்தப் புகாரைச் சேமிக்க முடியவில்லை.', repThanks: 'நன்றி, பதிவு செய்யப்பட்டது. வேறு இடத்தைத் தொடவும், அல்லது முடிக்க Esc அழுத்தவும்.',
+    Seam: 'இணைப்புக் கோடு', Sea: 'கடல்', 'Wrong place': 'தவறான இடம்', 'Looks off': 'சரியாக இல்லை', Other: 'வேறு',
+  };
+  const EN = {
+    search: 'Search', places: 'Places', out: 'Out', in: 'In', full: 'Full', layer: 'AI art', share: 'Share', report: 'Report', done: 'Done', about: 'About',
+    lang: 'Language', langTip: 'Language: English. Switch to Tamil', hideTools: 'Hide tools', showTools: 'Show tools',
+    tipSearch: 'Search (/)', tipPlaces: 'Places on this map (P)', tipFull: 'Full screen (F)', tipAbout: 'About this map', tipIn: 'Zoom in', tipOut: 'Zoom out',
+    tipShare: 'Share a link to this view', tipAi: 'Showing the AI pixel art. Switch to the procedural drawing (L)', tipPlain: 'Showing the procedural drawing. Switch to the AI pixel art (L)',
+    close: 'Close', earlier: 'Earlier places', later: 'Later places', placesNav: 'Places on this map',
+    copied: 'Link copied', copyFailed: 'Copy failed. Long-press the address bar to copy instead.', focusHint: 'Just the map. Click it again to bring the tools back.',
+    searchPh: 'A place, a street or lat, long', searchLabel: 'Search the map', goCoords: 'Go to these coordinates', outside: 'Outside this map',
+    covers: 'It covers 12.59 to 13.29° N, 80.13 to 80.37° E', noMatch: 'No matches. Try a place, a street, or coordinates like 13.0500, 80.2824.',
+    Neighbourhood: 'Neighbourhood', Village: 'Village', Town: 'Town', Area: 'Area', Street: 'Street',
+    hereNow: 'here now', visitor: 'visitor', visitors: 'visitors', presenceTip: 'People on the map in the last minute, and everyone who has visited',
+    aboutH: 'About this map',
+    aboutIntro: 'Greater Chennai as one pixel-art map you can zoom right into, about 60 km of coast from Ennore Port in the north to Mahabalipuram in the south.',
+    builtBy: 'Built by', madeH: "How it's made",
+    made1: 'Every building, road, lake and tree starts from open data: OpenStreetMap and Overture building footprints, Google Open Buildings heights and a satellite map of tree canopy. A program draws that data as a plain isometric map. Every view is one isometric render, with the map and an AI illustration sharing a single camera so they line up.',
+    made2: "The illustration comes from a local image model, Qwen-Image-Edit-2511, run on a MacBook's GPU with a 4-step LoRA for speed and our own style LoRA trained on that Mac. The style was trained from open data, using Google's Nano Banana for a few tiles; after that it runs completely locally.",
+    made3: 'The model keeps the layout of each render, though it still invents small details such as rooftop clutter, people, traffic and shop signs, so every picture is checked and labelled as an AI illustration. The sea, rivers and backwaters are one painted water texture, not traced. Switch off <b>AI art</b> in the tools to see the plain drawing underneath.',
+    aroundH: 'Getting around', kDrag: 'Drag, scroll or pinch', kMove: 'Move and zoom', kSearch: 'Search places, streets or lat, long', kPlaces: 'Places on this map', kLayer: 'AI art on or off', kFull: 'Full screen', kClose: 'Close',
+    creditsH: 'Data and credits', cData: 'Map data ©', cContrib: 'contributors (ODbL)', cFoot: 'Building footprints:', cHeights: 'Building heights: Google Open Buildings 2.5D (CC BY 4.0)',
+    cCanopy: 'Tree canopy: Meta and World Resources Institute (CC BY 4.0); beaches: ESA WorldCover (CC BY 4.0)', cType: 'Type: Baloo Thambi 2, Mukta Malar, Hind Madurai and Silkscreen (SIL Open Font License)', cViewer: 'Viewer:',
+    repTip: 'Flag a fault on the map (R)', repHint: 'Click any spot that looks wrong · R toggles · Esc stops', repAsk: "What's wrong here?", repNote: 'Optional note, e.g. hard edge between tiles',
+    cancel: 'Cancel', save: 'Save', repFail: 'Could not save that report.', repThanks: 'Thanks, reported. Click another spot, or press Esc to finish.',
+  };
+  const asked = new URLSearchParams(location.search).get('lang');
+  const LANG = ['en', 'ta'].includes(asked) ? asked : store.get('ic-lang') || ((navigator.language || '').toLowerCase().startsWith('ta') ? 'ta' : 'en');
+  const ta = LANG === 'ta', t = window.icT = k => (ta && TA[k]) || EN[k] || k;       // report.js speaks through it too
+  document.documentElement.lang = LANG;
+  if (ta) {       // the page's own static text
+    $('#map').setAttribute('aria-label', TA.mapLabel); $('.mini').setAttribute('aria-label', TA.miniLabel); $('.logo').setAttribute('aria-label', TA.logoLabel);
+    $('.credit').innerHTML = TA.credit; $('.strip').setAttribute('aria-label', TA.placesNav);
+  }
+  $('#q').placeholder = t('searchPh'); $('#q').setAttribute('aria-label', t('searchLabel'));
+  const tr = t;
+  const pname = p => ta ? p.ta : p.name, pother = p => ta ? p.name : p.ta;            // a place's name in this language, and in the other
+
   const ICONS = {   // drawn in one 24px grid, 1.75 stroke (shapes after Lucide, ISC licence)
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     places: '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
@@ -26,6 +91,12 @@
   const CFG = Object.assign({ data: 'viewer_x.json', search: 'search_x.json', base: 'tiles/chennai_x5.dzi', ai: 'tiles/chennai_ai_x5.dzi', bg: '#cfc9bc' }, document.currentScript.dataset);
   document.documentElement.style.background = document.body.style.background = CFG.bg;   // the page around the map
   OpenSeadragon.setImageFormatsSupported({ webp: true });
+  // tiles are cached for a year by name. A patch re-uploads the changed tiles under the same names and bumps data-tv, so every
+  // tile's address gains ?v=N and browsers and Cloudflare fetch them again; object storage ignores the query.
+  if (CFG.tv) {
+    const url = OpenSeadragon.DziTileSource.prototype.getTileUrl;
+    OpenSeadragon.DziTileSource.prototype.getTileUrl = function (level, x, y) { return url.call(this, level, x, y) + '?v=' + CFG.tv; };
+  }
   const v = window.viewer = OpenSeadragon({
     id: 'map', prefixUrl: 'https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/images/', tileSources: CFG.base,
     showNavigationControl: false, showNavigator: false,
@@ -114,7 +185,7 @@
   function setLayer(on) {
     aiOn = on; const it = aiItem(); if (it) it.setOpacity(on ? 1 : 0); smooth();
     const b = tool('layer'); b.setAttribute('aria-pressed', on);
-    b.title = on ? 'Showing the AI pixel art. Switch to the procedural drawing (L)' : 'Showing the procedural drawing. Switch to the AI pixel art (L)';
+    b.title = t(on ? 'tipAi' : 'tipPlain');
   }
   v.addOnceHandler('open', () => {
     opened = true;
@@ -126,17 +197,19 @@
   });
 
   // ---------------------------------------------------------------- tools
-  const TOOLS = [['search', 'Search'], ['places', 'Places'], 0, ['out', 'Out'], ['in', 'In'], ['full', 'Full'], 0,
-    ['layer', 'AI art'], ['share', 'Share'], ['report', 'Report'], ['about', 'About'], 0, ['collapse', '']];
+  const TOOLS = [['search', t('search')], ['places', t('places')], 0, ['out', t('out')], ['in', t('in')], ['full', t('full')], 0,
+    ['layer', t('layer')], ['share', t('share')], ['report', t('report')], ['about', t('about')], ['lang', t('lang')], 0, ['collapse', '']];
   const nav = $('.tools');
   nav.innerHTML = TOOLS.map(t => !t ? '<i class="sep" aria-hidden="true"></i>' :
     `<button class="tool${t[0] === 'search' ? ' tool-search' : ''}" type="button" data-tool="${t[0]}"${t[0] === 'report' ? ' hidden' : ''}
-      aria-label="${t[1] || 'Hide tools'}">${icon(t[0] === 'collapse' ? 'chev' : t[0])}${t[1] ? `<span class="lbl">${t[1]}</span>` : ''}</button>`).join('');
+      aria-label="${t[1] || EN.hideTools}">${t[0] === 'lang' ? `<span class="sw" aria-hidden="true"><b${ta ? '' : ' class="on"'}>EN</b><b lang="ta"${ta ? ' class="on"' : ''}>த</b></span>`
+        : icon(t[0] === 'collapse' ? 'chev' : t[0])}${t[1] ? `<span class="lbl">${t[1]}</span>` : ''}</button>`).join('');
   const tool = n => nav.querySelector(`[data-tool="${n}"]`);
   tool('full').hidden = !document.documentElement.requestFullscreen;
-  tool('search').title = 'Search (/)'; tool('places').title = 'Places on this map (P)'; tool('full').title = 'Full screen (F)'; tool('about').title = 'About this map';
-  tool('in').title = 'Zoom in'; tool('out').title = 'Zoom out'; tool('share').title = 'Share a link to this view';
-  if (store.get('ic-tools') === 'collapsed') nav.classList.add('collapsed'), tool('collapse').setAttribute('aria-label', 'Show tools');
+  tool('search').title = t('tipSearch'); tool('places').title = t('tipPlaces'); tool('full').title = t('tipFull'); tool('about').title = t('tipAbout');
+  tool('in').title = t('tipIn'); tool('out').title = t('tipOut'); tool('share').title = t('tipShare');
+  tool('lang').title = t('langTip'); tool('lang').setAttribute('aria-label', t('langTip')); tool('collapse').setAttribute('aria-label', t('hideTools'));
+  if (store.get('ic-tools') === 'collapsed') nav.classList.add('collapsed'), tool('collapse').setAttribute('aria-label', t('showTools'));
   nav.addEventListener('click', e => {
     const b = e.target.closest('[data-tool]'); if (!b) return;
     const t = b.dataset.tool;
@@ -148,8 +221,16 @@
     if (t === 'layer') setLayer(!aiOn);
     if (t === 'share') share();
     if (t === 'about') dockMode === 'about' ? closeDock() : showAbout();
-    if (t === 'collapse') { const c = nav.classList.toggle('collapsed'); store.set('ic-tools', c ? 'collapsed' : ''); b.setAttribute('aria-label', c ? 'Show tools' : 'Hide tools'); }
+    if (t === 'collapse') { const c = nav.classList.toggle('collapsed'); store.set('ic-tools', c ? 'collapsed' : ''); b.setAttribute('aria-label', tr(c ? 'showTools' : 'hideTools')); }
+    if (t === 'lang') switchLang();
   });
+  function switchLang() {       // the page is rebuilt in the other language, on the same view, with the same panel open
+    store.set('ic-lang', ta ? 'en' : 'ta');
+    try { sessionStorage.setItem('ic-reopen', dockMode === 'about' ? 'about' : !strip.hidden && !current ? 'places' : ''); } catch {}
+    const q = new URLSearchParams(current ? '' : viewQuery().slice(1)); q.delete('lang');
+    location.replace(location.pathname + (q.toString() ? '?' + q : '') + (current ? '#' + current.slug : ''));
+    if (current) location.reload();       // only the fragment changed: the page would not load again by itself
+  }
   function syncTools() {
     tool('places').setAttribute('aria-pressed', !strip.hidden);
     tool('about').setAttribute('aria-pressed', dockMode === 'about');
@@ -188,7 +269,7 @@
   function ready() {
     if (!D || !opened) return;
     for (const p of D.places) {
-      const el = document.createElement('div'); el.className = 'pin'; el.title = p.name;
+      const el = document.createElement('div'); el.className = 'pin'; el.title = pname(p);
       el.innerHTML = `<span class="b">${p.n}</span><i></i>`;
       v.addOverlay({ element: el, location: base().imageToViewportCoordinates(p.x, p.y), placement: OpenSeadragon.Placement.BOTTOM });
       new OpenSeadragon.MouseTracker({ element: el, clickHandler: () => openPlace(p) });
@@ -202,6 +283,8 @@
     else { const [x, y] = ll2px(80.2775, 13.0400); flyTo(x, y, 0.5, true); }   // open on the Marina and its lighthouse, at a pyramid level the art reads at
 
     miniMap();
+    let reopen = ''; try { reopen = sessionStorage.getItem('ic-reopen') || ''; sessionStorage.removeItem('ic-reopen'); } catch {}
+    if (reopen === 'about') showAbout(); else if (reopen === 'places') showPlaces();
   }
   fetch(CFG.data).then(r => r.json()).then(d => {
     D = d; D.places.forEach(p => { p.k = `${norm(p.name)} ${norm(p.ta)} ${norm(p.area)}`; });
@@ -223,16 +306,16 @@
   function closeDock() {
     dock.hidden = true; dockMode = null; document.body.classList.remove('dock-open'); syncTools(); writeUrl();
   }
-  const head = (h2, ta) => `<div class="dock-h"><h2>${h2}<span lang="ta">${ta}</span></h2><button class="icon-btn" type="button" data-act="close" aria-label="Close">${icon('x')}</button></div>`;
+  const head = () => `<div class="dock-h"><h2${ta ? ' lang="ta"' : ''}>${t('aboutH')}<span lang="${ta ? 'en' : 'ta'}">${ta ? EN.aboutH : TA.aboutH}</span></h2><button class="icon-btn" type="button" data-act="close" aria-label="${t('close')}">${icon('x')}</button></div>`;
 
   function showPlaces() {
     if (!D) return;
     if (!dock.hidden) closeDock();
-    if (!strip.firstChild) strip.innerHTML = `<button class="strip-go" type="button" data-dir="-1" aria-label="Earlier places">${icon('left')}</button>
+    if (!strip.firstChild) strip.innerHTML = `<button class="strip-go" type="button" data-dir="-1" aria-label="${t('earlier')}">${icon('left')}</button>
       <ol class="strip-row">${D.places.map(p => `<li><button class="pc" type="button" data-n="${p.n}">
         <img src="${p.img}" alt="" width="160" height="100" loading="lazy" draggable="false">
-        <span class="pc-t"><span class="num">${p.n}</span><b>${esc(p.name)}</b><span lang="ta">${esc(p.ta)}</span></span></button></li>`).join('')}</ol>
-      <button class="strip-go" type="button" data-dir="1" aria-label="Later places">${icon('chev')}</button>`;
+        <span class="pc-t"><span class="num">${p.n}</span><b${ta ? ' lang="ta"' : ''}>${esc(pname(p))}</b><span lang="${ta ? 'en' : 'ta'}">${esc(pother(p))}</span></span></button></li>`).join('')}</ol>
+      <button class="strip-go" type="button" data-dir="1" aria-label="${t('later')}">${icon('chev')}</button>`;
     const was = !strip.hidden; strip.hidden = false; document.body.classList.add('strip-open');
     if (!was) { strip.classList.add('enter'); requestAnimationFrame(() => requestAnimationFrame(() => strip.classList.remove('enter'))); }
     setCurrent(current); syncTools();
@@ -263,21 +346,25 @@
   strip.addEventListener('mouseleave', () => $$('.pin.hint').forEach(p => p.classList.remove('hint')));
   function showAbout() {
     if (!strip.hidden) closePlaces();
-    showDock('about', `${head('About this map', 'இந்த வரைபடம் பற்றி')}<div class="dock-body about">
-      <p>Greater Chennai as one pixel-art map you can zoom right into, about 60 km of coast from Ennore Port in the north to Mahabalipuram in the south.</p>
-      <h3>How it's made</h3>
-      <p>Every building, road, lake and tree starts from open data: OpenStreetMap and Overture building footprints, Google Open Buildings heights and a satellite map of tree canopy. A program draws that data as a plain isometric map, then an AI image model (Google's Nano Banana) repaints it tile by tile in pixel art, checked against the drawing so things stay where they are.</p>
-      <p>The AI adds what the data can't know, such as rooftop clutter, people, traffic and shop signs, so small details are imagined. Open sea is one painted texture, not traced. Switch off <b>AI art</b> in the tools to see the plain drawing underneath.</p>
-      <h3>Getting around</h3>
-      <div class="keys"><span>Drag, scroll or pinch</span><span>Move and zoom</span><span><kbd>/</kbd></span><span>Search places, streets or lat, long</span>
-        <span><kbd>P</kbd></span><span>Places on this map</span><span><kbd>L</kbd></span><span>AI art on or off</span><span><kbd>F</kbd></span><span>Full screen</span><span><kbd>Esc</kbd></span><span>Close</span></div>
-      <h3>Data and credits</h3>
-      <ul><li>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL)</li>
-        <li>Building footprints: <a href="https://overturemaps.org">Overture Maps Foundation</a></li>
-        <li>Building heights: Google Open Buildings 2.5D (CC BY 4.0)</li>
-        <li>Tree canopy: Meta and World Resources Institute (CC BY 4.0); beaches: ESA WorldCover (CC BY 4.0)</li>
-        <li>Type: Baloo Thambi 2, Mukta Malar, Hind Madurai and Silkscreen (SIL Open Font License)</li>
-        <li>Viewer: <a href="https://openseadragon.github.io">OpenSeadragon</a></li></ul></div>`);
+    showDock('about', `${head()}<div class="dock-body about">
+      <a class="featured" href="https://isometriccities.com/" target="_blank" rel="noopener" title="Featured on Isometric Cities">
+        <img src="https://isometriccities.com/badge.svg" alt="Featured on Isometric Cities" width="200" height="48"></a>
+      <p>${t('aboutIntro')}</p>
+      <p class="by">${t('builtBy')} <a href="https://x.com/rcdexta" target="_blank" rel="noopener">@rcdexta</a>${ta ? '' : '.'}</p>
+      <h3>${t('madeH')}</h3>
+      <p>${t('made1')}</p>
+      <p>${t('made2')}</p>
+      <p>${t('made3')}</p>
+      <h3>${t('aroundH')}</h3>
+      <div class="keys"><span>${t('kDrag')}</span><span>${t('kMove')}</span><span><kbd>/</kbd></span><span>${t('kSearch')}</span>
+        <span><kbd>P</kbd></span><span>${t('kPlaces')}</span><span><kbd>L</kbd></span><span>${t('kLayer')}</span><span><kbd>F</kbd></span><span>${t('kFull')}</span><span><kbd>Esc</kbd></span><span>${t('kClose')}</span></div>
+      <h3>${t('creditsH')}</h3>
+      <ul><li>${t('cData')} <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ${t('cContrib')}</li>
+        <li>${t('cFoot')} <a href="https://overturemaps.org">Overture Maps Foundation</a></li>
+        <li>${t('cHeights')}</li>
+        <li>${t('cCanopy')}</li>
+        <li>${t('cType')}</li>
+        <li>${t('cViewer')} <a href="https://openseadragon.github.io">OpenSeadragon</a></li></ul></div>`);
     writeUrl();
   }
   dock.addEventListener('click', e => { if (e.target.closest('[data-act="close"]')) closeDock(); });
@@ -287,14 +374,14 @@
   function toast(msg) { const t = $('.toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); }
   function copy(text, msg) {
     const fallback = () => { const ta = Object.assign(document.createElement('textarea'), { value: text }); document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); toast(msg); } catch { toast('Copy failed. Long-press the address bar to copy instead.'); } ta.remove(); };
+      try { document.execCommand('copy'); toast(msg); } catch { toast(t('copyFailed')); } ta.remove(); };
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast(msg), fallback); else fallback();
   }
   async function share() {
     if (!D) return;
-    const url = shareUrl(), title = current ? `${current.name} · Pixel Chennai` : 'Pixel Chennai';
+    const url = shareUrl(), title = current ? `${pname(current)} · Pixel Chennai` : 'Pixel Chennai';
     if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    copy(url, 'Link copied');
+    copy(url, t('copied'));
   }
 
   // ---------------------------------------------------------------- search
@@ -316,14 +403,14 @@
       let lat = +ll[1], lon = +ll[2]; if (lat > 60 && lon < 60) [lat, lon] = [lon, lat];
       const b = D.geo.bbox;
       if (lon >= b[0] - 0.02 && lon <= b[2] + 0.02 && lat >= b[1] - 0.02 && lat <= b[3] + 0.02) {
-        const [x, y] = ll2px(lon, lat); out.push({ kind: 'coord', title: `${lat.toFixed(5)}, ${lon.toFixed(5)}`, sub: 'Go to these coordinates', x, y, z: 1 });
-      } else out.push({ kind: 'none', title: 'Outside this map', sub: 'It covers 12.59 to 13.29° N, 80.13 to 80.37° E' });
+        const [x, y] = ll2px(lon, lat); out.push({ kind: 'coord', title: `${lat.toFixed(5)}, ${lon.toFixed(5)}`, sub: t('goCoords'), x, y, z: 1 });
+      } else out.push({ kind: 'none', title: t('outside'), sub: t('covers') });
     }
-    take(D.places, q, 4).forEach(p => out.push({ kind: 'place', p, title: p.name, sub: `${p.ta} · ${p.area}` }));
+    take(D.places, q, 4).forEach(p => out.push({ kind: 'place', p, title: pname(p), sub: `${pother(p)} · ${p.area}` }));
     hits = out.slice(); render();
     const ix = await loadIndex(); if (norm(input.value.trim()) !== q) return;
-    take(ix.areas, q, 3).forEach(a => out.push({ kind: 'area', title: a[0], sub: [a[1], KIND[a[2]] || 'Area'].filter(Boolean).join(' · '), x: a[3], y: a[4], z: 0.5 }));
-    uniq(take(ix.streets, q, 12), s => s[0] + s[5]).slice(0, 5).forEach(s => out.push({ kind: 'street', title: s[0], sub: [s[5] || 'Street', s[1]].filter(Boolean).join(' · '), x: s[3], y: s[4], z: 1.0 }));
+    take(ix.areas, q, 3).forEach(a => out.push({ kind: 'area', title: a[0], sub: [a[1], t(KIND[a[2]] || 'Area')].filter(Boolean).join(' · '), x: a[3], y: a[4], z: 0.5 }));
+    uniq(take(ix.streets, q, 12), s => s[0] + s[5]).slice(0, 5).forEach(s => out.push({ kind: 'street', title: s[0], sub: [s[5] || t('Street'), s[1]].filter(Boolean).join(' · '), x: s[3], y: s[4], z: 1.0 }));
     take(ix.pois, q, 5).forEach(p => out.push({ kind: 'poi', title: p[0], sub: [what(p[1]), p[4]].filter(Boolean).join(' · '), x: p[2], y: p[3], z: 1 }));
     hits = out; render();
   }
@@ -332,7 +419,7 @@
     results.innerHTML = hits.length ? hits.map((h, i) => `<button class="row" type="button" role="option" id="hit${i}" aria-selected="${i === sel}" data-i="${i}">
       ${h.kind === 'place' ? `<span class="num">${h.p.n}</span>` : icon({ street: 'road', poi: 'poi', area: 'area' }[h.kind] || 'target')}
       <span class="t"><b>${esc(h.title)}</b><span>${esc(h.sub)}</span></span></button>`).join('')
-      : '<div class="empty">No matches. Try a place, a street, or coordinates like 13.0500, 80.2824.</div>';
+      : `<div class="empty">${t('noMatch')}</div>`;
     input.setAttribute('aria-activedescendant', sel >= 0 ? `hit${sel}` : '');
   }
   function clearSpot() { if (spot) { v.removeOverlay(spot); spot = null; } }
@@ -355,10 +442,29 @@
   });
   $('.search').addEventListener('submit', e => { e.preventDefault(); pick(hits[sel] || hits.find(h => h.kind !== 'none')); });
   results.addEventListener('click', e => { const b = e.target.closest('.row'); if (b) pick(hits[+b.dataset.i]); });
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('.topright')) { results.hidden = true; if (!input.value) document.body.classList.remove('searching'); } });
+  let dismissed = false;       // this press closed the search, so its click doesn't also start focus mode
+  document.addEventListener('pointerdown', e => {
+    if (e.target.closest('.topright')) return;
+    dismissed = !results.hidden || document.activeElement === input;
+    results.hidden = true; if (!input.value) document.body.classList.remove('searching');
+  });
+
+  // ---------------------------------------------------------------- focus mode: a click on the map hides every widget, the next brings them back
+  const focused = () => document.body.classList.contains('focus');
+  function setFocus(on) {
+    if (on === focused()) return;
+    document.body.classList.toggle('focus', on);
+    if (on && !store.get('ic-focus')) { store.set('ic-focus', '1'); toast(t('focusHint')); }
+  }
+  v.addHandler('canvas-click', e => {
+    if (!e.quick || $('#map').classList.contains('reporting') || e.originalEvent.target.closest('.pin, .rep-pin')) return;
+    if (dismissed) { dismissed = false; return; }
+    setFocus(!focused());
+  });
 
   addEventListener('keydown', e => {
     if (e.target.matches('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (focused() && ['/', 'p', 'P', 'r', 'R', 'Escape'].includes(e.key)) { setFocus(false); if (e.key === 'Escape') return; }   // these open a widget, so the widgets come back
     if (e.key === '/') { e.preventDefault(); openSearch(); }
     else if (e.key === 'p' || e.key === 'P') tool('places').click();
     else if (e.key === 'l' || e.key === 'L') { if (!tool('layer').hidden) setLayer(!aiOn); }
@@ -373,8 +479,8 @@
   function drawPresence() {
     if (!counts) return; pres.hidden = false;
     const f = n => n.toLocaleString('en-IN');           // Indian grouping: 1,23,456
-    pres.querySelector('span').innerHTML = `<b>${f(counts.live)}</b> here now <i class="sep">·</i> <b>${f(counts.total)}</b> ${counts.total === 1 ? 'visitor' : 'visitors'}`;
-    pres.classList.toggle('live', counts.live > 0); pres.title = 'People on the map in the last minute, and everyone who has visited';
+    pres.querySelector('span').innerHTML = `<b>${f(counts.live)}</b> ${t('hereNow')} <i class="sep">·</i> <b>${f(counts.total)}</b> ${t(counts.total === 1 ? 'visitor' : 'visitors')}`;
+    pres.classList.toggle('live', counts.live > 0); pres.title = t('presenceTip');
   }
   function beat() {
     if (document.hidden) return;

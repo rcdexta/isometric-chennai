@@ -1,7 +1,9 @@
 // Flag a fault on the map: "Report", click the spot, say what's wrong. It only accepts reports: no count and no list of
 // earlier ones is shown. The server (serve.py locally, /api/issues on the app) saves them in AI-layer pixels.
 (() => {
-  const KINDS = ['Seam', 'Sea', 'Wrong place', 'Looks off', 'Other'];
+  const KINDS = ['Seam', 'Sea', 'Wrong place', 'Looks off', 'Other'];       // the names the server knows; shown in the page's language
+  const t = window.icT || (k => ({ report: 'Report', done: 'Done', repTip: 'Flag a fault on the map (R)', repHint: 'Click any spot that looks wrong · R toggles · Esc stops', repAsk: "What's wrong here?",
+    repNote: 'Optional note, e.g. hard edge between tiles', cancel: 'Cancel', save: 'Save', repFail: 'Could not save that report.', repThanks: 'Thanks, reported. Click another spot, or press Esc to finish.' }[k] || k));
   document.head.insertAdjacentHTML('beforeend', `<style>
   #rep-btn { font: inherit; font-size: 11px; font-weight: 400; background: #4a4540; color: #f1e8d2; border: 0; border-radius: 4px; padding: 5px 9px; cursor: pointer; margin-top: 8px; display: block; }
   #rep-btn.on { background: #c8452d; } #rep-btn:disabled { opacity: .5; cursor: default; }
@@ -19,7 +21,7 @@
   #rep-pop textarea { width: 100%; box-sizing: border-box; height: 54px; font: inherit; background: #1d1b19; color: #f1e8d2; border: 1px solid #4a4540; border-radius: 4px; padding: 5px; resize: vertical; }
   #rep-pop .row { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
   </style>`);
-  document.body.insertAdjacentHTML('beforeend', '<div id="rep-hint" class="hud">Click any spot that looks wrong · R toggles · Esc stops</div><div id="rep-pop"></div>');
+  document.body.insertAdjacentHTML('beforeend', `<div id="rep-hint" class="hud">${t('repHint')}</div><div id="rep-pop"></div>`);
   const v = window.viewer, map = document.getElementById('map'), hint = document.getElementById('rep-hint'), pop = document.getElementById('rep-pop');
   const tb = document.querySelector('[data-tool="report"]');                      // the new viewer's toolbar, when present
   const btn = tb || Object.assign(document.createElement('button'), { id: 'rep-btn' });
@@ -31,7 +33,7 @@
   const W = () => v.world.getItemAt(0).source.dimensions.x * 2;            // AI layer is exactly twice the procedural one
   const toVp = it => new OpenSeadragon.Point(it.x / W(), it.y / W());
   const label = () => {
-    if (tb) { tb.setAttribute('aria-pressed', on); tb.querySelector('.lbl').textContent = on ? 'Done' : 'Report'; tb.title = 'Flag a fault on the map (R)'; return; }
+    if (tb) { tb.setAttribute('aria-pressed', on); tb.querySelector('.lbl').textContent = t(on ? 'done' : 'report'); tb.title = t('repTip'); return; }
     btn.textContent = on ? 'Done reporting' : 'Report issue'; btn.classList.toggle('on', on); };
   const HINT = hint.textContent;
   let sayT = 0;
@@ -54,17 +56,17 @@
 
   function openNew(at) {
     close(); draft = { ...at, el: pinEl('+', 'draft', at) };
-    pop.innerHTML = `<b>What's wrong here?</b><div class="kinds">${KINDS.map(k => `<button data-k="${k}" class="${k === kind ? 'on' : ''}">${k}</button>`).join('')}</div>
-      <textarea placeholder="Optional note, e.g. hard edge between tiles"></textarea>
-      <div class="row"><button data-a="cancel">Cancel</button><button data-a="save" class="go">Save</button></div>`;
+    pop.innerHTML = `<b>${t('repAsk')}</b><div class="kinds">${KINDS.map(k => `<button data-k="${k}" class="${k === kind ? 'on' : ''}">${t(k)}</button>`).join('')}</div>
+      <textarea placeholder="${t('repNote')}"></textarea>
+      <div class="row"><button data-a="cancel">${t('cancel')}</button><button data-a="save" class="go">${t('save')}</button></div>`;
     place(at); pop.querySelector('textarea').focus();
   }
   async function save() {
     const ai = v.world.getItemAt(1), body = { x: draft.x, y: draft.y, kind, note: pop.querySelector('textarea').value.trim(),
       zoom: +v.viewport.getZoom().toFixed(2), layer: ai && ai.getOpacity() > 0 ? 'ai' : 'procedural', sid: SID };
     const r = await fetch('/api/issues' + Q, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (!r.ok) { const e = await r.json().catch(() => null); say((e && e.error && e.error.message) || 'Could not save that report.'); return; }
-    close(); say('Thanks, reported. Click another spot, or press Esc to finish.');
+    if (!r.ok) { const e = await r.json().catch(() => null); say((e && e.error && e.error.message) || t('repFail')); return; }
+    close(); say(t('repThanks'));
   }
   pop.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
