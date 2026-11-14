@@ -23,14 +23,15 @@ seed       = "seed.sql"          # a demo person and three notes for a mirror th
 
 [[check.smoke]]
 name  = "the map page, its data and a tile descriptor load"
+proves = ["map.loads", "art-layer.loads"]
 steps = [
   "GET / -> 200",
-  "GET /viewer_x.json -> 200",
-  "GET /tiles/chennai_x5.dzi -> 200",
-  "GET /tiles/chennai_ai_x5.dzi -> 200",
+  "GET /viewer_x6.json -> 200",
+  "GET /tiles/chennai_x6b.dzi -> 200",
+  "GET /tiles/chennai_ai_x6.dzi -> 200",
 ]
 
-[[check.smoke]]
+[[check.smoke]]   # no proves: it guards the server, and no part of features.toml covers it
 name  = "admin-looking paths answer 404, never the map page"
 steps = [
   "GET /admin -> 404",
@@ -44,6 +45,7 @@ steps = [
 
 [[check.smoke]]
 name  = "a browser is counted once, however fast its heartbeats race"
+proves = ["visitors.counted-once"]
 steps = [
   "POST /api/presence {sid: 'browser-{run}'} -> 200 x10",
   "GET /api/presence -> 200",
@@ -51,6 +53,7 @@ steps = [
 
 [[check.smoke]]
 name  = "a fault is flagged, listed, and taken back only by its own browser"
+proves = ["report.flag", "report.list", "report.take-back"]
 steps = [
   "POST /api/issues {x: 1000, y: 2000, kind: 'Seam', note: 'smoke {run}', sid: 'browser-{run}'} -> 201 as r",
   "GET /api/issues -> 200",
@@ -60,10 +63,12 @@ steps = [
 
 [[check.invariant]]
 name = "one row per browser"
+proves = ["visitors.counted-once"]
 sql  = "SELECT sid FROM visitors GROUP BY sid HAVING count(*) > 1"
 
 [[check.invariant]]
 name = "every report has a known kind and status"
+proves = ["report.kinds"]
 sql  = "SELECT id FROM reports WHERE kind NOT IN ('Seam', 'Sea', 'Wrong place', 'Looks off', 'Other') OR status NOT IN ('new', 'filed', 'fixed', 'dismissed')"
 
 [mcp]

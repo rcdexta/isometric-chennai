@@ -1,4 +1,4 @@
-// Isometric Chennai viewer: the OpenSeadragon map plus places (pins, list, signboard cards), search,
+// Isometric Chennai viewer: the OpenSeadragon map plus places (pins and a carousel along the bottom), search,
 // shareable view links (?lat=&lng=&zoom= or #place) and the visitor pill. Data: viewer_x.json, search_x.json (lazy).
 (() => {
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -34,22 +34,21 @@
   });
   const base = () => v.world.getItemAt(0), aiItem = () => v.world.getItemCount() > 1 ? v.world.getItemAt(1) : null;
   let D = null, current = null, dockMode = null, aiOn = true, opened = false;
-  const dock = $('.dock'), input = $('#q'), results = $('#results');
+  const dock = $('.dock'), strip = $('.strip'), input = $('#q'), results = $('#results');
   const mobile = () => innerWidth <= 720;
   const byN = n => D.places.find(p => p.n === n);
 
   const poly = (c, t) => c.reduce((s, k, i) => s + k * t[i], 0);
   const ll2px = (lon, lat) => { const g = D.geo, u = lon - g.c0[0], w = lat - g.c0[1], t = [1, u, w, u * u, u * w, w * w]; return [poly(g.fx, t), poly(g.fy, t)]; };
   const px2ll = (x, y) => { const g = D.geo, u = (x - g.p0[0]) / 1e5, w = (y - g.p0[1]) / 1e5, t = [1, u, w, u * u, u * w, w * w]; return [poly(g.glo, t), poly(g.gla, t)]; };
-  const fmtLL = (lat, lon) => `${lat.toFixed(4)}° N, ${lon.toFixed(4)}° E`;
 
   function centre() {
     const it = base(), c = it.viewportToImageCoordinates(v.viewport.getCenter(true));
     return [c.x, c.y, it.viewportToImageZoom(v.viewport.getZoom(true))];
   }
-  function flyTo(x, y, z, instant) {    // keep the spot clear of the dock (left on desktop, bottom sheet on phones)
+  function flyTo(x, y, z, instant) {    // keep the spot clear of the dock (left on desktop, bottom sheet on phones) and of the places carousel
     const it = base(), Z = it.imageToViewportZoom(z), W = v.container.clientWidth, pt = it.imageToViewportCoordinates(x, y);
-    const dw = !mobile() && !dock.hidden ? 352 : 0, sh = mobile() && !dock.hidden ? dock.offsetHeight : 0;
+    const dw = !mobile() && !dock.hidden ? 352 : 0, sh = mobile() && !dock.hidden ? dock.offsetHeight : !strip.hidden ? strip.offsetHeight + 16 : 0;
     const c = new OpenSeadragon.Point(pt.x - dw / 2 / (Z * W), pt.y + sh / 2 / (Z * W));
     stopFly();
     if (!instant && !calm.matches) return glide(c, 1 / Z);
@@ -143,7 +142,7 @@
     const t = b.dataset.tool;
     if (['in', 'out'].includes(t)) stopFly();
     if (t === 'search') openSearch();
-    if (t === 'places') dockMode === 'places' || dockMode === 'card' ? closeDock() : showPlaces();
+    if (t === 'places') strip.hidden ? showPlaces() : closePlaces();
     if (t === 'in' || t === 'out') { v.viewport.zoomBy(t === 'in' ? 1.6 : 1 / 1.6); v.viewport.applyConstraints(); }
     if (t === 'full') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
     if (t === 'layer') setLayer(!aiOn);
@@ -152,11 +151,10 @@
     if (t === 'collapse') { const c = nav.classList.toggle('collapsed'); store.set('ic-tools', c ? 'collapsed' : ''); b.setAttribute('aria-label', c ? 'Show tools' : 'Hide tools'); }
   });
   function syncTools() {
-    tool('places').setAttribute('aria-pressed', dockMode === 'places' || dockMode === 'card');
+    tool('places').setAttribute('aria-pressed', !strip.hidden);
     tool('about').setAttribute('aria-pressed', dockMode === 'about');
   }
 
-  // ---------------------------------------------------------------- places: pins, dock
   // ---------------------------------------------------------------- locator: Greater Chennai laid flat, north up, with the current view as its ground footprint
   function miniMap() {
     const M = D.mini, box = $('.mini'); if (!M || !box) return;
@@ -210,9 +208,11 @@
     ready();
   });
 
+  // ---------------------------------------------------------------- places: pins on the map, a carousel along the bottom
   function setCurrent(p) {
     if (current && current.pin) current.pin.classList.remove('on');
     current = p; if (p && p.pin) p.pin.classList.add('on');
+    $$('.pc', strip).forEach(c => c.setAttribute('aria-current', p && +c.dataset.n === p.n ? 'true' : 'false'));
   }
   function showDock(mode, html) {
     const was = !dock.hidden; dockMode = mode; dock.innerHTML = html; dock.hidden = false;
@@ -221,46 +221,48 @@
     $('.dock-body', dock).scrollTop = 0; syncTools();
   }
   function closeDock() {
-    dock.hidden = true; dockMode = null; document.body.classList.remove('dock-open'); setCurrent(null); syncTools(); writeUrl();
+    dock.hidden = true; dockMode = null; document.body.classList.remove('dock-open'); syncTools(); writeUrl();
   }
   const head = (h2, ta) => `<div class="dock-h"><h2>${h2}<span lang="ta">${ta}</span></h2><button class="icon-btn" type="button" data-act="close" aria-label="Close">${icon('x')}</button></div>`;
 
   function showPlaces() {
-    setCurrent(null);
-    const groups = Object.entries(D.cats).map(([k, [en, ta]]) => {
-      const ps = D.places.filter(p => p.cat === k);
-      return `<h3>${en}<span lang="ta">${ta}</span></h3><ol class="plist">${ps.map(p => `<li><button class="pl" type="button" data-n="${p.n}">
-        <span class="num">${p.n}</span><span class="t"><b>${esc(p.name)}</b><span lang="ta">${esc(p.ta)}</span></span><span class="area">${esc(p.area)}</span></button></li>`).join('')}</ol>`;
-    }).join('');
-    showDock('places', `${head('Places on this map', 'வரைபடத்தில் உள்ள இடங்கள்')}
-      <div class="dock-body"><p class="lead">${D.places.length} places, numbered from Ennore in the north to Mahabalipuram in the south.</p>${groups}</div>`);
-    const it = base(), xs = D.places.map(p => p.x), ys = D.places.map(p => p.y);
-    const a = it.imageToViewportCoordinates(Math.min(...xs), Math.min(...ys)), b = it.imageToViewportCoordinates(Math.max(...xs), Math.max(...ys));
-    const pad = (b.x - a.x) * 0.08, wide = !mobile() ? (b.x - a.x) * 0.45 : 0;    // leave room for the dock on the left
-    const top = (b.y - a.y) * 0.14;                                                // and under the toolbar
-    v.viewport.fitBounds(new OpenSeadragon.Rect(a.x - pad - wide, a.y - pad - top, b.x - a.x + 2 * pad + wide, b.y - a.y + 2 * pad + top));
-    writeUrl();
+    if (!D) return;
+    if (!dock.hidden) closeDock();
+    if (!strip.firstChild) strip.innerHTML = `<button class="strip-go" type="button" data-dir="-1" aria-label="Earlier places">${icon('left')}</button>
+      <ol class="strip-row">${D.places.map(p => `<li><button class="pc" type="button" data-n="${p.n}">
+        <img src="${p.img}" alt="" width="160" height="100" loading="lazy" draggable="false">
+        <span class="pc-t"><span class="num">${p.n}</span><b>${esc(p.name)}</b><span lang="ta">${esc(p.ta)}</span></span></button></li>`).join('')}</ol>
+      <button class="strip-go" type="button" data-dir="1" aria-label="Later places">${icon('chev')}</button>`;
+    const was = !strip.hidden; strip.hidden = false; document.body.classList.add('strip-open');
+    if (!was) { strip.classList.add('enter'); requestAnimationFrame(() => requestAnimationFrame(() => strip.classList.remove('enter'))); }
+    setCurrent(current); syncTools();
+  }
+  function closePlaces() {
+    strip.hidden = true; document.body.classList.remove('strip-open'); setCurrent(null); syncTools(); writeUrl();
   }
   function openPlace(p, instant) {
     if (!p) return;
-    clearSpot(); setCurrent(p);
-    const N = D.places.length, prev = byN(p.n === 1 ? N : p.n - 1), next = byN(p.n === N ? 1 : p.n + 1);
-    showDock('card', `<div class="dock-h"><button class="back" type="button" data-act="places">${icon('left')}All places</button>
-        <button class="icon-btn" type="button" data-act="close" aria-label="Close">${icon('x')}</button></div>
-      <div class="dock-body card">
-        <div class="sign"><span class="num">${p.n}</span><span class="sign-t"><span class="sign-ta" lang="ta">${esc(p.ta)}</span><span class="sign-en">${esc(p.name)}</span></span></div>
-        <p class="meta">${esc(p.area)} · ${esc(D.cats[p.cat][0])}</p>
-        <img class="pic" src="${p.img}" alt="${esc(p.name)} as drawn on this map" width="640" height="400">
-        <p class="blurb">${esc(p.blurb)}</p>${D.reviewed ? '' : '<p class="draft">Draft text, awaiting review.</p>'}
-        <div class="coords"><span>${fmtLL(p.lat, p.lon)}</span><button class="pillbtn" type="button" data-act="copy">${icon('copy')}Copy</button></div>
-        <div class="acts"><button class="pillbtn primary" type="button" data-act="share">${icon('share')}Share this place</button></div>
-      </div>
-      <div class="dock-f"><button type="button" data-act="go" data-n="${prev.n}" aria-label="Previous place: ${esc(prev.name)}">${icon('left')}<span>${esc(prev.name)}</span></button>
-        <button type="button" data-act="go" data-n="${next.n}" aria-label="Next place: ${esc(next.name)}"><span>${esc(next.name)}</span>${icon('chev')}</button></div>`);
+    clearSpot(); showPlaces(); setCurrent(p);
+    const card = $(`.pc[data-n="${p.n}"]`, strip), row = $('.strip-row', strip);
+    if (card) row.scrollTo({ left: card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2, behavior: instant || calm.matches ? 'auto' : 'smooth' });
     flyTo(p.x, p.y, 1, instant); writeUrl();
   }
+  strip.addEventListener('click', e => {
+    const go = e.target.closest('.strip-go'), row = $('.strip-row', strip);
+    if (go) return row.scrollBy({ left: +go.dataset.dir * row.clientWidth * 0.8, behavior: calm.matches ? 'auto' : 'smooth' });
+    const c = e.target.closest('.pc'); if (c) openPlace(byN(+c.dataset.n));
+  });
+  strip.addEventListener('wheel', e => {          // a mouse wheel scrolls the row sideways
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    $('.strip-row', strip).scrollLeft += e.deltaY; e.preventDefault();
+  }, { passive: false });
+  strip.addEventListener('mouseover', e => {      // point at the pin of the place under the cursor
+    const c = e.target.closest('.pc'); $$('.pin.hint').forEach(p => p.classList.remove('hint'));
+    if (c) { const p = byN(+c.dataset.n); if (p && p.pin) p.pin.classList.add('hint'); }
+  });
+  strip.addEventListener('mouseleave', () => $$('.pin.hint').forEach(p => p.classList.remove('hint')));
   function showAbout() {
-    setCurrent(null);
+    if (!strip.hidden) closePlaces();
     showDock('about', `${head('About this map', 'இந்த வரைபடம் பற்றி')}<div class="dock-body about">
       <p>Greater Chennai as one pixel-art map you can zoom right into, about 60 km of coast from Ennore Port in the north to Mahabalipuram in the south.</p>
       <h3>How it's made</h3>
@@ -278,20 +280,7 @@
         <li>Viewer: <a href="https://openseadragon.github.io">OpenSeadragon</a></li></ul></div>`);
     writeUrl();
   }
-  dock.addEventListener('click', e => {
-    const b = e.target.closest('[data-act], .pl'); if (!b) return;
-    if (b.classList.contains('pl')) return openPlace(byN(+b.dataset.n));
-    const a = b.dataset.act;
-    if (a === 'close') closeDock();
-    if (a === 'places') showPlaces();
-    if (a === 'go') openPlace(byN(+b.dataset.n));
-    if (a === 'copy' && current) copy(`${current.lat}, ${current.lon}`, 'Coordinates copied');
-    if (a === 'share') share();
-  });
-  dock.addEventListener('mouseover', e => {      // point at the pin of the place under the cursor
-    const b = e.target.closest('.pl'); $$('.pin.hint').forEach(p => p.classList.remove('hint'));
-    if (b) { const p = byN(+b.dataset.n); if (p && p.pin) p.pin.classList.add('hint'); }
-  });
+  dock.addEventListener('click', e => { if (e.target.closest('[data-act="close"]')) closeDock(); });
 
   // ---------------------------------------------------------------- share
   let toastT = 0;
@@ -351,7 +340,7 @@
     if (!h || h.kind === 'none') return;
     closeSearch(); input.blur();
     if (h.kind === 'place') return openPlace(h.p);
-    if (dockMode === 'card') closeDock();
+    if (!strip.hidden) closePlaces();
     clearSpot(); spot = document.createElement('div'); spot.className = 'spot'; spot.innerHTML = `<b>${esc(h.title)}</b><i></i><u></u>`;
     v.addOverlay({ element: spot, location: base().imageToViewportCoordinates(h.x, h.y), placement: OpenSeadragon.Placement.BOTTOM });
     flyTo(h.x, h.y, h.z);
@@ -374,7 +363,7 @@
     else if (e.key === 'p' || e.key === 'P') tool('places').click();
     else if (e.key === 'l' || e.key === 'L') { if (!tool('layer').hidden) setLayer(!aiOn); }
     else if ((e.key === 'f' || e.key === 'F') && !tool('full').hidden) tool('full').click();
-    else if (e.key === 'Escape') { if (!results.hidden) closeSearch(); else if (spot) clearSpot(); else if (!dock.hidden) closeDock(); }
+    else if (e.key === 'Escape') { if (!results.hidden) closeSearch(); else if (spot) clearSpot(); else if (!dock.hidden) closeDock(); else if (!strip.hidden) closePlaces(); }
   });
 
   // ---------------------------------------------------------------- visitors (needs /api/presence; hidden without it)

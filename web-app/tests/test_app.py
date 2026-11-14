@@ -52,3 +52,7 @@ def test_admin_looking_paths_answer_404_not_the_map_page() -> None:
 def test_unknown_api_paths_answer_json_404() -> None:
     r = client.get("/api/nothing-here")
     assert r.status_code == 404 and r.json()["error"]
+
+
+def test_every_answer_asks_the_browser_to_stay_on_https() -> None:
+    assert client.get("/api/health").headers["strict-transport-security"] == "max-age=15552000"

@@ -1,0 +1,254 @@
+# What a person can do with Pixel Chennai, written from their side (agc help features). Checks in agentcloud.toml
+# name the parts they prove with `proves`.
+summary = "Greater Chennai as one explorable pixel-art isometric map, from Ennore Port to Mahabalipuram, open to anyone with no sign-in."
+
+[[stage]]
+id = "look"
+name = "Look around"
+does = "Open the map and roam it: drag, zoom and switch between the AI art and the plain drawing."
+
+[[stage]]
+id = "find"
+name = "Find a place"
+does = "Go straight to a numbered place, a neighbourhood, a street or a pair of coordinates."
+
+[[stage]]
+id = "share"
+name = "Share"
+does = "Send someone a link that opens the map on the same view or place."
+
+[[stage]]
+id = "help"
+name = "Help fix it"
+does = "Flag a spot where the map looks wrong, so it can be fixed."
+
+[[journey]]
+id = "explore"
+name = "Explore the city"
+steps = ["map", "art-layer", "places", "share"]
+
+[[journey]]
+id = "find-a-spot"
+name = "Find a spot and send it"
+steps = ["search", "share"]
+
+[[journey]]
+id = "flag-a-fault"
+name = "Flag a fault"
+steps = ["map", "report"]
+
+# ---------------------------------------------------------------- look
+
+[[feature]]
+id = "map"
+stage = "look"
+name = "The map"
+story = "Roam Greater Chennai as one pixel-art map you can zoom right into."
+summary = "The whole page is the map: drag, scroll or pinch to move and zoom, use the zoom and full-screen tools, and see where you are on a north-up locator in the corner, which you can click or drag to jump."
+ways = [
+  { kind = "page", how = "The app's home page, /" },
+  { kind = "button", how = "“In”, “Out” and “Full” in the tools at the top right (F for full screen)" },
+  { kind = "page", how = "The locator in the bottom corner: click a spot to fly there, drag to pan" },
+]
+try = [
+  { do = "Open the app", see = "The map opens on the Marina and its lighthouse" },
+  { do = "Scroll or pinch to zoom in", see = "Buildings, roads and trees in hard-edged pixel art" },
+  { do = "Zoom right out", see = "The art stays smooth, never speckled" },
+  { do = "Click a spot on the locator", see = "The map glides there" },
+]
+gotchas = ["The map viewer loads from cdnjs.cloudflare.com: a browser that blocks it sees no map."]
+
+[[feature.part]]
+id = "map.loads"
+name = "The map page, its data and its tiles load"
+
+[[feature.part]]
+id = "map.smooth-zoomed-out"
+name = "Zoomed out, the art stays smooth; zoomed in, its pixels stay hard-edged"
+
+[[feature.part]]
+id = "map.locator"
+name = "The locator shows the current view and flies where it's clicked"
+
+[[feature.part]]
+id = "map.zoom-tools"
+name = "The zoom and full-screen tools move the map"
+
+[[feature]]
+id = "art-layer"
+stage = "look"
+name = "AI art or plain drawing"
+story = "Switch between the AI pixel art and the plain drawing it was painted from."
+summary = "The map shows the AI-painted pixel art by default; the “AI art” tool (or L) swaps it for the procedural drawing of the open data underneath, and back."
+ways = [
+  { kind = "button", how = "“AI art” in the tools at the top right, or the L key" },
+]
+try = [
+  { do = "Click “AI art”", see = "The plain isometric drawing replaces the pixel art in the same place" },
+]
+gotchas = ["The AI imagines small details such as rooftop clutter, people and signs; the plain drawing shows only the data."]
+
+[[feature.part]]
+id = "art-layer.loads"
+name = "The AI art layer loads over the map"
+
+[[feature.part]]
+id = "art-layer.toggle"
+name = "The AI art layer turns off and on"
+
+[[feature]]
+id = "about"
+stage = "look"
+name = "About this map"
+story = "Read how the map was made, how to get around it, and whose data it draws."
+summary = "The About panel explains the drawing and AI repainting, lists the keyboard shortcuts, and credits OpenStreetMap, Overture and the other sources."
+ways = [
+  { kind = "button", how = "“About” in the tools at the top right" },
+  { kind = "link", how = "The OpenStreetMap credit on the bottom edge of the map, above the Places carousel while it's open; on a phone, top left under the visitor pill" },
+]
+try = [
+  { do = "Click “About”", see = "A panel with how it's made, getting around, and data and credits" },
+]
+
+[[feature.part]]
+id = "about.credits"
+name = "The map credits the open data it draws"
+
+[[feature]]
+id = "visitors"
+stage = "look"
+name = "Visitor counter"
+story = "See how many people are on the map now and how many have ever visited."
+summary = "A pill beside the logo counts the browsers on the map in the last minute and every browser that has opened it, each counted once, with no sign-in and nothing personal kept."
+ways = [
+  { kind = "page", how = "The pill beside the Pixel Chennai logo: “N here now · M visitors”" },
+]
+try = [
+  { do = "Open the map in a second browser", see = "“here now” goes up by one within a minute" },
+]
+gotchas = ["A browser is known by a random id in its own storage: clearing it, or a private window, counts as a new visitor."]
+
+[[feature.part]]
+id = "visitors.counted-once"
+name = "A browser is counted once, however often it checks in"
+
+[[feature.part]]
+id = "visitors.here-now"
+name = "Here now counts the browsers seen in the last minute"
+
+# ---------------------------------------------------------------- find
+
+[[feature]]
+id = "places"
+stage = "find"
+name = "Places"
+story = "Browse the map's numbered places in a carousel and fly to any of them."
+summary = "Numbered pins mark landmarks, heritage sites, the coast and neighbourhoods from Ennore to Mahabalipuram; Places opens a carousel along the bottom with each place's picture, number and name in English and Tamil, and picking a card or a pin flies the map there."
+ways = [
+  { kind = "button", how = "“Places” in the tools at the top right, or the P key" },
+  { kind = "page", how = "A numbered pin on the map" },
+  { kind = "button", how = "The arrows at each end of the carousel, or a mouse wheel over it, scroll through the places (on a computer)" },
+]
+try = [
+  { do = "Click “Places”, then a card", see = "The map flies to that place and its card is outlined in gold" },
+  { do = "Click a numbered pin on the map", see = "The carousel opens on that place" },
+]
+
+[[feature.part]]
+id = "places.list"
+name = "The Places carousel shows every place, with its name in English and Tamil"
+
+[[feature.part]]
+id = "places.card"
+name = "Picking a place's card or pin flies the map to it"
+
+[[feature]]
+id = "search"
+stage = "find"
+name = "Search"
+story = "Type a place, a street or a latitude and longitude and fly straight there."
+summary = "The search box finds the map's places, neighbourhoods, streets and points of interest as you type, and takes coordinates; picking a result flies there and marks the spot."
+ways = [
+  { kind = "button", how = "The search box at the top right, or the / key" },
+]
+try = [
+  { do = "Type “Marina”", see = "Marina Beach and nearby streets in the results" },
+  { do = "Type 13.0500, 80.2824 and press Enter", see = "The map flies to that spot and marks it" },
+  { do = "Type coordinates outside Chennai", see = "“Outside this map”, with the area it covers" },
+]
+
+[[feature.part]]
+id = "search.names"
+name = "Search finds places, neighbourhoods, streets and points of interest"
+
+[[feature.part]]
+id = "search.coordinates"
+name = "Search goes to a latitude and longitude on the map"
+
+[[feature.part]]
+id = "search.outside"
+name = "Coordinates outside the map say so"
+
+# ---------------------------------------------------------------- share
+
+[[feature]]
+id = "share"
+stage = "share"
+name = "Share a view"
+story = "Copy a link that opens the map on the same view or place for someone else."
+summary = "The address bar follows the map, so any view or open place is a link; “Share” copies it, or opens the phone's share sheet, and opening such a link lands on that view or place."
+ways = [
+  { kind = "button", how = "“Share” in the tools at the top right" },
+  { kind = "url", how = "/?lat=13.05&lng=80.28&zoom=1 for a view, or /#marina-beach for a place" },
+]
+try = [
+  { do = "Pick a place, then click “Share”", see = "“Link copied”" },
+  { do = "Open the copied link in a new tab", see = "The map opens on the same place" },
+]
+
+[[feature.part]]
+id = "share.copy-link"
+name = "Share copies a link to the current view or place"
+
+[[feature.part]]
+id = "share.open-link"
+name = "A shared link opens on its view or place"
+
+# ---------------------------------------------------------------- help
+
+[[feature]]
+id = "report"
+stage = "help"
+name = "Report a fault"
+story = "Flag a spot where the map looks wrong."
+summary = "Anyone can switch on Report, click a spot and say what's wrong (a seam, sea, something in the wrong place, something that looks off, or other) with a note. The map only takes reports: it shows no count and no earlier reports. The API still lists them, and lets the browser that flagged one take it back while nobody has acted on it."
+ways = [
+  { kind = "button", how = "“Report” in the tools at the top right, or the R key" },
+]
+try = [
+  { do = "Click “Report”, click a spot, pick “Seam” and save", see = "“Thanks, reported.”, and Report stays on for another spot" },
+]
+gotchas = [
+  "One address can flag at most 20 faults an hour.",
+  "A fault that has been filed or fixed can no longer be taken back.",
+]
+
+[[feature.part]]
+id = "report.flag"
+name = "A fault is flagged at a spot with its kind and note"
+
+[[feature.part]]
+id = "report.list"
+name = "Flagged faults are listed by the API (GET /api/issues); the map shows none"
+
+[[feature.part]]
+id = "report.take-back"
+name = "Only the browser that flagged a fault can take it back (DELETE /api/issues/{id})"
+
+[[feature.part]]
+id = "report.kinds"
+name = "Every fault has a known kind and status"
+
+[[feature.part]]
+id = "report.hourly-limit"
+name = "One address can flag at most 20 faults an hour"

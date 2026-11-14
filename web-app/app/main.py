@@ -67,6 +67,9 @@ async def guard(request: Request, call_next: Callable[[Request], Awaitable[Respo
             log.error("request failed", exc=e, method=request.method, path=getattr(route, "path", "?"))
             response = JSONResponse({"error": {"code": "internal", "message": "Something went wrong."}}, 500)
     response.headers["X-Content-Type-Options"] = "nosniff"
+    # A browser that has opened the map once comes back over HTTPS on its own for half a year, whatever link it was given:
+    # agent.cloud's port 80 answers 404 with no redirect (agc-feedback#382). Browsers ignore this header over plain HTTP.
+    response.headers["Strict-Transport-Security"] = "max-age=15552000"
     if response.headers.get("content-type", "").startswith("text/html"):
         response.headers["Content-Security-Policy"] = "frame-ancestors 'none'"
     return response

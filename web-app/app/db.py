@@ -19,8 +19,17 @@ DATABASE_URL = required("DATABASE_URL")["DATABASE_URL"]
 # mirror (agc up, from a laptop through agc's proxy) about 1.7 s. min_size 0, so a quiet app sheds them all and its database
 # can still sleep (Neon suspends a compute 5 minutes after its last connection closes). psycopg_pool closes at most one
 # idle connection per max_idle: one or two close within 2 or 3 minutes, and a full pool of 10 within about 11.
+# Meanwhile the database may end one that sat idle (psycopg's AdminShutdown, "terminating connection due to administrator
+# command"), so each is checked with an empty query before it's handed out: a dead one is thrown away and another taken,
+# and no request fails on it. The check is one round trip on a connection the request was about to use anyway.
 pool: ConnectionPool[psycopg.Connection[DictRow]] = ConnectionPool(
-    DATABASE_URL, min_size=0, max_size=10, max_idle=60, open=False, kwargs={"row_factory": dict_row}
+    DATABASE_URL,
+    min_size=0,
+    max_size=10,
+    max_idle=60,
+    open=False,
+    kwargs={"row_factory": dict_row},
+    check=ConnectionPool[psycopg.Connection[DictRow]].check_connection,
 )
 
 

@@ -1,5 +1,5 @@
-// Flag faults on the map: "Report issue", click the spot, say what's wrong. Pins stay on the map; serve.py saves them
-// to ai_run_x/issues.json in AI-layer pixels so the fix pass can find the tiles. Local review only.
+// Flag a fault on the map: "Report", click the spot, say what's wrong. It only accepts reports: no count and no list of
+// earlier ones is shown. The server (serve.py locally, /api/issues on the app) saves them in AI-layer pixels.
 (() => {
   const KINDS = ['Seam', 'Sea', 'Wrong place', 'Looks off', 'Other'];
   document.head.insertAdjacentHTML('beforeend', `<style>
@@ -26,17 +26,16 @@
   if (!tb) (document.getElementById('layer') || document.getElementById('places')).after(btn);
   const Q = document.currentScript.dataset.map ? '?map=' + document.currentScript.dataset.map : '';   // x6.html keeps its own issue list
   const SID = (() => { try { return localStorage.getItem('ic-sid'); } catch { return null; } })();   // viewer.js's browser id: only it can take a report back
-  let on = false, issues = [], kind = KINDS[0], draft = null, armed = false;   // armed once serve.py answers; never on the live site
+  let on = false, kind = KINDS[0], draft = null, armed = false;   // armed once serve.py answers; never on the live site
 
   const W = () => v.world.getItemAt(0).source.dimensions.x * 2;            // AI layer is exactly twice the procedural one
   const toVp = it => new OpenSeadragon.Point(it.x / W(), it.y / W());
   const label = () => {
-    if (tb) {
-      tb.setAttribute('aria-pressed', on); tb.querySelector('.lbl').textContent = on ? 'Done' : 'Report'; tb.title = 'Flag a fault on the map (R)';
-      const b = tb.querySelector('.badge') || tb.appendChild(Object.assign(document.createElement('span'), { className: 'badge' }));
-      b.textContent = issues.length; b.hidden = !issues.length; return;
-    }
-    btn.textContent = on ? 'Done reporting' : `Report issue${issues.length ? ` (${issues.length} flagged)` : ''}`; btn.classList.toggle('on', on); };
+    if (tb) { tb.setAttribute('aria-pressed', on); tb.querySelector('.lbl').textContent = on ? 'Done' : 'Report'; tb.title = 'Flag a fault on the map (R)'; return; }
+    btn.textContent = on ? 'Done reporting' : 'Report issue'; btn.classList.toggle('on', on); };
+  const HINT = hint.textContent;
+  let sayT = 0;
+  const say = msg => { hint.textContent = msg; clearTimeout(sayT); sayT = setTimeout(() => { hint.textContent = HINT; }, 2600); };
   const setOn = x => { on = x; map.classList.toggle('reporting', on); hint.style.display = on ? 'block' : 'none'; if (!on) close(); label(); };
   btn.onclick = () => setOn(!on);
 
@@ -44,10 +43,6 @@
     const el = Object.assign(document.createElement('div'), { className: 'rep-pin ' + cls, textContent: text });
     v.addOverlay({ element: el, location: toVp(at), placement: OpenSeadragon.Placement.CENTER });
     return el;
-  }
-  function addPin(it) {
-    it.el = pinEl(it.id, '', it); it.el.title = it.kind + (it.note ? ': ' + it.note : '');
-    new OpenSeadragon.MouseTracker({ element: it.el, clickHandler: () => showIssue(it) });
   }
   function place(at) {                                                    // popover next to the spot, kept on screen
     const p = v.viewport.pixelFromPoint(toVp(at), true);
@@ -64,32 +59,18 @@
       <div class="row"><button data-a="cancel">Cancel</button><button data-a="save" class="go">Save</button></div>`;
     place(at); pop.querySelector('textarea').focus();
   }
-  function showIssue(it) {
-    close();
-    pop.innerHTML = `<b>#${it.n ?? it.id} · ${it.kind}</b>${it.note ? `<p></p>` : ''}<small>${it.at} · ${it.layer || 'ai'} layer</small>
-      <div class="row"><button data-a="del">Delete</button><button data-a="close" class="go">Close</button></div>`;
-    if (it.note) pop.querySelector('p').textContent = it.note;
-    pop.dataset.id = it.id; place(it);
-  }
   async function save() {
     const ai = v.world.getItemAt(1), body = { x: draft.x, y: draft.y, kind, note: pop.querySelector('textarea').value.trim(),
       zoom: +v.viewport.getZoom().toFixed(2), layer: ai && ai.getOpacity() > 0 ? 'ai' : 'procedural', sid: SID };
     const r = await fetch('/api/issues' + Q, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (!r.ok) { const e = await r.json().catch(() => null); hint.textContent = (e && e.error && e.error.message) || 'Could not save that report.'; return; }
-    const it = await r.json(); close(); issues.push(it); addPin(it); label();
-  }
-  async function del(id) {
-    const r = await fetch('/api/issues/' + id + Q, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: SID }) });
-    if (!r.ok) { hint.textContent = 'Only the browser that flagged it can take it back.'; close(); return; }
-    const it = issues.find(i => i.id === id); if (it) v.removeOverlay(it.el);
-    issues = issues.filter(i => i.id !== id); close(); label();
+    if (!r.ok) { const e = await r.json().catch(() => null); say((e && e.error && e.error.message) || 'Could not save that report.'); return; }
+    close(); say('Thanks, reported. Click another spot, or press Esc to finish.');
   }
   pop.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.k) { kind = b.dataset.k; pop.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x === b)); }
     if (b.dataset.a === 'save') save();
-    if (b.dataset.a === 'cancel' || b.dataset.a === 'close') close();
-    if (b.dataset.a === 'del') del(+pop.dataset.id);
+    if (b.dataset.a === 'cancel') close();
   });
   pop.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && draft) { e.preventDefault(); save(); } });
   v.addHandler('canvas-click', e => {
@@ -104,8 +85,8 @@
     if (e.key === 'r') setOn(!on);
     if (e.key === 'Escape') { if (pop.style.display === 'block') close(); else if (on) setOn(false); }
   });
-  const start = () => fetch('/api/issues' + Q).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(list => {
-    issues = list; list.forEach(addPin); label(); armed = true;
+  const start = () => fetch('/api/issues' + Q).then(r => r.ok ? null : Promise.reject(r.status)).then(() => {   // only to learn that reports can be saved here
+    label(); armed = true;
     if (tb) tb.hidden = false;
   }).catch(() => { if (tb) return; btn.textContent = 'Report issue (needs serve.py)'; btn.disabled = true; });
   if (v.world.getItemCount()) start(); else v.addOnceHandler('open', start);
