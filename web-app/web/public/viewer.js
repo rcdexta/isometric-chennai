@@ -120,6 +120,9 @@
     const it = base(), c = it.viewportToImageCoordinates(v.viewport.getCenter(true));
     return [c.x, c.y, it.viewportToImageZoom(v.viewport.getZoom(true))];
   }
+  // a phone's screen shows far less of the map at the same zoom, so where the map chooses the zoom itself (a place, a search
+  // result, the landing) a phone gets two thirds of it. A zoom a link carries is kept as it is.
+  const fit = z => mobile() ? z * 2 / 3 : z;
   function flyTo(x, y, z, instant) {    // keep the spot clear of the dock (left on desktop, bottom sheet on phones) and of the places carousel
     const it = base(), Z = it.imageToViewportZoom(z), W = v.container.clientWidth, pt = it.imageToViewportCoordinates(x, y);
     const dw = !mobile() && !dock.hidden ? 352 : 0, sh = mobile() && !dock.hidden ? dock.offsetHeight : !strip.hidden ? strip.offsetHeight + 16 : 0;
@@ -370,7 +373,7 @@
     clearSpot(); showPlaces(); setCurrent(p);
     const card = $(`.pc[data-n="${p.n}"]`, strip), row = $('.strip-row', strip);
     if (card) row.scrollTo({ left: card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2, behavior: instant || calm.matches ? 'auto' : 'smooth' });
-    flyTo(p.x, p.y, z, instant); writeUrl();
+    flyTo(p.x, p.y, fit(z), instant); writeUrl();
   }
   strip.addEventListener('click', e => {
     const go = e.target.closest('.strip-go'), row = $('.strip-row', strip);
@@ -473,7 +476,7 @@
     if (!strip.hidden) closePlaces();
     clearSpot(); spot = document.createElement('div'); spot.className = 'spot'; spot.innerHTML = `<b>${esc(h.title)}</b><i></i><u></u>`;
     v.addOverlay({ element: spot, location: base().imageToViewportCoordinates(h.x, h.y), placement: OpenSeadragon.Placement.BOTTOM });
-    flyTo(h.x, h.y, h.z);
+    flyTo(h.x, h.y, fit(h.z));
   }
   function openSearch() { document.body.classList.add('searching'); input.focus(); if (input.value) runSearch(); }
   function closeSearch() { results.hidden = true; document.body.classList.remove('searching'); }
