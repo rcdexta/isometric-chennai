@@ -22,6 +22,8 @@ from .map import router as map_router
 
 UI = Path("web/dist")
 mimetypes.add_type("application/xml", ".dzi")  # the map's tile descriptors
+mimetypes.add_type("image/webp", ".webp")  # the production image doesn't know these two, and answered octet-stream
+mimetypes.add_type("font/woff2", ".woff2")
 
 
 @asynccontextmanager

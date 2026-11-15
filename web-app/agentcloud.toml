@@ -33,6 +33,7 @@ steps = [
   "GET /tiles/chennai_ai_x6.dzi -> 200",
   "GET /favicon.svg -> 200",
   "GET /favicon.ico -> 200",
+  "GET /og.jpg -> 200",
 ]
 
 [[check.smoke]]   # no proves: it guards the server, and no part of features.toml covers it

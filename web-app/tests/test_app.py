@@ -93,3 +93,11 @@ def test_versioned_files_and_fonts_are_kept_for_a_year_and_the_page_is_always_ch
     assert client.get("/?v=9").headers["cache-control"] == "no-cache"  # a version on the page's own address changes nothing
     assert client.get("/some/unknown/page").headers["cache-control"] == "no-cache"
     assert "cache-control" not in client.get("/api/health").headers
+
+
+def test_pictures_and_fonts_say_what_they_are(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "minimap_x6.webp").write_bytes(b"RIFF")
+    (tmp_path / "latin.woff2").write_bytes(b"wOF2")
+    monkeypatch.setattr(main, "UI", tmp_path)
+    assert client.get("/minimap_x6.webp").headers["content-type"] == "image/webp"
+    assert client.get("/latin.woff2").headers["content-type"] == "font/woff2"
