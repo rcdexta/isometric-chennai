@@ -71,6 +71,16 @@ name = "one row per browser"
 proves = ["visitors.counted-once"]
 sql  = "SELECT sid FROM visitors GROUP BY sid HAVING count(*) > 1"
 
+[[check.smoke]]
+name  = "what self-repair did is listed"
+steps = [
+  "GET /api/repairs -> 200",
+]
+
+[[check.invariant]]
+name = "a finished self-repair says when it finished"
+sql  = "SELECT id FROM redraws WHERE status <> 'working' AND done_at IS NULL"
+
 [[check.invariant]]
 name = "every report has a known kind and status"
 proves = ["report.kinds"]

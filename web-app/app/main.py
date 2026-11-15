@@ -18,6 +18,7 @@ from starlette.types import Receive, Scope, Send
 
 from . import log
 from .db import pool
+from .map import patches
 from .map import router as map_router
 
 UI = Path("web/dist")
@@ -173,8 +174,10 @@ def page(path: str) -> Response:
     if path.split("/", 1)[0] in NOT_PAGES:
         raise HTTPException(404, "Nothing here.")
     file = UI / path
-    if path and file.is_file() and UI.resolve() in file.resolve().parents:
+    if path and path != "index.html" and file.is_file() and UI.resolve() in file.resolve().parents:
         return FileResponse(file)
     if not (UI / "index.html").is_file():
         return JSONResponse({"error": {"code": "no_ui", "message": "The UI isn't built: run npm run build."}}, 404)
-    return FileResponse(UI / "index.html", media_type="text/html")
+    # The page carries the squares self-repair has redrawn, so the viewer asks for the tiles under them afresh.
+    html = (UI / "index.html").read_text(encoding="utf-8")
+    return Response(html.replace(' data-tv="', f" data-patches='{patches()}' data-tv=\"", 1), media_type="text/html")

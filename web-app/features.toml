@@ -299,6 +299,42 @@ name = "A shared link opens on its view or place"
 # ---------------------------------------------------------------- help
 
 [[feature]]
+id = "self-repair"
+stage = "help"
+name = "Self-repair"
+story = "A fault you flag is looked at and, when it is real, redrawn on the map without anyone stepping in."
+summary = "A few minutes after a fault is flagged on the AI art, the map reads the square around the spot, has a vision model decide whether the painting is really wrong there, and if so has the image model paint that square afresh from the plain drawing with the art around it as its border. The repaint is used only when the vision model finds it better with the layout kept; then the tiles are replaced and every visitor's map fetches them again. A report that is not about the painting, sits on water, or could not be repaired is left for a person. /api/repairs lists what it did."
+ways = [
+  { kind = "page", how = "Flag a fault with Report; nothing more to do" },
+  { kind = "url", how = "/api/repairs lists each report it looked at and what became of it" },
+]
+try = [
+  { do = "Flag a square of mismatched ground with “Looks off”", see = "Within about fifteen minutes /api/repairs shows it redrawn, and the map shows the repaired ground after a reload" },
+  { do = "Flag a spot where nothing is wrong", see = "/api/repairs shows “no_fault” with what it saw, and nothing on the map changes" },
+]
+gotchas = [
+  "It runs only once a person has set GEMINI_API_KEY, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY in the console.",
+  "At most 20 paid repaints start in a day; later reports wait their turn.",
+  "Water is never repainted, and the outer ring of the square is never changed, so a fault right at its edge may remain.",
+]
+
+[[feature.part]]
+id = "self-repair.inspect"
+name = "A flagged fault is inspected, and one that isn't real is dismissed"
+
+[[feature.part]]
+id = "self-repair.redraw"
+name = "A real fault is repainted, and used only when judged better with the layout kept"
+
+[[feature.part]]
+id = "self-repair.publish"
+name = "Repaired tiles replace the old ones, which are kept, and visitors' maps fetch them again"
+
+[[feature.part]]
+id = "self-repair.listed"
+name = "What self-repair did is listed"
+
+[[feature]]
 id = "report"
 stage = "help"
 name = "Report a fault"

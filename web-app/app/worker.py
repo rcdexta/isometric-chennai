@@ -16,7 +16,7 @@ import time
 
 import psycopg
 
-from . import log
+from . import log, redraw
 from .env import required
 from .jobs import CLAIM, connect, work
 from .log import LOG_CONFIG
@@ -49,6 +49,13 @@ def main() -> None:
             work(job)
             wait = POLL_S  # busy again: back to the short interval
             continue
+        if redraw.ready():  # self-repair: the oldest report nobody has looked at (app/redraw.py)
+            try:
+                if redraw.step():
+                    wait = POLL_S
+                    continue
+            except Exception as e:  # noqa: BLE001 - the loop must outlive one bad report
+                log.error("self-repair step failed", exc=e)
         slept = 0.0
         while not stopping and slept < wait:  # in short steps, so SIGTERM is answered at once
             time.sleep(min(0.25, wait - slept))

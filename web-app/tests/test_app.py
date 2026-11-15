@@ -101,3 +101,11 @@ def test_pictures_and_fonts_say_what_they_are(tmp_path: Path, monkeypatch: pytes
     monkeypatch.setattr(main, "UI", tmp_path)
     assert client.get("/minimap_x6.webp").headers["content-type"] == "image/webp"
     assert client.get("/latin.woff2").headers["content-type"] == "font/woff2"
+
+
+def test_the_page_tells_the_viewer_which_squares_were_redrawn(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "index.html").write_text('<!doctype html><script src="/viewer.js" data-tv="2" data-bg="#000"></script>')
+    monkeypatch.setattr(main, "UI", tmp_path)
+    monkeypatch.setattr(main, "patches", lambda: "[[0,0,2048,2048,3]]")
+    for path in ("/", "/index.html", "/some/page"):
+        assert "data-patches='[[0,0,2048,2048,3]]' data-tv=\"2\"" in client.get(path).text

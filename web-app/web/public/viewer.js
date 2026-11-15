@@ -96,9 +96,21 @@
   OpenSeadragon.setImageFormatsSupported({ webp: true });
   // tiles are cached for a year by name. A patch re-uploads the changed tiles under the same names and bumps data-tv, so every
   // tile's address gains ?v=N and browsers and Cloudflare fetch them again; object storage ignores the query.
+  // data-patches lists the squares the map has redrawn by itself, [[x0, y0, x1, y1, n], ...] in AI-layer pixels: a tile
+  // of the AI layer that touches one, at any zoom, carries that redraw's number too, so only those tiles are fetched again.
   if (CFG.tv) {
     const url = OpenSeadragon.DziTileSource.prototype.getTileUrl;
-    OpenSeadragon.DziTileSource.prototype.getTileUrl = function (level, x, y) { return url.call(this, level, x, y) + '?v=' + CFG.tv; };
+    let patches = []; try { patches = JSON.parse(CFG.patches || '[]'); } catch {}
+    OpenSeadragon.DziTileSource.prototype.getTileUrl = function (level, x, y) {
+      let ver = CFG.tv;
+      if (patches.length && this.tilesUrl.includes('_ai_')) {
+        const side = this.getTileWidth(level) * 2 ** (this.maxLevel - level), x0 = x * side, y0 = y * side;
+        let n = 0;
+        for (const p of patches) if (p[0] < x0 + side && p[2] > x0 && p[1] < y0 + side && p[3] > y0) n = Math.max(n, p[4]);
+        if (n) ver += '-' + n;
+      }
+      return url.call(this, level, x, y) + '?v=' + ver;
+    };
   }
   const v = window.viewer = OpenSeadragon({
     id: 'map', prefixUrl: 'https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/images/', tileSources: CFG.base,

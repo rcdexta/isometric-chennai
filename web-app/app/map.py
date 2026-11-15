@@ -2,8 +2,10 @@
 so a browser identifies itself with a random id it keeps (localStorage), and only that browser can take its report back."""
 
 import hashlib
+import json
 import os
 import re
+import time
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query, Request
@@ -139,3 +141,38 @@ def take_back(id: str, body: TakeBack) -> Response:  # noqa: A002 - the path's o
         return JSONResponse({"error": {"code": "not_found", "message": "No report of this browser's by that id."}}, 404)
     log.event("report.taken_back", f"report:{id}")
     return JSONResponse({"deleted": id})
+
+
+# ---------------------------------------------------------------- self-repair (app/redraw.py)
+
+
+@router.get("/api/repairs")
+def repairs() -> list[dict[str, Any]]:
+    """What the map did by itself with the faults people flagged, newest first (up to 100): the square it looked at
+    (AI-layer pixels), whether it redrew it, found no fault, or left it for a person, and what it saw."""
+    with pool.connection() as conn:
+        rows = conn.execute(
+            "SELECT n, status, what, x0, y0, x1, y1, to_char(coalesce(done_at, created_at) AT TIME ZONE 'Asia/Kolkata', "
+            "'YYYY-MM-DD HH24:MI') AS at FROM redraws ORDER BY n DESC LIMIT 100"
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+_patches: tuple[float, str] = (0.0, "[]")
+
+
+def patches() -> str:
+    """The squares redrawn so far as JSON [[x0, y0, x1, y1, n], ...], for the page: it asks for the tiles under them
+    afresh (tiles are otherwise kept by browsers for a year). Read at most once a minute; with the database away, the
+    last answer stands."""
+    global _patches
+    now = time.monotonic()
+    if now - _patches[0] > 60 and not pool.closed:  # closed: the process is starting, or this is a test with no database
+        try:
+            with pool.connection(timeout=2) as conn:
+                rows = conn.execute("SELECT x0, y0, x1, y1, n FROM redraws WHERE status = 'redrawn' ORDER BY n DESC LIMIT 400").fetchall()
+            _patches = (now, json.dumps([[r["x0"], r["y0"], r["x1"], r["y1"], r["n"]] for r in rows], separators=(",", ":")))
+        except Exception as e:  # noqa: BLE001 - the page must still open
+            log.warn("couldn't read the redrawn squares", error=str(e))
+            _patches = (now - 50, _patches[1])  # try again in ten seconds
+    return _patches[1]
