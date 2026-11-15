@@ -356,10 +356,6 @@ id = "report.flag"
 name = "A fault is flagged at a spot with its kind and note"
 
 [[feature.part]]
-id = "report.list"
-name = "Flagged faults are listed by the API (GET /api/issues); the map shows none"
-
-[[feature.part]]
 id = "report.take-back"
 name = "Only the browser that flagged a fault can take it back (DELETE /api/issues/{id})"
 

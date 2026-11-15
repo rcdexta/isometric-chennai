@@ -87,9 +87,6 @@
     if (e.key === 'r') setOn(!on);
     if (e.key === 'Escape') { if (pop.style.display === 'block') close(); else if (on) setOn(false); }
   });
-  const start = () => fetch('/api/issues' + Q).then(r => r.ok ? null : Promise.reject(r.status)).then(() => {   // only to learn that reports can be saved here
-    label(); armed = true;
-    if (tb) tb.hidden = false;
-  }).catch(() => { if (tb) return; btn.textContent = 'Report issue (needs serve.py)'; btn.disabled = true; });
+  const start = () => { label(); armed = true; if (tb) tb.hidden = false; };   // the page takes reports and lists none
   if (v.world.getItemCount()) start(); else v.addOnceHandler('open', start);
 })();

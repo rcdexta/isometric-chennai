@@ -58,11 +58,10 @@ steps = [
 ]
 
 [[check.smoke]]
-name  = "a fault is flagged, listed, and taken back only by its own browser"
-proves = ["report.flag", "report.list", "report.take-back"]
+name  = "a fault is flagged, and taken back only by its own browser"
+proves = ["report.flag", "report.take-back"]
 steps = [
   "POST /api/issues {x: 1000, y: 2000, kind: 'Seam', note: 'smoke {run}', sid: 'browser-{run}'} -> 201 as r",
-  "GET /api/issues -> 200",
   "DELETE /api/issues/{r.id} {sid: 'someone-else-{run}'} -> 404",
   "DELETE /api/issues/{r.id} {sid: 'browser-{run}'} -> 200",
 ]

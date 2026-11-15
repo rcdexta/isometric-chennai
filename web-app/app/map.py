@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import threading
 import time
 from typing import Annotated, Any, Literal
 
@@ -19,6 +20,10 @@ from .db import pool, tx
 router = APIRouter()
 SALT = os.environ.get("AGENTCLOUD_APP_URL", "pixel-chennai")  # hashes stay stable per app and say nothing on their own
 LIVE_SECONDS = 60
+# Under a crowd: a request waits this long for a database connection and then answers from memory, so a slow database
+# never ties up the server's threads; the counts are read from the database at most this often.
+POOL_WAIT = 2.0
+COUNT_EVERY = 10.0
 REPORTS_PER_HOUR = 20
 
 MapName = Literal["x", "x6"]
@@ -51,28 +56,67 @@ class PresenceIn(BaseModel):
     sid: Sid = Field(description="This browser's own random id for the map, from its localStorage")
 
 
+_presence: tuple[float, dict[str, int] | None] = (0.0, None)
+_counting = threading.Lock()
+
+
 def _counts(conn: Connection[Any]) -> dict[str, int]:
-    row = conn.execute(
-        "SELECT count(*) AS total, count(*) FILTER (WHERE last_seen > now() - make_interval(secs => %s)) AS live FROM visitors",
-        (LIVE_SECONDS,),
-    ).fetchone()
-    assert row is not None
-    return {"total": row["total"], "live": row["live"]}
+    """The visitor counts, counted at most every ten seconds by each server: a heartbeat arrives from every open map
+    twice a minute, and counting the whole table for each would be the first thing to give under a crowd."""
+    global _presence
+    at, last = _presence
+    if last is not None and time.monotonic() - at <= COUNT_EVERY:
+        return last
+    if not _counting.acquire(blocking=last is None):  # one request counts; the others answer the last count
+        assert last is not None
+        return last
+    try:
+        row = conn.execute(
+            "SELECT count(*) AS total, count(*) FILTER (WHERE last_seen > now() - make_interval(secs => %s)) AS live FROM visitors",
+            (LIVE_SECONDS,),
+        ).fetchone()
+        assert row is not None
+        _presence = (time.monotonic(), {"total": row["total"], "live": row["live"]})
+    finally:
+        _counting.release()
+    return _presence[1] or {"total": 0, "live": 0}
+
+
+def _wait() -> float:
+    """How long a counter request waits for a connection: briefly once there is a last count to fall back on; before
+    that (a server just started, its pool still connecting) as long as any request would."""
+    return POOL_WAIT if _presence[1] is not None else 10.0
+
+
+def _last_counts(e: Exception) -> dict[str, int]:
+    """With the database slow or away, the last counts stand; before any count, the error is the answer."""
+    if _presence[1] is None:
+        raise e
+    return _presence[1]
 
 
 @router.get("/api/presence")
 def presence() -> dict[str, int]:
     """How many browsers have opened the map in all, and how many are on it now (seen in the last minute)."""
-    with pool.connection() as conn:
-        return _counts(conn)
+    at, last = _presence
+    if last is not None and time.monotonic() - at <= COUNT_EVERY:
+        return last
+    try:
+        with pool.connection(timeout=_wait()) as conn:
+            return _counts(conn)
+    except Exception as e:  # noqa: BLE001 - the counter is never worth a failed request
+        return _last_counts(e)
 
 
 @router.post("/api/presence")
 def heartbeat(body: PresenceIn) -> dict[str, int]:
     """Say this browser is on the map now. Answers the visitor counts: in all, and on the map now."""
-    with tx() as conn:
-        conn.execute("INSERT INTO visitors (sid) VALUES (%s) ON CONFLICT (sid) DO UPDATE SET last_seen = now()", (body.sid,))
-        return _counts(conn)
+    try:
+        with pool.connection(timeout=_wait()) as conn:
+            conn.execute("INSERT INTO visitors (sid) VALUES (%s) ON CONFLICT (sid) DO UPDATE SET last_seen = now()", (body.sid,))
+            return _counts(conn)
+    except Exception as e:  # noqa: BLE001 - a missed heartbeat is made up by the next, thirty seconds on
+        return _last_counts(e)
 
 
 # ---------------------------------------------------------------- reports
@@ -96,17 +140,6 @@ class TakeBack(BaseModel):
 
 def _out(row: dict[str, Any]) -> dict[str, Any]:
     return {k: row[k] for k in ("id", "n", "x", "y", "kind", "note", "zoom", "layer", "status", "at")}
-
-
-@router.get("/api/issues")
-def issues(map_: Annotated[MapName, Query(alias="map")] = "x") -> list[dict[str, Any]]:
-    """The faults people have flagged on the map, newest first (up to 500): where, what kind, their note and what became of it."""
-    with pool.connection() as conn:
-        rows = conn.execute(
-            f"SELECT {COLS} FROM reports WHERE map = %s AND status <> 'dismissed' ORDER BY created_at DESC LIMIT 500",  # noqa: S608 - COLS is a constant
-            (map_,),
-        ).fetchall()
-    return [_out(r) for r in rows]
 
 
 @router.post("/api/issues", status_code=201)

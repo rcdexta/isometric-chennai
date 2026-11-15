@@ -93,6 +93,8 @@
   // which map: <script src="viewer.js" data-data data-search data-base data-ai> overrides these (x6.html previews the next render)
   const CFG = Object.assign({ data: 'viewer_x.json', search: 'search_x.json', base: 'tiles/chennai_x5.dzi', ai: 'tiles/chennai_ai_x5.dzi', bg: '#cfc9bc' }, document.currentScript.dataset);
   document.documentElement.style.background = document.body.style.background = CFG.bg;   // the page around the map
+  // a layer given as {"u": its tiles' address, "w": width, "h": height} needs no descriptor file: a round trip less before the first tile
+  const layerSrc = s => { try { const o = JSON.parse(s); return { Image: { xmlns: 'http://schemas.microsoft.com/deepzoom/2008', Url: o.u, Format: 'webp', Overlap: '0', TileSize: '512', Size: { Width: String(o.w), Height: String(o.h) } } }; } catch { return s; } };
   OpenSeadragon.setImageFormatsSupported({ webp: true });
   // tiles are cached for a year by name. A patch re-uploads the changed tiles under the same names and bumps data-tv, so every
   // tile's address gains ?v=N and browsers and Cloudflare fetch them again; object storage ignores the query.
@@ -113,7 +115,7 @@
     };
   }
   const v = window.viewer = OpenSeadragon({
-    id: 'map', prefixUrl: 'https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/images/', tileSources: CFG.base,
+    id: 'map', prefixUrl: 'https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/images/', tileSources: layerSrc(CFG.base),
     showNavigationControl: false, showNavigator: false,
     imageSmoothingEnabled: false, maxZoomPixelRatio: 6, minZoomImageRatio: 0.6, visibilityRatio: 0.5, animationTime: 0.9, springStiffness: 7,
     gestureSettingsMouse: { clickToZoom: false }, gestureSettingsTouch: { pinchRotate: false }, backgroundColor: CFG.bg,
@@ -240,10 +242,9 @@
   }
   v.addOnceHandler('open', () => {
     opened = true;
-    fetch(CFG.ai, { method: 'HEAD' }).then(r => {
-      if (!r.ok) { tool('layer').hidden = true; return; }
-      v.addTiledImage({ tileSource: CFG.ai, x: 0, width: 1, success: () => setLayer(aiOn) });
-    }).catch(() => { tool('layer').hidden = true; });
+    const ai = layerSrc(CFG.ai), addAi = () => v.addTiledImage({ tileSource: ai, x: 0, width: 1, success: () => setLayer(aiOn) });
+    if (typeof ai !== 'string') addAi();                                   // described in the page: nothing to ask the server
+    else fetch(ai, { method: 'HEAD' }).then(r => { if (r.ok) addAi(); else tool('layer').hidden = true; }).catch(() => { tool('layer').hidden = true; });
     ready();
   });
 
@@ -370,9 +371,13 @@
     if (!dock.hidden) closeDock();
     if (!strip.firstChild) strip.innerHTML = `<button class="strip-go" type="button" data-dir="-1" aria-label="${t('earlier')}">${icon('left')}</button>
       <ol class="strip-row">${D.places.map(p => `<li><button class="pc" type="button" data-n="${p.n}">
-        <img src="${p.img}" alt="" width="160" height="100" loading="lazy" draggable="false">
+        <img data-src="${p.img}" alt="" width="160" height="100" draggable="false">
         <span class="pc-t"><span class="num">${p.n}</span><b${ta ? ' lang="ta"' : ''}>${esc(pname(p))}</b><span lang="${ta ? 'en' : 'ta'}">${esc(pother(p))}</span></span></button></li>`).join('')}</ol>
       <button class="strip-go" type="button" data-dir="1" aria-label="${t('later')}">${icon('chev')}</button>`;
+    if (!$('img[src]', strip)) {                                           // a picture is fetched as its card nears the visible part of the row
+      const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.src = e.target.dataset.src; near.unobserve(e.target); } }), { root: $('.strip-row', strip), rootMargin: '0px 340px' });
+      $$('img[data-src]', strip).forEach(i => near.observe(i));
+    }
     const was = !strip.hidden; strip.hidden = false; document.body.classList.add('strip-open');
     if (!was) { strip.classList.add('enter'); requestAnimationFrame(() => requestAnimationFrame(() => strip.classList.remove('enter'))); }
     setCurrent(current); syncTools();

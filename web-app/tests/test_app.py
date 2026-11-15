@@ -3,6 +3,7 @@ before any query runs. The routes' database behaviour is proven by agentcloud.to
 
 import os
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -109,3 +110,35 @@ def test_the_page_tells_the_viewer_which_squares_were_redrawn(tmp_path: Path, mo
     monkeypatch.setattr(main, "patches", lambda: "[[0,0,2048,2048,3]]")
     for path in ("/", "/index.html", "/some/page"):
         assert "data-patches='[[0,0,2048,2048,3]]' data-tv=\"2\"" in client.get(path).text
+
+
+def test_visitor_counts_are_counted_once_per_window_and_survive_a_slow_database(monkeypatch: Any) -> None:
+    from app import map as m
+
+    class Conn:
+        asked = 0
+
+        def execute(self, *_: Any) -> "Conn":
+            Conn.asked += 1
+            return self
+
+        def fetchone(self) -> dict[str, int]:
+            return {"total": 7, "live": 3}
+
+    monkeypatch.setattr(m, "_presence", (0.0, None))
+    assert m._counts(Conn()) == {"total": 7, "live": 3}  # type: ignore[arg-type]
+    assert m._counts(Conn()) == {"total": 7, "live": 3}  # type: ignore[arg-type]
+    assert Conn.asked == 1  # the second answer came from memory
+
+    class Away:
+        def connection(self, **_: Any) -> Any:
+            raise TimeoutError("no connection in time")
+
+    monkeypatch.setattr(m, "pool", Away())
+    assert m.heartbeat(m.PresenceIn(sid="browser-0001")) == {"total": 7, "live": 3}  # the last counts stand
+
+
+def test_www_goes_to_the_bare_domain_keeping_the_path_and_query() -> None:
+    r = client.get("/?lat=13.05&lng=80.27", headers={"host": "www.pixelchennai.com"}, follow_redirects=False)
+    assert r.status_code == 301
+    assert r.headers["location"] == "https://pixelchennai.com/?lat=13.05&lng=80.27"

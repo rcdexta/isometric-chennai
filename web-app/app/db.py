@@ -26,6 +26,8 @@ pool: ConnectionPool[psycopg.Connection[DictRow]] = ConnectionPool(
     DATABASE_URL,
     min_size=0,
     max_size=10,
+    timeout=5,  # a request waits five seconds for a connection, not psycopg's thirty: under a crowd, fail fast
+    max_waiting=40,  # and no more than a thread pool's worth of requests wait at all
     max_idle=60,
     open=False,
     kwargs={"row_factory": dict_row},

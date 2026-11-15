@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.gzip import GZipMiddleware
@@ -50,7 +50,7 @@ class Gzip(GZipMiddleware):
             await super().__call__(scope, receive, send)
 
 
-app.add_middleware(Gzip, minimum_size=1024)
+app.add_middleware(Gzip, minimum_size=1024, compresslevel=5)  # 5, not 9: a third of the processor time, a few percent larger
 
 
 def _ours(request: Request) -> bool:
@@ -73,10 +73,12 @@ async def guard(request: Request, call_next: Callable[[Request], Awaitable[Respo
     # revoke requests are forms by their standard, and read no cookie: only the code, verifier or token they carry count.
     # An agent's own client may say where it runs (claude.ai does) on the paths that read no cookie (AMCP-2).
     unsafe = request.method not in ("GET", "HEAD", "OPTIONS")
-    if unsafe and not _ours(request):
-        response: Response = JSONResponse(
-            {"error": {"code": "cross_origin", "message": "Changes come from this app\u2019s own pages."}}, 403
-        )
+    host = request.headers.get("host", "")
+    if host.startswith("www.") and not unsafe:  # the map lives at the bare domain: one address, one visitor id per browser
+        query = f"?{request.url.query}" if request.url.query else ""
+        response: Response = RedirectResponse(f"https://{host[4:]}{request.url.path}{query}", 301)
+    elif unsafe and not _ours(request):
+        response = JSONResponse({"error": {"code": "cross_origin", "message": "Changes come from this app\u2019s own pages."}}, 403)
     elif unsafe and not request.headers.get("content-type", "").startswith("application/json"):
         refusal = {"code": "json_required", "message": "Send a JSON body (Content-Type: application/json)."}
         response = JSONResponse({"error": refusal}, 415)
