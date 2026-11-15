@@ -91,8 +91,10 @@ def look(tx: int, ty: int) -> tuple[Image.Image, Image.Image] | None:
 def water(plain: Image.Image) -> np.ndarray:
     """Where the drawing has water (sea, river, tank), as 0..1, a little wider than drawn and soft at the edge."""
     a = np.asarray(plain.convert("RGB")).astype(np.int16)
-    m = (np.abs(a[:, :, None, :] - WATER[None, None]).sum(-1) < 36).any(-1)
-    im = Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(4))
+    m = np.zeros(a.shape[:2], bool)
+    for c in WATER:  # one colour at a time: the worker has 1 GB, and a 2048 px square is 4 million pixels
+        m |= np.abs(a - c).sum(-1) < 36
+    im = Image.fromarray(m.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(4))
     return np.asarray(im).astype(np.float32) / 255
 
 
@@ -202,18 +204,24 @@ def paint(art: Image.Image, plain: Image.Image, what: str) -> Image.Image | None
     return None
 
 
+def _keep() -> np.ndarray:
+    """How much of a repaint is used at each pixel: none in the outer half of the ring, all of it inside the ring."""
+    return np.clip((_inset() - RING / 2) / (RING / 2), 0, 1)
+
+
 def blend(art: Image.Image, new: Image.Image, plain: Image.Image) -> Image.Image:
     """The redraw laid into the old art: nothing in the outer ring, nothing on water, a soft edge between. The redraw is
     first brought to the old art's tone, measured on the ring, where both show the same thing."""
-    old = np.asarray(art).astype(np.float32)
-    fresh = np.asarray(new).astype(np.float32)
-    inset = _inset()
-    edge = inset < RING
-    fresh += old[..., :3][edge].mean(0) - fresh[edge].mean(0)
-    m = np.clip((inset - RING / 2) / (RING / 2), 0, 1) * (1 - water(plain))
-    out = old.copy()
-    out[..., :3] = old[..., :3] * (1 - m[..., None]) + fresh * m[..., None]
-    return Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGBA")
+    out = np.asarray(art).copy()  # RGBA bytes; one channel at a time below, to stay small
+    fresh = np.asarray(new)
+    edge = _inset() < RING
+    m = _keep() * (1 - water(plain))
+    for c in range(3):
+        old = out[..., c].astype(np.float32)
+        ch = fresh[..., c].astype(np.float32)
+        ch += old[edge].mean() - ch[edge].mean()
+        out[..., c] = np.clip(old + (ch - old) * m, 0, 255).astype(np.uint8)
+    return Image.fromarray(out, "RGBA")
 
 
 def _blur(a: np.ndarray, radius: float) -> np.ndarray:
@@ -224,41 +232,46 @@ def _blur(a: np.ndarray, radius: float) -> np.ndarray:
 
 def level(art: Image.Image, plain: Image.Image) -> Image.Image:
     """Open ground made one even surface, with no model: the map's commonest fault is a tile whose ground is a shade or a
-    texture off its neighbours, and repainting never cured it. Where the plain drawing has bare ground, sand or grass (and
-    nothing standing on it), every ground-coloured pixel of the art takes that ground's one colour, measured on the ring
-    that stays as it is, with only a trace of its own shading. Buildings, roads, trees, people and their shadows are not
-    ground-coloured and stay."""
-    old = np.asarray(art).astype(np.float32)
-    rgb = old[..., :3].copy()
+    texture off its neighbours. Where the plain drawing has bare ground, sand or grass (and nothing standing on it), every
+    ground-coloured pixel of the art takes that ground's one colour, measured on the ring that stays as it is, with only
+    a trace of its own shading. Buildings, roads, trees, people and their shadows are not ground-coloured and stay."""
+    out = np.asarray(art).copy()
     p = np.asarray(plain.convert("RGB")).astype(np.int16)
-    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    lum = rgb.mean(-1)
+    r, g, b = (out[..., c].astype(np.int16) for c in range(3))
+    lum = ((r + g + b) / 3).astype(np.float32)
     # ground-coloured: lit, and an earth or grass hue (beige, sand, dry yellow, green); never blue, red or dark, which
     # are water, tarpaulins, roofs, people, foliage in shade and shadows
     like = (lum > 110) & (b <= np.minimum(r, g) + 12) & (g > r * 0.62)
-    kinds = {name: np.zeros((SIDE, SIDE), bool) for name in GROUND}
+    del r, g, b
+    kinds = {}
     for name, colours in GROUND.items():
+        k = np.zeros(p.shape[:2], bool)
         for c in colours:
-            kinds[name] |= np.abs(p - np.array(c, np.int16)).sum(-1) < 30
+            k |= np.abs(p - np.array(c, np.int16)).sum(-1) < 30
+        kinds[name] = k
+    del p
     open_ground = np.logical_or.reduce(list(kinds.values()))
     clear = (
-        np.asarray(Image.fromarray((open_ground * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(21))) > 0
+        np.asarray(Image.fromarray(open_ground.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(21))) > 0
     )  # off whatever stands there
-    inset = _inset()
+    ring = _inset() < RING
+    m = _keep() * (1 - water(plain))
     for name in GROUND:
         w = _blur((kinds[name] & clear & like).astype(np.float32), 1.5)
         if w.mean() < 0.02:
             continue
         on = w > 0.5
-        sample = on & (inset < RING)
-        tone = np.median(rgb[sample if sample.sum() > 4000 else on], 0)
+        sample = on & ring
+        where_ = sample if sample.sum() > 4000 else on
         near = _blur(lum / 255 * w, 48) / np.maximum(_blur(w, 48), 0.02) * 255  # the ground's own brightness nearby
         shade = np.clip(lum / np.maximum(near, 1), 0.94, 1.05)
-        rgb += (shade[..., None] * tone - rgb) * w[..., None]
-    m = (np.clip((inset - RING / 2) / (RING / 2), 0, 1) * (1 - water(plain)))[..., None]
-    out = old.copy()
-    out[..., :3] = old[..., :3] * (1 - m) + rgb * m
-    return Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGBA")
+        del near
+        w *= m  # and never in the ring or on water
+        for c in range(3):
+            old = out[..., c].astype(np.float32)
+            tone = float(np.median(old[where_]))
+            out[..., c] = np.clip(old + (shade * tone - old) * w, 0, 255).astype(np.uint8)
+    return Image.fromarray(out, "RGBA")
 
 
 def judge(art: Image.Image, fixed: Image.Image, plain: Image.Image, what: str) -> dict[str, Any]:
@@ -395,6 +408,10 @@ def step() -> bool:
     from .jobs import connect
 
     with connect() as conn:
+        conn.execute(
+            "UPDATE redraws SET status = 'failed', what = 'The worker stopped part-way through this repair.', done_at = now() "
+            "WHERE status = 'working' AND created_at < now() - interval '30 minutes'"
+        )
         busy = conn.execute(
             "SELECT count(*) AS c FROM redraws WHERE created_at > now() - interval '24 hours' "
             "AND status IN ('working', 'redrawn', 'failed')"
