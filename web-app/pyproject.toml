@@ -12,6 +12,7 @@ dependencies = [
   "cryptography>=43",
   "pillow>=13.0.0",
   "numpy>=2.5.4",
+  "quickjs>=1.19.4",
 ]
 
 [dependency-groups]

@@ -7,6 +7,7 @@ import os
 import re
 import threading
 import time
+from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query, Request
@@ -176,6 +177,33 @@ def take_back(id: str, body: TakeBack) -> Response:  # noqa: A002 - the path's o
     return JSONResponse({"deleted": id})
 
 
+MINE = 50  # how many of its own reports one browser is shown
+
+
+def _utc(at: datetime | None) -> str | None:
+    """A moment as the page's Date reads it, in UTC."""
+    return at.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ") if at else None
+
+
+@router.post("/api/issues/mine")
+def mine(body: TakeBack, map_: Annotated[MapName, Query(alias="map")] = "x") -> Response:
+    """This browser's own reports on a map and what became of each, newest first (up to 50); never anyone else's. The
+    id comes in the body, so it stays out of addresses and logs, and an id that flagged nothing answers an empty list.
+    Each has the report (id, n, x, y, kind, note, at) and its outcome: waiting (not looked at yet), working, redrawn,
+    no_fault, skipped (left for a person) or failed; with what the map saw, when it finished (done_at) and the square
+    it looked at (x0, y0, x1, y1, AI-layer pixels), all null while it waits. Times are UTC."""
+    with pool.connection() as conn:
+        rows = conn.execute(
+            "SELECT r.id::text AS id, r.n, r.x, r.y, r.kind, r.note, r.created_at AS at, "
+            "d.status AS outcome, d.what, d.done_at, d.x0, d.y0, d.x1, d.y1 "
+            "FROM reports r LEFT JOIN redraws d ON d.report_id = r.id "
+            "WHERE r.sid_hash = %s AND r.map = %s ORDER BY r.created_at DESC LIMIT %s",
+            (_hash(body.sid), map_, MINE),
+        ).fetchall()
+    out = [r | {"outcome": r["outcome"] or "waiting", "at": _utc(r["at"]), "done_at": _utc(r["done_at"])} for r in rows]
+    return JSONResponse(out, headers={"Cache-Control": "no-store"})
+
+
 # ---------------------------------------------------------------- self-repair (app/redraw.py)
 
 
@@ -191,21 +219,54 @@ def repairs() -> list[dict[str, Any]]:
     return [dict(r) for r in rows]
 
 
+@router.get("/api/repairs/hole")
+def repair_hole(box: Annotated[str, Query(pattern=r"^\d{1,4}(,\d{1,4}){3}$")]) -> Response:
+    """What self-repair would repaint for a fault the vision model boxed as box=ymin,xmin,ymax,xmax (0 to 1000 of the
+    2048 px square): the hole in the square's pixels [x0, y0, x1, y1] and the whole percent the painter is told, which
+    are the same rectangle. 404 when the box isn't one it repaints (empty, or in the square's outer edge): such a fault
+    is left for a person. It reads nothing and paints nothing."""
+    from .redraw import _percent, hole  # here, so the web process loads the image libraries only when asked
+
+    h = hole([int(n) for n in box.split(",")])
+    if h is None:
+        return JSONResponse({"error": {"code": "no_hole", "message": "Nothing would be repainted: left for a person."}}, 404)
+    return JSONResponse({"hole": list(h), "told": _percent(h)})
+
+
 _patches: tuple[float, str] = (0.0, "[]")
+_reading = threading.Lock()
 
 
 def patches() -> str:
     """The squares redrawn so far as JSON [[x0, y0, x1, y1, n], ...], for the page: it asks for the tiles under them
-    afresh (tiles are otherwise kept by browsers for a year). Read at most once a minute; with the database away, the
-    last answer stands."""
-    global _patches
-    now = time.monotonic()
-    if now - _patches[0] > 60 and not pool.closed:  # closed: the process is starting, or this is a test with no database
-        try:
-            with pool.connection(timeout=2) as conn:
-                rows = conn.execute("SELECT x0, y0, x1, y1, n FROM redraws WHERE status = 'redrawn' ORDER BY n DESC LIMIT 400").fetchall()
-            _patches = (now, json.dumps([[r["x0"], r["y0"], r["x1"], r["y1"], r["n"]] for r in rows], separators=(",", ":")))
-        except Exception as e:  # noqa: BLE001 - the page must still open
-            log.warn("couldn't read the redrawn squares", error=str(e))
-            _patches = (now - 50, _patches[1])  # try again in ten seconds
+    afresh (tiles are otherwise kept by browsers for a year). The page never waits on the database: it answers with
+    what is in memory, and when that is over a minute old one thread reads it again behind it. A quiet database takes
+    a second or more to wake and connect, and the page used to wait that out (slow-route on GET /<x>)."""
+    if time.monotonic() - _patches[0] > 60 and not pool.closed and _reading.acquire(blocking=False):
+        try:  # closed: starting, or a test with no database
+            threading.Thread(target=_read_patches, daemon=True).start()
+        except Exception as e:  # noqa: BLE001 - no thread to release it, so release it here; the page still opens
+            _reading.release()
+            log.warn("couldn't start reading the redrawn squares", error=str(e))
     return _patches[1]
+
+
+def stop_reading() -> None:
+    """At shutdown, before the pool closes: wait up to ten seconds for a read of the redrawn squares in flight, so it
+    isn't cut off under it. A closed pool starts no new read."""
+    if _reading.acquire(timeout=10):
+        _reading.release()
+
+
+def _read_patches() -> None:
+    """Read the redrawn squares into memory; with the database away, the last answer stands."""
+    global _patches
+    try:
+        with pool.connection(timeout=10) as conn:
+            rows = conn.execute("SELECT x0, y0, x1, y1, n FROM redraws WHERE status = 'redrawn' ORDER BY n DESC LIMIT 400").fetchall()
+        _patches = (time.monotonic(), json.dumps([[r["x0"], r["y0"], r["x1"], r["y1"], r["n"]] for r in rows], separators=(",", ":")))
+    except Exception as e:  # noqa: BLE001 - the page must still open
+        log.warn("couldn't read the redrawn squares", error=str(e))
+        _patches = (time.monotonic() - 50, _patches[1])  # try again in ten seconds
+    finally:
+        _reading.release()

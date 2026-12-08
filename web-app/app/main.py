@@ -16,10 +16,13 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.types import Receive, Scope, Send
 
-from . import log
+from . import log, memories, search
 from .db import pool
-from .map import patches
+from .map import patches, stop_reading
 from .map import router as map_router
+from .memories import router as memories_router
+from .search import router as search_router
+from .tile_proof import router as tile_proof_router
 
 UI = Path("web/dist")
 mimetypes.add_type("application/xml", ".dzi")  # the map's tile descriptors
@@ -30,7 +33,11 @@ mimetypes.add_type("font/woff2", ".woff2")
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     pool.open(wait=False)  # health answers at once; the pool connects in the background
+    patches()  # the redrawn squares start loading now, so the first page already carries them
+    memories.refresh()  # and the shown memories, so the first visitor to turn them on finds them ready
+    search.warm()  # and the search proof agentcloud.toml's check asks for (app/search.py)
     yield
+    stop_reading()  # a read still running finishes before its pool closes (a read of the memories isn't waited for)
     pool.close()
 
 
@@ -129,6 +136,9 @@ def health() -> dict[str, str]:
 
 # The map's own API: the visitor counter and the faults people flag (app/map.py). The map is public: nobody signs in.
 app.include_router(map_router)
+app.include_router(memories_router)  # memories pinned to the map (app/memories.py)
+app.include_router(search_router)  # the page's own search, run on the server for its check (app/search.py)
+app.include_router(tile_proof_router)
 
 
 # Only for agent.cloud's conformance suite: an error and a slow request, to prove logging and graceful shutdown.

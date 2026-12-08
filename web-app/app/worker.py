@@ -12,11 +12,12 @@ import logging.config
 import os
 import signal
 import sys
+import threading
 import time
 
 import psycopg
 
-from . import log, redraw
+from . import log, memories, redraw
 from .env import required
 from .jobs import CLAIM, connect, work
 from .log import LOG_CONFIG
@@ -37,6 +38,12 @@ def main() -> None:
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
     log.info("worker ready")
+    # Memories are checked on their own thread, so a new one waits about a minute, never behind a repaint or the idle back-off.
+    # Asking ready() once is enough: setting or changing GEMINI_API_KEY on a live app makes a new release (agc help secrets),
+    # so the worker starts again with it.
+    checker = threading.Thread(target=memories.watch, args=(lambda: stopping,), name="memories", daemon=True)
+    if memories.ready():
+        checker.start()
     wait = POLL_S
     while not stopping:
         try:
@@ -61,6 +68,8 @@ def main() -> None:
             time.sleep(min(0.25, wait - slept))
             slept += 0.25
         wait = min(wait * 2, IDLE_MAX_S)
+    if checker.is_alive():
+        checker.join(timeout=20)  # a check in flight finishes; one the model is slow on is tried again next time
     log.info("worker stopped")
     sys.exit(0)
 

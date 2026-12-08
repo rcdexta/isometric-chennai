@@ -1,10 +1,13 @@
 # agent.cloud runs this app. `agc init` sets the name; see AGENTS.md for how to work on it.
 [app]
 name = "pixel-chennai"
-org = "personal-org"   # the organization this folder builds in; agc uses this machine's agent there
+org = "madras-software-574bf4"   # the organization this folder builds in; agc uses this machine's agent there
 icon = "icon.svg"   # a gopuram in pixel steps
 starter = "python@v1.2.26"   # the agent.cloud starter this app began from (agc init wrote it)
 started = "live"   # it began on the Live screen: the welcome page says it's about to be built
+
+[features]
+map = false   # rc, 19 Nov 2026: no feature map for this app; ships stop reading features.toml
 
 [service.web]
 port    = 8080
@@ -15,6 +18,7 @@ health  = "/api/health"
 [service.worker]
 command = "python -m app.worker"
 memory  = "1Gi"   # self-repair holds a 2048 px square of the map in memory (app/redraw.py); 512 MiB was not enough
+env     = { REDRAW_RETRY_OLD = "1" }   # reports the first repair method failed or waved through get one more look (app/redraw.py)
 dev     = "uv run watchfiles 'python -m app.worker' app"
 
 [data.db]
@@ -23,7 +27,10 @@ migrations = "migrations/"
 seed       = "seed.sql"          # a demo person and three notes for a mirror that starts empty; never run in production
 
 # Every check below that proves a part of features.toml names it in `proves`. map.stays-on-https (v12) has none:
-# a smoke step asserts only a status, never a header, so only tests/test_app.py proves it today.
+# a smoke step asserts only a status, never a header, so only tests/test_app.py proves it today. Nor has
+# map.opens-at-once (v35): a smoke step can't time the page, so only tests/test_app.py proves it today. The search parts
+# are proven below by running the page's own search on the server; the four new places' pins and names, and the
+# longer list of searches, only tests/test_search.py checks. agent.cloud's checks never run those tests: `uv run pytest` does.
 [[check.smoke]]
 name  = "the map page, its data and a tile descriptor load"
 proves = ["map.loads", "art-layer.loads"]
@@ -36,6 +43,54 @@ steps = [
   "GET /favicon.ico -> 200",
   "GET /og.jpg -> 200",
 ]
+
+[[check.smoke]]
+name   = "both map layers refresh redrawn Kathipara tiles and keep untouched Marina tiles cached"
+proves = ["map.refresh-redrawn-tiles"]
+steps  = ["GET /api/map/proof/refresh-redrawn-tiles -> 200"]
+
+# The visible decks and piers are artwork on the tile host, not something the URL smoke check can prove.
+[[verify]]
+name   = "Kathipara's flyovers stand on piers in both map layers"
+proves = ["map.raised-flyovers"]
+path   = "/#kathipara-urban-square"
+goal   = "Zoom in on Kathipara Urban Square. In AI art, look for flyover decks at different heights and visible piers below the elevated roads. Switch AI art off and check for the same raised decks and piers in the plain drawing. Pass only if you can see them in both map layers, not in a Places thumbnail."
+
+# Asked for as a picture, a missing file answers 404 on a mirror (Vite gives the page only to a request that takes HTML),
+# so each step proves its picture is there, and nothing more: their pins, names and search are tests/test_search.py's.
+[[check.smoke]]
+name    = "the places visitors asked for on X have their pictures"
+proves  = ["places.list"]
+headers = { Accept = "image/webp" }
+steps = [
+  "GET /places_x6/annai-velankanni-shrine.webp -> 200",
+  "GET /places_x6/kathipara-urban-square.webp -> 200",
+  "GET /places_x6/madras-crocodile-bank.webp -> 200",
+  "GET /places_x6/adyar.webp -> 200",
+]
+
+# Search runs in the browser. /api/search/proof/<part> runs the page's own search core (viewer.js, between its marks) on
+# the server, in QuickJS, over the very viewer_x6.json and search_x6.json this release serves, and answers 200 only when
+# each of the part's searches lists what it must (app/search.py CASES); a search that doesn't answers 500.
+[[check.smoke]]
+name   = "search finds a place, a street, a neighbourhood and a point of interest"
+proves = ["search.names"]
+steps  = ["GET /api/search/proof/names -> 200"]
+
+[[check.smoke]]
+name   = "search goes to a latitude and longitude, either way round"
+proves = ["search.coordinates"]
+steps  = ["GET /api/search/proof/coordinates -> 200"]
+
+[[check.smoke]]
+name   = "coordinates off the map and Vandalur Zoo say they're outside it"
+proves = ["search.outside"]
+steps  = ["GET /api/search/proof/outside -> 200"]
+
+[[check.smoke]]
+name   = "search forgives a misspelling, and what it found first still comes first"
+proves = ["search.forgiving"]
+steps  = ["GET /api/search/proof/forgiving -> 200"]
 
 [[check.smoke]]   # no proves: it guards the server, and no part of features.toml covers it
 name  = "admin-looking paths answer 404, never the map page"
@@ -66,20 +121,108 @@ steps = [
   "DELETE /api/issues/{r.id} {sid: 'browser-{run}'} -> 200",
 ]
 
+# No proves: ships stopped reading features.toml ([features] map = false). A step asserts only a status, so that the list
+# holds this browser's reports and nobody else's is tests/test_app.py's to prove. The last GET guards the public list of
+# everyone's reports that an earlier release removed: it must stay gone.
+[[check.smoke]]
+name  = "a browser asks what became of its own reports, and nobody is given a list of everyone's"
+steps = [
+  "POST /api/issues {x: 1000, y: 2000, kind: 'Seam', note: 'smoke {run}', sid: 'browser-{run}'} -> 201 as r",
+  "POST /api/issues/mine {sid: 'browser-{run}'} -> 200",
+  "POST /api/issues/mine {sid: 'someone-else-{run}'} -> 200",
+  "POST /api/issues/mine {sid: 'short'} -> 400",
+  "GET /api/issues/mine -> 404",
+  "GET /api/issues -> 404",
+  "DELETE /api/issues/{r.id} {sid: 'browser-{run}'} -> 200",
+]
+
+[[check.invariant]]   # no proves. Built CONCURRENTLY, which can leave an index behind that no query uses
+name  = "the index My reports reads by is there and whole"
+after = "20261120064426_reports_by_browser"
+sql   = "SELECT 'reports_sid_created' AS missing WHERE NOT EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE i.indrelid = 'reports'::regclass AND c.relname = 'reports_sid_created' AND i.indisvalid)"
+
+[[check.smoke]]   # on a mirror and in a rehearsal nothing checks memories (no key, or a rehearsal), so it stays pending
+name  = "a memory is pinned, stays unseen until checked, and is taken back only by its own browser"
+proves = ["memories.pin", "memories.checked-first", "memories.take-back"]
+steps = [
+  "GET /api/memories -> 200",
+  "POST /api/memories {x: 1000, y: 2000, text: 'smoke {run}', name: 'Smoke', year: 1990, sid: 'browser-{run}'} -> 201 as m",
+  "POST /api/memories/{m.id}/flags {sid: 'flagger-{i}-{run}'} -> 404 x3",
+  "DELETE /api/memories/{m.id} {sid: 'someone-else-{run}'} -> 404",
+  "DELETE /api/memories/{m.id} {sid: 'browser-{run}'} -> 200",
+]
+
+[[check.smoke]]   # slow-route: once read, the list answers from memory (each step is timed); how it is held is never served
+name  = "the shown memories list answers twice, and how the server holds it is never served"
+proves = ["memories.opens-at-once"]
+steps = [
+  "GET /api/memories -> 200",
+  "GET /api/memories -> 200",
+  "GET /api/memories/held -> 404",
+]
+
+[[check.smoke]]
+name  = "a memory that doesn't fit is refused"
+proves = ["memories.pin"]
+steps = [
+  "POST /api/memories {x: 1000, y: 2000, text: 'smoke {run}', year: 1899, sid: 'browser-{run}'} -> 400",
+  "POST /api/memories {x: 1000, y: 2000, text: 'smoke {run}', name: 'a name far longer than the forty characters a name may have', sid: 'browser-{run}'} -> 400",
+]
+
+[[check.invariant]]
+name = "a memory is shown or refused only once it has been checked, and a refusal says why"
+proves = ["memories.checked-first"]
+sql  = "SELECT id FROM memories WHERE (status IN ('shown', 'refused') AND checked_at IS NULL) OR (status = 'refused' AND reason = '')"
+
+[[check.invariant]]   # migrations/20261117052710: the database, too, refuses a year after the one the memory was pinned in
+name = "the database bounds a memory's year by the year it was pinned"
+proves = ["memories.pin"]
+sql  = "SELECT 'memories' AS t WHERE NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'memories'::regclass AND conname = 'memories_year_pinned' AND pg_get_constraintdef(oid) LIKE '%created_at%') UNION ALL SELECT id::text FROM memories WHERE year > extract(year FROM created_at AT TIME ZONE 'UTC')"
+
+[[check.invariant]]
+name = "a memory three browsers flagged is never shown"
+proves = ["memories.flag"]
+sql  = "SELECT f.memory_id FROM memory_flags f JOIN memories m ON m.id = f.memory_id WHERE m.status = 'shown' GROUP BY f.memory_id HAVING count(*) >= 3"
+
 [[check.invariant]]
 name = "one row per browser"
 proves = ["visitors.counted-once"]
 sql  = "SELECT sid FROM visitors GROUP BY sid HAVING count(*) > 1"
 
+# No proves: no part of features.toml covers the buses yet. They are static files the Buses tool loads (web/public/bus.js).
+[[check.smoke]]
+name  = "the Buses tool's script, route index, timetable and far routes are there"
+steps = [
+  "GET /bus.js -> 200",
+  "GET /bus_x6.json -> 200",
+  "GET /bus_tt_x6.json -> 200",
+  "GET /bus_far_x6.json -> 200",
+]
+
 [[check.smoke]]
 name  = "what self-repair did is listed"
+proves = ["self-repair.listed"]
 steps = [
   "GET /api/repairs -> 200",
 ]
 
-[[check.invariant]]
+[[check.smoke]]   # app/redraw.py hole(): only a usable fault box is repainted, never a guess round the spot
+name  = "self-repair repaints a fault's box, and nothing when it has none"
+proves = ["self-repair.redraw", "self-repair.box-only", "self-repair.no-guess"]
+steps = [
+  "GET /api/repairs/hole?box=300,400,600,500 -> 200",
+  "GET /api/repairs/hole?box=0,0,0,0 -> 404",
+  "GET /api/repairs/hole?box=0,0,40,1000 -> 404",
+]
+
+[[check.invariant]]   # no proves: it guards the redraws table, and no part of features.toml covers it
 name = "a finished self-repair says when it finished"
 sql  = "SELECT id FROM redraws WHERE status <> 'working' AND done_at IS NULL"
+
+# no proves: it guards the redraws table's method, and no part of features.toml covers it.
+[[check.invariant]]   # 'square' marks a row of the first method, which REDRAW_RETRY_OLD=1 looks at once more (app/redraw.py)
+name = "every self-repair names the method that made it"
+sql  = "SELECT id FROM redraws WHERE method IS NULL OR method NOT IN ('square', 'patch')"
 
 [[check.invariant]]
 name = "every report has a known kind and status"

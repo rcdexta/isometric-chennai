@@ -1,0 +1,62 @@
+{
+"118_155": {
+"water": 0.3364,
+"bank": 0.1341,
+"deck": false,
+"station": false
+},
+"119_155": {
+"water": 0.0,
+"bank": 0.0,
+"deck": false,
+"station": false
+},
+"85_150": {
+"water": 0.0,
+"bank": 0.0,
+"deck": false,
+"station": false
+},
+"86_149": {
+"water": 0.0,
+"bank": 0.0,
+"deck": true,
+"station": true
+},
+"86_150": {
+"water": 0.0,
+"bank": 0.0,
+"deck": false,
+"station": false
+},
+"86_151": {
+"water": 0.0,
+"bank": 0.0,
+"deck": false,
+"station": false
+},
+"87_148": {
+"water": 0.0,
+"bank": 0.0,
+"deck": true,
+"station": false
+},
+"87_149": {
+"water": 0.0,
+"bank": 0.0,
+"deck": true,
+"station": false
+},
+"87_150": {
+"water": 0.0,
+"bank": 0.0,
+"deck": false,
+"station": false
+},
+"88_149": {
+"water": 0.0,
+"bank": 0.0,
+"deck": false,
+"station": false
+}
+}

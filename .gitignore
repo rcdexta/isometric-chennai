@@ -67,3 +67,6 @@ wheels/
 !/data_x6/region_wide.geojson
 !/out/x6.html
 /out_ai_x6e/
+
+# Open-source export (built by qa/oss_export.py; its own git repo)
+/oss-export/

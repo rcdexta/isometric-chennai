@@ -1,0 +1,548 @@
+{
+"102_153": {
+"pas": 1,
+"land": 0.488,
+"air": 0.0,
+"edge": true
+},
+"103_153": {
+"pas": 0,
+"land": 0.6,
+"air": 0.0,
+"edge": true
+},
+"104_153": {
+"pas": 1,
+"land": 0.784,
+"air": 0.0,
+"edge": true
+},
+"104_154": {
+"pas": 0,
+"land": 0.056,
+"air": 0.0,
+"edge": false
+},
+"105_153": {
+"pas": 0,
+"land": 0.972,
+"air": 0.0,
+"edge": true
+},
+"105_154": {
+"pas": 1,
+"land": 0.312,
+"air": 0.0,
+"edge": true
+},
+"106_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"108_159": {
+"pas": 1,
+"land": 0.001,
+"air": 0.0,
+"edge": true
+},
+"109_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"109_157": {
+"pas": 0,
+"land": 0.182,
+"air": 0.0,
+"edge": true
+},
+"109_158": {
+"pas": 1,
+"land": 0.025,
+"air": 0.0,
+"edge": true
+},
+"110_157": {
+"pas": 1,
+"land": 0.889,
+"air": 0.0,
+"edge": true
+},
+"110_158": {
+"pas": 0,
+"land": 0.768,
+"air": 0.0,
+"edge": true
+},
+"111_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"111_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"112_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"112_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"113_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"115_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"115_184": {
+"pas": 1,
+"land": 0.111,
+"air": 0.0,
+"edge": true
+},
+"116_184": {
+"pas": 0,
+"land": 0.213,
+"air": 0.0,
+"edge": true
+},
+"117_184": {
+"pas": 1,
+"land": 0.385,
+"air": 0.0,
+"edge": true
+},
+"118_184": {
+"pas": 0,
+"land": 0.645,
+"air": 0.0,
+"edge": true
+},
+"118_185": {
+"pas": 1,
+"land": 0.015,
+"air": 0.0,
+"edge": false
+},
+"119_184": {
+"pas": 1,
+"land": 0.939,
+"air": 0.0,
+"edge": true
+},
+"119_185": {
+"pas": 0,
+"land": 0.292,
+"air": 0.0,
+"edge": false
+},
+"120_184": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"120_185": {
+"pas": 1,
+"land": 0.838,
+"air": 0.0,
+"edge": false
+},
+"120_186": {
+"pas": 0,
+"land": 0.363,
+"air": 0.0,
+"edge": true
+},
+"121_184": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"121_185": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"122_183": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"122_184": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"122_185": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"123_182": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"123_183": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"123_184": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"124_181": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"124_182": {
+"pas": 0,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"124_183": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"125_181": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"125_182": {
+"pas": 1,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"125_183": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"126_180": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"126_181": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"126_182": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"127_180": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"127_181": {
+"pas": 0,
+"land": 1.0,
+"air": 0.001,
+"edge": true
+},
+"128_180": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"128_181": {
+"pas": 1,
+"land": 1.0,
+"air": 0.002,
+"edge": true
+},
+"129_180": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"142_197": {
+"pas": 1,
+"land": 0.901,
+"air": 0.0,
+"edge": true
+},
+"142_198": {
+"pas": 0,
+"land": 0.382,
+"air": 0.008,
+"edge": true
+},
+"142_199": {
+"pas": 1,
+"land": 0.124,
+"air": 0.008,
+"edge": true
+},
+"143_197": {
+"pas": 0,
+"land": 0.454,
+"air": 0.0,
+"edge": true
+},
+"143_198": {
+"pas": 1,
+"land": 0.001,
+"air": 0.01,
+"edge": false
+},
+"144_197": {
+"pas": 1,
+"land": 0.099,
+"air": 0.0,
+"edge": true
+},
+"154_170": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"155_169": {
+"pas": 0,
+"land": 0.956,
+"air": 0.0,
+"edge": true
+},
+"155_170": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"156_167": {
+"pas": 1,
+"land": 0.02,
+"air": 0.0,
+"edge": true
+},
+"156_168": {
+"pas": 0,
+"land": 0.023,
+"air": 0.0,
+"edge": true
+},
+"156_169": {
+"pas": 1,
+"land": 0.423,
+"air": 0.0,
+"edge": false
+},
+"156_170": {
+"pas": 0,
+"land": 0.956,
+"air": 0.0,
+"edge": true
+},
+"157_166": {
+"pas": 1,
+"land": 0.017,
+"air": 0.0,
+"edge": true
+},
+"157_169": {
+"pas": 0,
+"land": 0.022,
+"air": 0.0,
+"edge": false
+},
+"157_170": {
+"pas": 1,
+"land": 0.629,
+"air": 0.0,
+"edge": true
+},
+"158_170": {
+"pas": 0,
+"land": 0.3,
+"air": 0.0,
+"edge": true
+},
+"159_170": {
+"pas": 1,
+"land": 0.083,
+"air": 0.0,
+"edge": true
+},
+"160_164": {
+"pas": 0,
+"land": 0.659,
+"air": 0.0,
+"edge": true
+},
+"160_170": {
+"pas": 0,
+"land": 0.001,
+"air": 0.0,
+"edge": true
+},
+"161_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"161_163": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"161_164": {
+"pas": 1,
+"land": 0.581,
+"air": 0.0,
+"edge": false
+},
+"162_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"162_163": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"162_164": {
+"pas": 0,
+"land": 0.561,
+"air": 0.0,
+"edge": false
+},
+"163_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"163_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"163_163": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"163_164": {
+"pas": 1,
+"land": 0.599,
+"air": 0.0,
+"edge": false
+},
+"164_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"164_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"164_163": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"164_164": {
+"pas": 0,
+"land": 0.697,
+"air": 0.0,
+"edge": true
+},
+"164_165": {
+"pas": 1,
+"land": 0.004,
+"air": 0.0,
+"edge": true
+},
+"165_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"165_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"166_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"166_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"97_153": {
+"pas": 0,
+"land": 0.073,
+"air": 0.0,
+"edge": true
+}
+}

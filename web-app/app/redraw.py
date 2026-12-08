@@ -1,11 +1,14 @@
-"""Self-repair: a fault someone flags on the map is inspected, redrawn and published with nobody in the loop.
+"""Self-repair: a fault someone flags on the map is inspected, repainted and published with nobody in the loop.
 
 For one report: read the 2048 px square of the map around the spot (16 tiles, straight from the tile host) and the plain
-drawing under it; ask a vision model whether the art really is wrong there; if so have the image model that painted the map
-draw the square afresh from the plain drawing, with the art around it as its border; pin the new ground to the tone of that
-border; ask the vision model whether the result is better and kept the layout; then replace the 16 tiles and the smaller
-tiles above them, keeping every replaced tile under backups/. The outer ring of the square is never changed, so the redraw
-meets its neighbours exactly, and water is never repainted (the map's water is one laid texture).
+drawing under it; ask a vision model whether the art really is wrong there, and for a box around the fault; blank that
+box (and a margin) back to the plain drawing and have the image model that painted the map fill the hole, with the
+finished art all round it as its guide; even the hole's open ground to the tone of the ground beside it; ask the vision
+model whether the fault is less visible and the picture no worse; then replace the tiles the hole touches and the smaller
+tiles above them, keeping every replaced tile under backups/. Outside the hole not a pixel changes, and water is never
+repainted (the map's water is one laid texture). The bar is "no worse than before", not perfect: the map improves a
+little with each report. Repainting the whole square was tried first (releases v28 to v34): it fixed the fault and
+changed every building around it, so almost nothing passed.
 
 It needs GEMINI_API_KEY, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY (a person sets them in the console); without them, and in
 a release's rehearsal, it does nothing. `python -m app.redraw X Y KIND "note" --out DIR` tries one spot and saves the pictures
@@ -30,11 +33,15 @@ R2_ENDPOINT = os.environ.get("R2_ENDPOINT", "https://9b3a4637d156db40bd85c878181
 BUCKET = os.environ.get("R2_BUCKET", "pixelchennai")
 ART, PLAIN = "chennai_ai_x6", "chennai_x6b"  # the AI layer, and the procedural drawing at half its size
 W, H, LMAX, TILE = 621702, 439344, 20, 512
-SIDE, RING = 2048, 256  # the square looked at, and its outer ring that stays as it is
+SIDE = 2048  # the square looked at
+# the hole that is repainted: the fault's box and GROW px round it, blended over FEATHER px just inside its edge, and never
+# within EDGE px of the square's side, so finished art surrounds it
+GROW, FEATHER, EDGE = 110, 36, 150
 VISION, PAINTER = "gemini-3.8-flash", "gemini-nano-banana-2.1"
 ART_KINDS = ("Seam", "Looks off", "Other")  # "Wrong place" is about a pin or a name, "Sea" about the laid water texture
 DAILY_MAX = int(os.environ.get("REDRAW_DAILY_MAX", "20"))
 ROUNDS = 2  # how many fresh paintings one fault may get
+RETRY_OLD = os.environ.get("REDRAW_RETRY_OLD") == "1"  # give reports the whole-square method failed one more try
 SECRETS = ("GEMINI_API_KEY", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY")
 WATER = np.array([[63, 143, 184], [79, 158, 196], [102, 179, 207], [94, 168, 200]], np.int16)  # the drawing's water colours
 CACHE = "public, max-age=31536000, immutable"
@@ -117,8 +124,9 @@ def _gemini(model: str, parts: list[dict[str, Any]], config: dict[str, Any]) -> 
 
 
 def _ask(prompt: str, images: list[Image.Image], fields: dict[str, str]) -> dict[str, Any]:
-    """One question to the vision model, answered as JSON with these fields (name -> BOOLEAN or STRING)."""
-    schema = {"type": "OBJECT", "properties": {k: {"type": v} for k, v in fields.items()}, "required": list(fields)}
+    """One question to the vision model, answered as JSON with these fields (name -> BOOLEAN, STRING, or ARRAY of whole numbers)."""
+    kinds = {k: {"type": "ARRAY", "items": {"type": "INTEGER"}} if v == "ARRAY" else {"type": v} for k, v in fields.items()}
+    schema = {"type": "OBJECT", "properties": kinds, "required": list(fields)}
     parts = _gemini(
         VISION,
         [{"text": prompt}, *[_jpeg(im, 1024) for im in images]],
@@ -133,6 +141,7 @@ def where(x: float, y: float, tx: int, ty: int) -> str:
 
 
 def inspect(art: Image.Image, plain: Image.Image, kind: str, note: str, spot: str) -> dict[str, Any]:
+    """-> fault (is the art really wrong there), what (one sentence), box (around the fault: [ymin, xmin, ymax, xmax], 0 to 1000)."""
     return _ask(
         "The FIRST image is a square of a large isometric map of Chennai, painted by an image model tile by tile. The SECOND is "
         "the plain drawing of the same ground from map data: the true layout (buildings, roads, water, open ground).\n"
@@ -140,13 +149,40 @@ def inspect(art: Image.Image, plain: Image.Image, kind: str, note: str, spot: st
         "Decide whether the painting really has a visible fault at or near that spot. Faults are things like: a straight-edged "
         "rectangle of different ground colour or texture, a hard straight line where two tiles meet, a building or road cut "
         "in half or doubled, a blurred or smeared patch, ground that contradicts the plain drawing (grass or sand where it "
-        "shows bare ground, or the reverse). Ordinary variety in buildings, people, vehicles and trees is not a fault, and "
-        "invented small details are fine. If you see no such fault near the spot, say so.\n"
+        "shows bare ground, or the reverse), or something large that the plain drawing does not have at that place: a railway "
+        "line, a train, a flyover, a road, a building or water where the drawing shows ordinary streets, buildings or open "
+        "ground. Ordinary variety in buildings, people, trees and vehicles on roads is not a fault, and invented small "
+        "details (a stall, a sign, a parked car) are fine. If you see no such fault near the spot, say so.\n"
         "Answer with: fault (true or false); what (one sentence naming what is wrong and where in the image, or why it is "
-        "fine).",
+        "fine); box (the smallest rectangle of the first image that holds the whole fault together with every building, "
+        "road or object the fault cuts through or spoils, as [ymin, xmin, ymax, xmax], each a whole number from 0 to 1000 "
+        "measured from the top left of the image; [0, 0, 0, 0] when there is no fault).",
         [art, plain],
-        {"fault": "BOOLEAN", "what": "STRING"},
+        {"fault": "BOOLEAN", "what": "STRING", "box": "ARRAY"},
     )
+
+
+Hole = tuple[int, int, int, int]  # x0, y0, x1, y1 in the square's pixels
+
+
+def hole(box: Any) -> Hole | None:
+    """The rectangle to repaint: the fault's box and a margin, kept off the square's sides so finished art surrounds it.
+    Its edges lie on whole percent of the square (widened outward to them), so the painter's prompt, which names them in
+    percent, and the blend agree to the pixel. None when the model gave no usable box, or one hard against the square's
+    side: then nothing is repainted, rather than art the report may not be about."""
+    try:
+        ymin, xmin, ymax, xmax = (float(n) * SIDE / 1000 for n in box)
+    except (TypeError, ValueError):
+        return None
+    if xmax - xmin < 16 or ymax - ymin < 16:
+        return None
+    lo, hi = math.ceil(100 * EDGE / SIDE), math.floor(100 * (SIDE - EDGE) / SIDE)  # in percent of the square
+    left, top = max(lo, math.floor(100 * (xmin - GROW) / SIDE)), max(lo, math.floor(100 * (ymin - GROW) / SIDE))
+    right, bottom = min(hi, math.ceil(100 * (xmax + GROW) / SIDE)), min(hi, math.ceil(100 * (ymax + GROW) / SIDE))
+    if (right - left) * SIDE < 128 * 100 or (bottom - top) * SIDE < 128 * 100:  # the box is in the square's outer edge
+        return None
+    x0, y0, x1, y1 = (round(p * SIDE / 100) for p in (left, top, right, bottom))
+    return (x0, y0, x1, y1)
 
 
 TILE_PROMPT = (  # the prompt the whole map was painted with (ai_tile.py)
@@ -166,33 +202,37 @@ TILE_PROMPT = (  # the prompt the whole map was painted with (ai_tile.py)
     "t 2:1 isometric angle, crisp pixels, no blur,\nno text overlays, no border, no perspective change. Output only the redr"
     "awn tile."
 )
-BORDER_PROMPT = (
-    "The outer eighth of the input on every side is ALREADY finished art from the neighbouring tiles. Continue it seamlessly "
-    "into the middle: the same ground colour and texture, the same palette, lighting, outline style and density of detail. "
-    "Redraw the whole middle, which is still a flat placeholder, in that same finished style. Open ground in the middle must "
-    "look like the open ground of the finished border, as one continuous surface with no straight edges, bands or rectangles "
-    "in it. Where the middle shows open ground with nothing on it, draw quiet open ground: sparse scrub, a few bushes, a "
-    "footpath or two. Add no crowds, markets, stalls, vehicles, buildings or roads that the input does not show. The flat "
-    "colours, untextured boxes and stick figures of the placeholder must not survive. Do not draw water where the input "
-    "shows none."
+HOLE_PROMPT = (
+    "Most of the input is ALREADY finished art. One rectangular region of it is still the flat placeholder render (flat "
+    "colours, untextured boxes): it starts {l}% from the left and {t}% from the top and ends {r}% from the left and {b}% from "
+    "the top. Redraw ONLY that region, in the same finished style, so that it continues the finished art around it without a "
+    "visible join: a building, road, wall or tree that crosses the region's edge carries on through it unbroken, with the "
+    "same ground colour and texture, palette, lighting, outline style and density of detail. Leave the finished art outside "
+    "the region as it is. Open ground in the region must look like the open ground beside it, as one continuous surface "
+    "with no straight edges, bands or rectangles. Add no crowds, markets, vehicles, railways, buildings or roads that the "
+    "placeholder does not show. Every road, lane and building the placeholder shows inside the region must be drawn, in the "
+    "same place and at the same size: none may be dropped, merged or moved. The flat colours, untextured boxes and stick "
+    "figures of the placeholder must not survive. Do not draw water where the placeholder shows none."
 )
 
 
-def _inset() -> np.ndarray:
-    """Each pixel's distance from the square's edge."""
-    d = np.minimum(np.arange(SIDE), np.arange(SIDE)[::-1]).astype(np.float32)
-    return np.minimum(d[:, None], d[None, :])
+def _percent(h: Hole) -> dict[str, int]:
+    return {k: round(100 * n / SIDE) for k, n in zip("ltrb", h, strict=True)}
 
 
-def paint(art: Image.Image, plain: Image.Image, what: str) -> Image.Image | None:
-    """The square drawn afresh, the way the map itself was made: the plain drawing in the middle, the finished art kept
-    in the outer ring for the model to continue. Editing the faulty art in place was tried first and changes too little."""
-    given = plain.convert("RGB").copy()
-    given.paste(art.convert("RGB"), (0, 0), Image.fromarray(((_inset() < RING) * 255).astype(np.uint8)))
+def paint(art: Image.Image, plain: Image.Image, what: str, h: Hole) -> Image.Image | None:
+    """The hole painted afresh, the way the map itself was made: the plain drawing inside it, the finished art everywhere
+    else for the model to continue. Editing the faulty art in place changes too little; repainting the whole square
+    changes every building in it."""
+    given = art.convert("RGB").copy()
+    given.paste(plain.convert("RGB").crop(h), h[:2])
     parts = _gemini(
         PAINTER,
         [
-            {"text": f"{TILE_PROMPT}\n{BORDER_PROMPT}\nAn earlier painting of this tile had this fault, which must not come back: {what}"},
+            {
+                "text": f"{TILE_PROMPT}\n{HOLE_PROMPT.format(**_percent(h))}\n"
+                f"An earlier painting of this region had this fault, which must not come back: {what}"
+            },
             _jpeg(given, 1024),
         ],
         {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize": "2K"}},
@@ -204,24 +244,11 @@ def paint(art: Image.Image, plain: Image.Image, what: str) -> Image.Image | None
     return None
 
 
-def _keep() -> np.ndarray:
-    """How much of a repaint is used at each pixel: none in the outer half of the ring, all of it inside the ring."""
-    return np.clip((_inset() - RING / 2) / (RING / 2), 0, 1)
-
-
-def blend(art: Image.Image, new: Image.Image, plain: Image.Image) -> Image.Image:
-    """The redraw laid into the old art: nothing in the outer ring, nothing on water, a soft edge between. The redraw is
-    first brought to the old art's tone, measured on the ring, where both show the same thing."""
-    out = np.asarray(art).copy()  # RGBA bytes; one channel at a time below, to stay small
-    fresh = np.asarray(new)
-    edge = _inset() < RING
-    m = _keep() * (1 - water(plain))
-    for c in range(3):
-        old = out[..., c].astype(np.float32)
-        ch = fresh[..., c].astype(np.float32)
-        ch += old[edge].mean() - ch[edge].mean()
-        out[..., c] = np.clip(old + (ch - old) * m, 0, 255).astype(np.uint8)
-    return Image.fromarray(out, "RGBA")
+def _inside(h: Hole) -> np.ndarray:
+    """Each pixel's distance inside the hole's edge (negative outside it)."""
+    n = np.arange(SIDE, dtype=np.float32)
+    dx, dy = np.minimum(n - h[0], h[2] - 1 - n), np.minimum(n - h[1], h[3] - 1 - n)
+    return np.minimum(dy[:, None], dx[None, :])
 
 
 def _blur(a: np.ndarray, radius: float) -> np.ndarray:
@@ -230,19 +257,34 @@ def _blur(a: np.ndarray, radius: float) -> np.ndarray:
     return np.asarray(im).astype(np.float32) / 255
 
 
-def level(art: Image.Image, plain: Image.Image) -> Image.Image:
-    """Open ground made one even surface, with no model: the map's commonest fault is a tile whose ground is a shade or a
-    texture off its neighbours. Where the plain drawing has bare ground, sand or grass (and nothing standing on it), every
-    ground-coloured pixel of the art takes that ground's one colour, measured on the ring that stays as it is, with only
-    a trace of its own shading. Buildings, roads, trees, people and their shadows are not ground-coloured and stay."""
-    out = np.asarray(art).copy()
-    p = np.asarray(plain.convert("RGB")).astype(np.int16)
-    r, g, b = (out[..., c].astype(np.int16) for c in range(3))
+def _ground_like(a: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Which pixels are lit ground (an earth or grass hue; never blue, red or dark, which are water, roofs, people, foliage
+    in shade and shadows), and every pixel's brightness."""
+    r, g, b = (a[..., c].astype(np.int16) for c in range(3))
     lum = ((r + g + b) / 3).astype(np.float32)
-    # ground-coloured: lit, and an earth or grass hue (beige, sand, dry yellow, green); never blue, red or dark, which
-    # are water, tarpaulins, roofs, people, foliage in shade and shadows
-    like = (lum > 110) & (b <= np.minimum(r, g) + 12) & (g > r * 0.62)
-    del r, g, b
+    return (lum > 110) & (b <= np.minimum(r, g) + 12) & (g > r * 0.62), lum
+
+
+def lay(art: Image.Image, new: Image.Image, plain: Image.Image, h: Hole) -> Image.Image:
+    """The repainted hole laid into the old art: nothing outside the hole, nothing on water, a soft edge just inside it.
+    The repaint is first brought to the old art's tone (the median of their differences on a band round the hole, so
+    art the painter redrew there, which it was asked to leave, doesn't sway it), and then the hole's open ground takes
+    the colour of the same kind of ground just outside it, with a trace of its own shading, so a repaired patch isn't a
+    shade warmer or sandier than what surrounds it."""
+    inside = _inside(h)
+    m = np.clip(inside / FEATHER, 0, 1) * (1 - water(plain))
+    band = (inside < 0) & (inside > -60)
+    was = np.asarray(art.convert("RGB"))
+    out = np.asarray(art).copy()  # RGBA bytes; one channel at a time below, to stay small
+    fresh = np.asarray(new)
+    for c in range(3):
+        old = out[..., c].astype(np.float32)
+        ch = fresh[..., c].astype(np.float32)
+        ch += float(np.clip(np.median(old[band] - ch[band]), -18, 18))
+        out[..., c] = np.clip(old + (ch - old) * m, 0, 255).astype(np.uint8)
+    like_new, lum = _ground_like(out)
+    like_old, _ = _ground_like(was)
+    p = np.asarray(plain.convert("RGB")).astype(np.int16)
     kinds = {}
     for name, colours in GROUND.items():
         k = np.zeros(p.shape[:2], bool)
@@ -254,45 +296,48 @@ def level(art: Image.Image, plain: Image.Image) -> Image.Image:
     clear = (
         np.asarray(Image.fromarray(open_ground.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(21))) > 0
     )  # off whatever stands there
-    ring = _inset() < RING
-    m = _keep() * (1 - water(plain))
-    for name in GROUND:
-        w = _blur((kinds[name] & clear & like).astype(np.float32), 1.5)
-        if w.mean() < 0.02:
-            continue
-        on = w > 0.5
-        sample = on & ring
-        where_ = sample if sample.sum() > 4000 else on
+    around = (inside < 0) & (inside > -260)
+    for k in kinds.values():
+        w = _blur((k & clear & like_new).astype(np.float32), 1.5)
+        sample = k & clear & like_old & around
+        if sample.sum() < 3000 or ((w > 0.5) & (m > 0.5)).sum() < 3000:
+            continue  # too little of this ground inside the hole, or beside it, to go by
         near = _blur(lum / 255 * w, 48) / np.maximum(_blur(w, 48), 0.02) * 255  # the ground's own brightness nearby
         shade = np.clip(lum / np.maximum(near, 1), 0.94, 1.05)
         del near
-        w *= m  # and never in the ring or on water
+        w *= m
         for c in range(3):
-            old = out[..., c].astype(np.float32)
-            tone = float(np.median(old[where_]))
-            out[..., c] = np.clip(old + (shade * tone - old) * w, 0, 255).astype(np.uint8)
+            ch = out[..., c].astype(np.float32)
+            tone = float(np.median(was[..., c][sample]))
+            out[..., c] = np.clip(ch + (shade * tone - ch) * w, 0, 255).astype(np.uint8)
     return Image.fromarray(out, "RGBA")
 
 
-def judge(art: Image.Image, fixed: Image.Image, plain: Image.Image, what: str) -> dict[str, Any]:
+def judge(art: Image.Image, fixed: Image.Image, plain: Image.Image, what: str, h: Hole) -> dict[str, Any]:
+    """-> better (the fault is gone or less visible), worse (a visitor would find the picture worse than before), why."""
+    at = _percent(h)
     return _ask(
-        "Three images of the same square of an isometric map of Chennai: FIRST the painting as it was, SECOND a repainted "
+        "Three images of the same square of an isometric map of Chennai: FIRST the painting as it was, SECOND a repaired "
         "version, THIRD the plain drawing from map data (the true layout).\n"
         f"The fault that was to be repaired: {what}\n"
-        "Answer with: better (true only if that fault is gone or clearly less visible in the second image, and the second "
-        "image has no new straight seam, rectangle of different ground, smear, blur, text or garbled patch); kept (true only "
-        "if every building, road and water body of the first image is still in the same place in the second, and the second "
-        "has nothing large that is in neither the first image nor the third: no new building, road, water, market or crowd. "
-        "Anything already in the first image is not new. Small differences in trees, bushes, single people and ground "
-        "texture are fine); why (one sentence).",
+        f"Only a rectangle was repainted: from {at['l']}% to {at['r']}% across and {at['t']}% to {at['b']}% down. Everything "
+        "outside it is unchanged.\n"
+        "Judge it as a visitor looking at the map would. The map repairs itself a little at a time, so the test is whether "
+        "this repair leaves the picture no worse than it was, not whether it is perfect. The repainted rectangle may show "
+        "its buildings, vehicles, trees and small details differently from before. A faint change of ground tone, a soft "
+        "join, or a building drawn differently are acceptable.\n"
+        "Answer with: better (true only if that fault is gone or clearly less visible in the second image); worse (true only "
+        "if, taken as a whole, a visitor would find the second image worse than the first: the repair draws the eye more "
+        "than the fault it replaced, or it put in something plainly wrong (a railway, train, water or flyover where the "
+        "third image has none), or it left a hard straight edge, a smear, a garbled patch or text); why (one sentence).",
         [art, fixed, plain],
-        {"better": "BOOLEAN", "kept": "BOOLEAN", "why": "STRING"},
+        {"better": "BOOLEAN", "worse": "BOOLEAN", "why": "STRING"},
     )
 
 
 def consider(x: float, y: float, kind: str, note: str) -> dict[str, Any]:
     """Everything short of publishing, for one spot. -> status (redrawn, no_fault, skipped or failed), what, the square
-    (tx, ty), and for a redraw the old and new art."""
+    (tx, ty), and for a repaint the old and new art and the hole that was repainted."""
     tx, ty = square(x, y)
     out: dict[str, Any] = {"tx": tx, "ty": ty}
     if kind not in ART_KINDS:
@@ -301,24 +346,28 @@ def consider(x: float, y: float, kind: str, note: str) -> dict[str, Any]:
     if seen is None:
         return out | {"status": "skipped", "what": "The spot is at the edge of the painted map or in open sea."}
     art, plain = seen
-    wet = water(plain)
-    if wet[int(y - ty * TILE) % SIDE, int(x - tx * TILE) % SIDE] > 0.5:
+    u, v = x - tx * TILE, y - ty * TILE
+    if water(plain)[int(v) % SIDE, int(u) % SIDE] > 0.5:
         return out | {"status": "skipped", "what": "The spot is on water, which is one laid texture and isn't repainted."}
     found = inspect(art, plain, kind, note, where(x, y, tx, ty))
     if not found["fault"]:
         return out | {"status": "no_fault", "what": found["what"][:900]}
+    h = hole(found.get("box"))
+    if h is None:
+        said = f"The vision model saw a fault but not where it lies, so nothing was repainted; left for a person. Seen: {found['what']}"
+        return out | {"status": "skipped", "what": said[:900]}
     what, why, last = found["what"], "The painter returned no image.", art
     for _ in range(ROUNDS):  # each try is a fresh painting; the first that passes is used
-        new = paint(art, plain, what)
+        new = paint(art, plain, what, h)
         if new is None:
             continue
-        last = level(blend(art, new, plain), plain)  # the new ground pinned to the tone of the ring that stays
-        verdict = judge(art, last, plain, what)
+        last = lay(art, new, plain, h)
+        verdict = judge(art, last, plain, what, h)
         why = verdict["why"]
-        if verdict["better"] and verdict["kept"]:
-            return out | {"status": "redrawn", "what": what[:900], "art": art, "fixed": last}
+        if verdict["better"] and not verdict["worse"]:
+            return out | {"status": "redrawn", "what": what[:900], "art": art, "fixed": last, "hole": h}
     said = f"Repair not used ({why}). Seen: {what}"[:900]
-    return out | {"status": "failed", "what": said, "art": art, "fixed": last}
+    return out | {"status": "failed", "what": said, "art": art, "fixed": last, "hole": h}
 
 
 # ---------------------------------------------------------------- publishing
@@ -335,9 +384,10 @@ def _webp(im: Image.Image) -> bytes:
     return buf.getvalue()
 
 
-def publish(fixed: Image.Image, tx: int, ty: int, tag: str) -> int:
-    """Replace the square's 16 tiles and rebuild every smaller tile above them, as tile.py builds them (each from its four
-    children, halved). Every replaced tile is first copied under backups/redraws/<tag>/. -> how many tiles were written."""
+def publish(fixed: Image.Image, tx: int, ty: int, tag: str, h: Hole | None = None) -> int:
+    """Replace the square's tiles that the hole touches (all 16 without one) and rebuild every smaller tile above them, as
+    tile.py builds them (each from its four children, halved). Every replaced tile is first copied under
+    backups/redraws/<tag>/. -> how many tiles were written."""
     import boto3  # here, so the web process never loads it
 
     s3 = boto3.client(
@@ -364,7 +414,8 @@ def publish(fixed: Image.Image, tx: int, ty: int, tag: str) -> int:
     fresh: dict[tuple[int, int], Image.Image] = {}
     for dx in range(4):
         for dy in range(4):
-            fresh[(tx + dx, ty + dy)] = fixed.crop((dx * TILE, dy * TILE, (dx + 1) * TILE, (dy + 1) * TILE))
+            if h is None or (h[0] < (dx + 1) * TILE and h[2] > dx * TILE and h[1] < (dy + 1) * TILE and h[3] > dy * TILE):
+                fresh[(tx + dx, ty + dy)] = fixed.crop((dx * TILE, dy * TILE, (dx + 1) * TILE, (dy + 1) * TILE))
     written = 0
     for level in range(LMAX, -1, -1):
         for (x, y), im in fresh.items():
@@ -380,7 +431,7 @@ def publish(fixed: Image.Image, tx: int, ty: int, tag: str) -> int:
             for dx in (0, 1):
                 for dy in (0, 1):
                     kid = fresh.get((px * 2 + dx, py * 2 + dy))
-                    if kid is None:
+                    if kid is None:  # a child the repair didn't touch: its tile as it is in the bucket
                         raw = get(level, px * 2 + dx, py * 2 + dy)
                         kid = Image.open(io.BytesIO(raw)).convert("RGBA") if raw else None
                     if kid is not None:
@@ -400,11 +451,22 @@ WITH pick AS (
 UPDATE reports r SET status = 'filed' FROM pick WHERE r.id = pick.id
 RETURNING r.id::text AS id, r.x, r.y, r.kind, r.note"""
 
+# A report the first method (the whole square repainted) could not repair, or waved through, is looked at once more.
+RETRY = """
+WITH pick AS (
+  SELECT d.id FROM redraws d JOIN reports r ON r.id = d.report_id
+   WHERE d.method = 'square' AND d.status IN ('failed', 'no_fault') AND r.map = 'x6' AND r.layer = 'ai'
+   ORDER BY d.n FOR UPDATE OF d SKIP LOCKED LIMIT 1)
+UPDATE redraws d SET status = 'working', method = 'patch', what = '', created_at = now(), done_at = NULL
+  FROM pick, reports r WHERE d.id = pick.id AND r.id = d.report_id
+RETURNING r.id::text AS id, r.x, r.y, r.kind, r.note, d.id::text AS redraw, d.n"""
+
 
 def step() -> bool:
     """Take the oldest report nobody has looked at (two minutes old, so its sender can still take it back) and see it
-    through. -> whether there was one. A report that can't be repaired stays 'filed' for a person, with the reason on
-    its redraws row; one with no fault is dismissed; a repaired one is 'fixed'."""
+    through; with none waiting, and REDRAW_RETRY_OLD=1, one the first method failed. -> whether there was one. A report
+    that can't be repaired stays 'filed' for a person, with the reason on its redraws row; one with no fault is
+    dismissed; a repaired one is 'fixed'."""
     from .jobs import connect
 
     with connect() as conn:
@@ -419,6 +481,8 @@ def step() -> bool:
         if busy and busy["c"] >= DAILY_MAX:
             return False  # enough paid redraws for one day: the rest wait, still new
         r = conn.execute(CLAIM).fetchone()
+        again = None if r or not RETRY_OLD else conn.execute(RETRY).fetchone()
+        r = r or again
         if not r:
             return False
         tx, ty = square(r["x"], r["y"])
@@ -428,9 +492,14 @@ def step() -> bool:
             "AND x0 < %s AND x1 > %s AND y0 < %s AND y1 > %s LIMIT 1",
             (box[2], box[0], box[3], box[1]),
         ).fetchone()
-        row = conn.execute(
-            "INSERT INTO redraws (report_id, x0, y0, x1, y1) VALUES (%s, %s, %s, %s, %s) RETURNING id::text AS id, n", (r["id"], *box)
-        ).fetchone()
+        row = (
+            {"id": again["redraw"], "n": again["n"]}
+            if again
+            else conn.execute(
+                "INSERT INTO redraws (report_id, x0, y0, x1, y1, method) VALUES (%s, %s, %s, %s, %s, 'patch') RETURNING id::text AS id, n",
+                (r["id"], *box),
+            ).fetchone()
+        )
         assert row is not None
     try:
         if near:
@@ -438,7 +507,7 @@ def step() -> bool:
         else:
             res = consider(r["x"], r["y"], r["kind"], r["note"])
             if res["status"] == "redrawn":
-                publish(res["fixed"], tx, ty, row["id"])
+                publish(res["fixed"], tx, ty, row["id"], res.get("hole"))
     except Exception as e:  # noqa: BLE001 - recorded on the row; the report stays filed for a person
         log.error("self-repair failed", exc=e, report=r["id"])
         res = {"status": "failed", "what": f"{type(e).__name__}: {e}"[:900]}

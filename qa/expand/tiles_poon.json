@@ -1,0 +1,5966 @@
+{
+"30_160": {
+"pas": 0,
+"land": 0.002,
+"air": 0.0,
+"edge": false
+},
+"30_161": {
+"pas": 1,
+"land": 0.141,
+"air": 0.0,
+"edge": false
+},
+"30_162": {
+"pas": 0,
+"land": 0.328,
+"air": 0.0,
+"edge": false
+},
+"30_163": {
+"pas": 1,
+"land": 0.318,
+"air": 0.0,
+"edge": false
+},
+"30_164": {
+"pas": 0,
+"land": 0.119,
+"air": 0.0,
+"edge": false
+},
+"31_159": {
+"pas": 0,
+"land": 0.05,
+"air": 0.0,
+"edge": false
+},
+"31_160": {
+"pas": 1,
+"land": 0.467,
+"air": 0.0,
+"edge": false
+},
+"31_161": {
+"pas": 0,
+"land": 0.877,
+"air": 0.0,
+"edge": false
+},
+"31_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"31_163": {
+"pas": 0,
+"land": 0.998,
+"air": 0.0,
+"edge": false
+},
+"31_164": {
+"pas": 1,
+"land": 0.846,
+"air": 0.0,
+"edge": false
+},
+"31_165": {
+"pas": 0,
+"land": 0.411,
+"air": 0.0,
+"edge": false
+},
+"31_166": {
+"pas": 1,
+"land": 0.031,
+"air": 0.0,
+"edge": false
+},
+"32_158": {
+"pas": 0,
+"land": 0.063,
+"air": 0.0,
+"edge": false
+},
+"32_159": {
+"pas": 1,
+"land": 0.587,
+"air": 0.0,
+"edge": false
+},
+"32_160": {
+"pas": 0,
+"land": 0.983,
+"air": 0.0,
+"edge": false
+},
+"32_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"32_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"32_163": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"32_164": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"32_165": {
+"pas": 1,
+"land": 0.968,
+"air": 0.0,
+"edge": false
+},
+"32_166": {
+"pas": 0,
+"land": 0.477,
+"air": 0.0,
+"edge": false
+},
+"32_167": {
+"pas": 1,
+"land": 0.015,
+"air": 0.0,
+"edge": false
+},
+"33_157": {
+"pas": 0,
+"land": 0.041,
+"air": 0.0,
+"edge": false
+},
+"33_158": {
+"pas": 1,
+"land": 0.576,
+"air": 0.0,
+"edge": false
+},
+"33_159": {
+"pas": 0,
+"land": 0.989,
+"air": 0.0,
+"edge": false
+},
+"33_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"33_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"33_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"33_163": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"33_164": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"33_165": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"33_166": {
+"pas": 1,
+"land": 0.945,
+"air": 0.0,
+"edge": false
+},
+"33_167": {
+"pas": 0,
+"land": 0.325,
+"air": 0.0,
+"edge": false
+},
+"34_156": {
+"pas": 0,
+"land": 0.001,
+"air": 0.0,
+"edge": false
+},
+"34_157": {
+"pas": 1,
+"land": 0.441,
+"air": 0.0,
+"edge": false
+},
+"34_158": {
+"pas": 0,
+"land": 0.977,
+"air": 0.0,
+"edge": false
+},
+"34_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"34_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"34_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"34_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"34_163": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"34_164": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"34_165": {
+"pas": 1,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"34_166": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"34_167": {
+"pas": 1,
+"land": 0.785,
+"air": 0.0,
+"edge": false
+},
+"34_168": {
+"pas": 0,
+"land": 0.09,
+"air": 0.0,
+"edge": false
+},
+"35_156": {
+"pas": 1,
+"land": 0.209,
+"air": 0.0,
+"edge": false
+},
+"35_157": {
+"pas": 0,
+"land": 0.893,
+"air": 0.0,
+"edge": false
+},
+"35_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"35_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"35_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"35_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"35_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"35_163": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"35_164": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"35_165": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"35_166": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"35_167": {
+"pas": 0,
+"land": 0.995,
+"air": 0.0,
+"edge": false
+},
+"35_168": {
+"pas": 1,
+"land": 0.415,
+"air": 0.0,
+"edge": false
+},
+"36_155": {
+"pas": 1,
+"land": 0.075,
+"air": 0.0,
+"edge": false
+},
+"36_156": {
+"pas": 0,
+"land": 0.706,
+"air": 0.0,
+"edge": false
+},
+"36_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"36_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"36_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"36_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"36_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"36_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"36_163": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"36_164": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"36_165": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"36_166": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"36_167": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"36_168": {
+"pas": 0,
+"land": 0.728,
+"air": 0.0,
+"edge": false
+},
+"36_169": {
+"pas": 1,
+"land": 0.037,
+"air": 0.0,
+"edge": false
+},
+"37_154": {
+"pas": 1,
+"land": 0.041,
+"air": 0.0,
+"edge": false
+},
+"37_155": {
+"pas": 0,
+"land": 0.571,
+"air": 0.0,
+"edge": false
+},
+"37_156": {
+"pas": 1,
+"land": 0.993,
+"air": 0.0,
+"edge": false
+},
+"37_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"37_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"37_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"37_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"37_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"37_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"37_163": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"37_164": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"37_165": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"37_166": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"37_167": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"37_168": {
+"pas": 1,
+"land": 0.954,
+"air": 0.0,
+"edge": false
+},
+"37_169": {
+"pas": 0,
+"land": 0.24,
+"air": 0.0,
+"edge": false
+},
+"38_153": {
+"pas": 1,
+"land": 0.001,
+"air": 0.0,
+"edge": false
+},
+"38_154": {
+"pas": 0,
+"land": 0.442,
+"air": 0.0,
+"edge": false
+},
+"38_155": {
+"pas": 1,
+"land": 0.977,
+"air": 0.0,
+"edge": false
+},
+"38_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"38_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"38_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"38_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"38_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"38_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"38_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"38_163": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"38_164": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"38_165": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"38_166": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"38_167": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"38_168": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"38_169": {
+"pas": 1,
+"land": 0.459,
+"air": 0.0,
+"edge": false
+},
+"39_153": {
+"pas": 0,
+"land": 0.193,
+"air": 0.0,
+"edge": false
+},
+"39_154": {
+"pas": 1,
+"land": 0.89,
+"air": 0.0,
+"edge": false
+},
+"39_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"39_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"39_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"39_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"39_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"39_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"39_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"39_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"39_163": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"39_164": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"39_165": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"39_166": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"39_167": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"39_168": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"39_169": {
+"pas": 0,
+"land": 0.64,
+"air": 0.0,
+"edge": false
+},
+"40_152": {
+"pas": 0,
+"land": 0.009,
+"air": 0.0,
+"edge": false
+},
+"40_153": {
+"pas": 1,
+"land": 0.592,
+"air": 0.0,
+"edge": false
+},
+"40_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"40_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"40_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"40_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"40_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"40_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"40_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"40_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"40_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"40_163": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"40_164": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"40_165": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"40_166": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"40_167": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"40_168": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"40_169": {
+"pas": 1,
+"land": 0.789,
+"air": 0.0,
+"edge": false
+},
+"40_170": {
+"pas": 0,
+"land": 0.046,
+"air": 0.0,
+"edge": false
+},
+"41_152": {
+"pas": 1,
+"land": 0.208,
+"air": 0.0,
+"edge": false
+},
+"41_153": {
+"pas": 0,
+"land": 0.921,
+"air": 0.0,
+"edge": false
+},
+"41_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"41_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"41_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"41_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"41_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"41_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"41_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"41_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"41_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"41_163": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"41_164": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"41_165": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"41_166": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"41_167": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"41_168": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"41_169": {
+"pas": 0,
+"land": 0.907,
+"air": 0.0,
+"edge": false
+},
+"41_170": {
+"pas": 1,
+"land": 0.157,
+"air": 0.0,
+"edge": false
+},
+"42_152": {
+"pas": 0,
+"land": 0.526,
+"air": 0.0,
+"edge": false
+},
+"42_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"42_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"42_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"42_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"42_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"42_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"42_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"42_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"42_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"42_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"42_163": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"42_164": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"42_165": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"42_166": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"42_167": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"42_168": {
+"pas": 0,
+"land": 1.0,
+"air": 0.005,
+"edge": false
+},
+"42_169": {
+"pas": 1,
+"land": 0.985,
+"air": 0.001,
+"edge": false
+},
+"42_170": {
+"pas": 0,
+"land": 0.246,
+"air": 0.0,
+"edge": false
+},
+"43_151": {
+"pas": 0,
+"land": 0.085,
+"air": 0.0,
+"edge": false
+},
+"43_152": {
+"pas": 1,
+"land": 0.817,
+"air": 0.0,
+"edge": false
+},
+"43_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"43_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"43_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"43_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"43_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"43_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"43_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"43_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"43_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"43_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"43_163": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"43_164": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"43_165": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"43_166": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"43_167": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"43_168": {
+"pas": 1,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"43_169": {
+"pas": 0,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"43_170": {
+"pas": 1,
+"land": 0.308,
+"air": 0.0,
+"edge": false
+},
+"44_151": {
+"pas": 1,
+"land": 0.337,
+"air": 0.0,
+"edge": false
+},
+"44_152": {
+"pas": 0,
+"land": 0.988,
+"air": 0.0,
+"edge": false
+},
+"44_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"44_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"44_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"44_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"44_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"44_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"44_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"44_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"44_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"44_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"44_163": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"44_164": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"44_165": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"44_166": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"44_167": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"44_168": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"44_169": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"44_170": {
+"pas": 0,
+"land": 0.344,
+"air": 0.0,
+"edge": false
+},
+"45_150": {
+"pas": 1,
+"land": 0.0,
+"air": 0.0,
+"edge": false
+},
+"45_151": {
+"pas": 0,
+"land": 0.597,
+"air": 0.0,
+"edge": false
+},
+"45_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_163": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_164": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_165": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_166": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_167": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_168": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_169": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"45_170": {
+"pas": 1,
+"land": 0.354,
+"air": 0.0,
+"edge": false
+},
+"46_150": {
+"pas": 0,
+"land": 0.114,
+"air": 0.0,
+"edge": false
+},
+"46_151": {
+"pas": 1,
+"land": 0.852,
+"air": 0.0,
+"edge": false
+},
+"46_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"46_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"46_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"46_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"46_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"46_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"46_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"46_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"46_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"46_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"46_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"46_163": {
+"pas": 1,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"46_164": {
+"pas": 0,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"46_165": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"46_166": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"46_167": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"46_168": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"46_169": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"46_170": {
+"pas": 0,
+"land": 0.339,
+"air": 0.0,
+"edge": false
+},
+"47_150": {
+"pas": 1,
+"land": 0.415,
+"air": 0.0,
+"edge": false
+},
+"47_151": {
+"pas": 0,
+"land": 0.997,
+"air": 0.0,
+"edge": false
+},
+"47_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"47_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"47_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"47_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"47_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"47_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"47_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"47_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"47_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"47_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"47_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"47_163": {
+"pas": 0,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"47_164": {
+"pas": 1,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"47_165": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"47_166": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"47_167": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"47_168": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"47_169": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"47_170": {
+"pas": 1,
+"land": 0.298,
+"air": 0.0,
+"edge": false
+},
+"48_149": {
+"pas": 1,
+"land": 0.023,
+"air": 0.0,
+"edge": false
+},
+"48_150": {
+"pas": 0,
+"land": 0.704,
+"air": 0.0,
+"edge": false
+},
+"48_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_163": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_164": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_165": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_166": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_167": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_168": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"48_169": {
+"pas": 1,
+"land": 0.976,
+"air": 0.0,
+"edge": false
+},
+"48_170": {
+"pas": 0,
+"land": 0.23,
+"air": 0.0,
+"edge": false
+},
+"49_149": {
+"pas": 0,
+"land": 0.2,
+"air": 0.0,
+"edge": false
+},
+"49_150": {
+"pas": 1,
+"land": 0.934,
+"air": 0.0,
+"edge": false
+},
+"49_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_163": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_164": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_165": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_166": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_167": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_168": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"49_169": {
+"pas": 0,
+"land": 0.885,
+"air": 0.0,
+"edge": false
+},
+"49_170": {
+"pas": 1,
+"land": 0.135,
+"air": 0.0,
+"edge": false
+},
+"50_149": {
+"pas": 1,
+"land": 0.408,
+"air": 0.0,
+"edge": false
+},
+"50_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_163": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_164": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_165": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_166": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_167": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_168": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"50_169": {
+"pas": 1,
+"land": 0.762,
+"air": 0.0,
+"edge": false
+},
+"50_170": {
+"pas": 0,
+"land": 0.03,
+"air": 0.0,
+"edge": false
+},
+"51_149": {
+"pas": 0,
+"land": 0.6,
+"air": 0.0,
+"edge": false
+},
+"51_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_163": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_164": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_165": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_166": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_167": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_168": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"51_169": {
+"pas": 0,
+"land": 0.607,
+"air": 0.0,
+"edge": false
+},
+"52_148": {
+"pas": 0,
+"land": 0.039,
+"air": 0.0,
+"edge": false
+},
+"52_149": {
+"pas": 1,
+"land": 0.771,
+"air": 0.0,
+"edge": false
+},
+"52_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_163": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_164": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_165": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_166": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_167": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_168": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"52_169": {
+"pas": 1,
+"land": 0.419,
+"air": 0.0,
+"edge": false
+},
+"53_148": {
+"pas": 1,
+"land": 0.183,
+"air": 0.0,
+"edge": false
+},
+"53_149": {
+"pas": 0,
+"land": 0.93,
+"air": 0.0,
+"edge": false
+},
+"53_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_163": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_164": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_165": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_166": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_167": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"53_168": {
+"pas": 1,
+"land": 0.925,
+"air": 0.0,
+"edge": false
+},
+"53_169": {
+"pas": 0,
+"land": 0.192,
+"air": 0.0,
+"edge": false
+},
+"54_148": {
+"pas": 0,
+"land": 0.325,
+"air": 0.0,
+"edge": false
+},
+"54_149": {
+"pas": 1,
+"land": 0.999,
+"air": 0.0,
+"edge": false
+},
+"54_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_163": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_164": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_165": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_166": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_167": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"54_168": {
+"pas": 0,
+"land": 0.672,
+"air": 0.0,
+"edge": false
+},
+"54_169": {
+"pas": 1,
+"land": 0.018,
+"air": 0.0,
+"edge": false
+},
+"55_148": {
+"pas": 1,
+"land": 0.448,
+"air": 0.0,
+"edge": false
+},
+"55_149": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_163": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_164": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_165": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_166": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"55_167": {
+"pas": 0,
+"land": 0.979,
+"air": 0.0,
+"edge": false
+},
+"55_168": {
+"pas": 1,
+"land": 0.347,
+"air": 0.0,
+"edge": false
+},
+"56_148": {
+"pas": 0,
+"land": 0.562,
+"air": 0.0,
+"edge": false
+},
+"56_149": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_163": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_164": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_165": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_166": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"56_167": {
+"pas": 1,
+"land": 0.706,
+"air": 0.0,
+"edge": false
+},
+"56_168": {
+"pas": 0,
+"land": 0.052,
+"air": 0.0,
+"edge": false
+},
+"57_147": {
+"pas": 0,
+"land": 0.036,
+"air": 0.0,
+"edge": false
+},
+"57_148": {
+"pas": 1,
+"land": 0.742,
+"air": 0.0,
+"edge": false
+},
+"57_149": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"57_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"57_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"57_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"57_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"57_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"57_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"57_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"57_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"57_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"57_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"57_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"57_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"57_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"57_163": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"57_164": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"57_165": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"57_166": {
+"pas": 1,
+"land": 0.894,
+"air": 0.0,
+"edge": false
+},
+"57_167": {
+"pas": 0,
+"land": 0.236,
+"air": 0.0,
+"edge": false
+},
+"58_147": {
+"pas": 1,
+"land": 0.245,
+"air": 0.0,
+"edge": false
+},
+"58_148": {
+"pas": 0,
+"land": 0.955,
+"air": 0.0,
+"edge": false
+},
+"58_149": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"58_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"58_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"58_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"58_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"58_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"58_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"58_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"58_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"58_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"58_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"58_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"58_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"58_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"58_163": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"58_164": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"58_165": {
+"pas": 1,
+"land": 0.929,
+"air": 0.0,
+"edge": false
+},
+"58_166": {
+"pas": 0,
+"land": 0.356,
+"air": 0.0,
+"edge": false
+},
+"58_167": {
+"pas": 1,
+"land": 0.001,
+"air": 0.0,
+"edge": false
+},
+"59_147": {
+"pas": 0,
+"land": 0.482,
+"air": 0.0,
+"edge": false
+},
+"59_148": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"59_149": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"59_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"59_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"59_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"59_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"59_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.003,
+"edge": false
+},
+"59_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"59_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"59_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"59_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"59_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"59_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"59_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"59_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"59_163": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"59_164": {
+"pas": 1,
+"land": 0.993,
+"air": 0.0,
+"edge": false
+},
+"59_165": {
+"pas": 0,
+"land": 0.494,
+"air": 0.0,
+"edge": false
+},
+"59_166": {
+"pas": 1,
+"land": 0.007,
+"air": 0.0,
+"edge": false
+},
+"60_146": {
+"pas": 0,
+"land": 0.008,
+"air": 0.0,
+"edge": false
+},
+"60_147": {
+"pas": 1,
+"land": 0.685,
+"air": 0.0,
+"edge": false
+},
+"60_148": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"60_149": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"60_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"60_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"60_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"60_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"60_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"60_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"60_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"60_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"60_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"60_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"60_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"60_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"60_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"60_163": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"60_164": {
+"pas": 0,
+"land": 0.711,
+"air": 0.0,
+"edge": false
+},
+"60_165": {
+"pas": 1,
+"land": 0.075,
+"air": 0.0,
+"edge": false
+},
+"61_146": {
+"pas": 1,
+"land": 0.121,
+"air": 0.0,
+"edge": false
+},
+"61_147": {
+"pas": 0,
+"land": 0.871,
+"air": 0.0,
+"edge": false
+},
+"61_148": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"61_149": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"61_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"61_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"61_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"61_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"61_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"61_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"61_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"61_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"61_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"61_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"61_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"61_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"61_162": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"61_163": {
+"pas": 0,
+"land": 0.875,
+"air": 0.0,
+"edge": false
+},
+"61_164": {
+"pas": 1,
+"land": 0.192,
+"air": 0.0,
+"edge": false
+},
+"62_146": {
+"pas": 0,
+"land": 0.292,
+"air": 0.0,
+"edge": false
+},
+"62_147": {
+"pas": 1,
+"land": 0.989,
+"air": 0.0,
+"edge": false
+},
+"62_148": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"62_149": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"62_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"62_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"62_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"62_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"62_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"62_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"62_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"62_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"62_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"62_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"62_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"62_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"62_162": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"62_163": {
+"pas": 1,
+"land": 0.538,
+"air": 0.0,
+"edge": false
+},
+"62_164": {
+"pas": 0,
+"land": 0.0,
+"air": 0.0,
+"edge": false
+},
+"63_146": {
+"pas": 1,
+"land": 0.451,
+"air": 0.0,
+"edge": false
+},
+"63_147": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"63_148": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"63_149": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"63_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"63_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"63_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"63_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"63_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"63_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"63_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"63_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"63_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"63_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"63_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"63_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"63_162": {
+"pas": 1,
+"land": 0.966,
+"air": 0.0,
+"edge": false
+},
+"63_163": {
+"pas": 0,
+"land": 0.273,
+"air": 0.0,
+"edge": false
+},
+"64_146": {
+"pas": 0,
+"land": 0.608,
+"air": 0.0,
+"edge": false
+},
+"64_147": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"64_148": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"64_149": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"64_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"64_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"64_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"64_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"64_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"64_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"64_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"64_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"64_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"64_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"64_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"64_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"64_162": {
+"pas": 0,
+"land": 0.75,
+"air": 0.0,
+"edge": false
+},
+"64_163": {
+"pas": 1,
+"land": 0.045,
+"air": 0.0,
+"edge": false
+},
+"65_145": {
+"pas": 0,
+"land": 0.035,
+"air": 0.0,
+"edge": false
+},
+"65_146": {
+"pas": 1,
+"land": 0.767,
+"air": 0.0,
+"edge": false
+},
+"65_147": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"65_148": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"65_149": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"65_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"65_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"65_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"65_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"65_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"65_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"65_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"65_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"65_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"65_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"65_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"65_161": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"65_162": {
+"pas": 1,
+"land": 0.531,
+"air": 0.0,
+"edge": false
+},
+"66_145": {
+"pas": 1,
+"land": 0.165,
+"air": 0.0,
+"edge": false
+},
+"66_146": {
+"pas": 0,
+"land": 0.915,
+"air": 0.0,
+"edge": false
+},
+"66_147": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"66_148": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"66_149": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"66_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"66_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"66_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"66_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"66_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"66_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"66_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"66_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"66_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"66_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"66_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"66_161": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"66_162": {
+"pas": 0,
+"land": 0.393,
+"air": 0.0,
+"edge": false
+},
+"67_145": {
+"pas": 0,
+"land": 0.305,
+"air": 0.0,
+"edge": false
+},
+"67_146": {
+"pas": 1,
+"land": 0.996,
+"air": 0.0,
+"edge": false
+},
+"67_147": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"67_148": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"67_149": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"67_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"67_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"67_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"67_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"67_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"67_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"67_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"67_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"67_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"67_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"67_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"67_161": {
+"pas": 0,
+"land": 0.983,
+"air": 0.0,
+"edge": false
+},
+"67_162": {
+"pas": 1,
+"land": 0.262,
+"air": 0.0,
+"edge": false
+},
+"68_145": {
+"pas": 1,
+"land": 0.447,
+"air": 0.0,
+"edge": false
+},
+"68_146": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"68_147": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"68_148": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"68_149": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"68_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"68_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"68_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"68_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"68_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"68_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"68_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"68_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"68_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"68_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"68_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"68_161": {
+"pas": 1,
+"land": 0.872,
+"air": 0.0,
+"edge": false
+},
+"68_162": {
+"pas": 0,
+"land": 0.122,
+"air": 0.0,
+"edge": false
+},
+"69_145": {
+"pas": 0,
+"land": 0.596,
+"air": 0.0,
+"edge": false
+},
+"69_146": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"69_147": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"69_148": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"69_149": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"69_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"69_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"69_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"69_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"69_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"69_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"69_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"69_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"69_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"69_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"69_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"69_161": {
+"pas": 0,
+"land": 0.719,
+"air": 0.0,
+"edge": false
+},
+"69_162": {
+"pas": 1,
+"land": 0.014,
+"air": 0.0,
+"edge": false
+},
+"70_144": {
+"pas": 0,
+"land": 0.03,
+"air": 0.0,
+"edge": false
+},
+"70_145": {
+"pas": 1,
+"land": 0.755,
+"air": 0.0,
+"edge": false
+},
+"70_146": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"70_147": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"70_148": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"70_149": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"70_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"70_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"70_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"70_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"70_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"70_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"70_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"70_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"70_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"70_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"70_160": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"70_161": {
+"pas": 1,
+"land": 0.549,
+"air": 0.0,
+"edge": false
+},
+"71_144": {
+"pas": 1,
+"land": 0.171,
+"air": 0.0,
+"edge": false
+},
+"71_145": {
+"pas": 0,
+"land": 0.918,
+"air": 0.0,
+"edge": false
+},
+"71_146": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"71_147": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"71_148": {
+"pas": 1,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"71_149": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"71_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"71_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"71_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"71_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"71_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"71_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"71_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"71_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"71_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"71_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"71_160": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"71_161": {
+"pas": 0,
+"land": 0.364,
+"air": 0.0,
+"edge": false
+},
+"72_144": {
+"pas": 0,
+"land": 0.338,
+"air": 0.0,
+"edge": false
+},
+"72_145": {
+"pas": 1,
+"land": 0.999,
+"air": 0.0,
+"edge": false
+},
+"72_146": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"72_147": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"72_148": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"72_149": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"72_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"72_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"72_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"72_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"72_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"72_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"72_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"72_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"72_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"72_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"72_160": {
+"pas": 0,
+"land": 0.909,
+"air": 0.0,
+"edge": false
+},
+"72_161": {
+"pas": 1,
+"land": 0.164,
+"air": 0.0,
+"edge": false
+},
+"73_144": {
+"pas": 1,
+"land": 0.503,
+"air": 0.0,
+"edge": false
+},
+"73_145": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"73_146": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"73_147": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"73_148": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"73_149": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"73_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"73_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"73_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"73_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"73_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"73_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"73_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"73_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"73_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"73_159": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"73_160": {
+"pas": 1,
+"land": 0.694,
+"air": 0.001,
+"edge": false
+},
+"73_161": {
+"pas": 0,
+"land": 0.015,
+"air": 0.0,
+"edge": false
+},
+"74_143": {
+"pas": 1,
+"land": 0.006,
+"air": 0.001,
+"edge": false
+},
+"74_144": {
+"pas": 0,
+"land": 0.671,
+"air": 0.0,
+"edge": true
+},
+"74_145": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"74_146": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"74_149": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"74_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"74_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"74_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"74_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"74_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"74_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"74_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"74_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"74_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"74_159": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"74_160": {
+"pas": 0,
+"land": 0.447,
+"air": 0.0,
+"edge": false
+},
+"75_143": {
+"pas": 0,
+"land": 0.154,
+"air": 0.001,
+"edge": true
+},
+"75_146": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"75_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"75_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"75_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"75_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"75_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"75_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"75_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"75_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"75_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"75_159": {
+"pas": 0,
+"land": 0.922,
+"air": 0.0,
+"edge": false
+},
+"75_160": {
+"pas": 1,
+"land": 0.19,
+"air": 0.0,
+"edge": false
+},
+"76_142": {
+"pas": 0,
+"land": 0.0,
+"air": 0.0,
+"edge": true
+},
+"76_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"76_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"76_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"76_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"76_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"76_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"76_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"76_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"76_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"76_159": {
+"pas": 1,
+"land": 0.737,
+"air": 0.0,
+"edge": false
+},
+"76_160": {
+"pas": 0,
+"land": 0.021,
+"air": 0.0,
+"edge": false
+},
+"77_142": {
+"pas": 1,
+"land": 0.424,
+"air": 0.0,
+"edge": true
+},
+"77_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"77_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.001,
+"edge": false
+},
+"77_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"77_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"77_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"77_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"77_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"77_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"77_158": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"77_159": {
+"pas": 0,
+"land": 0.589,
+"air": 0.0,
+"edge": false
+},
+"78_149": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"78_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"78_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"78_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"78_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"78_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"78_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"78_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"78_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"78_158": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"78_159": {
+"pas": 1,
+"land": 0.447,
+"air": 0.0,
+"edge": false
+},
+"79_149": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"79_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"79_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"79_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"79_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"79_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"79_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"79_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"79_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"79_158": {
+"pas": 1,
+"land": 0.995,
+"air": 0.0,
+"edge": false
+},
+"79_159": {
+"pas": 0,
+"land": 0.304,
+"air": 0.0,
+"edge": false
+},
+"80_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"80_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"80_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"80_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"80_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"80_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"80_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"80_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"80_158": {
+"pas": 0,
+"land": 0.905,
+"air": 0.0,
+"edge": false
+},
+"80_159": {
+"pas": 1,
+"land": 0.155,
+"air": 0.0,
+"edge": false
+},
+"81_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"81_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"81_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"81_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"81_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"81_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"81_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"81_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"81_158": {
+"pas": 1,
+"land": 0.749,
+"air": 0.0,
+"edge": false
+},
+"81_159": {
+"pas": 0,
+"land": 0.026,
+"air": 0.0,
+"edge": false
+},
+"82_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"82_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"82_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"82_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"82_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"82_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"82_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"82_157": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"82_158": {
+"pas": 0,
+"land": 0.586,
+"air": 0.0,
+"edge": false
+},
+"83_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"83_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"83_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"83_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"83_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"83_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"83_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"83_157": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"83_158": {
+"pas": 1,
+"land": 0.42,
+"air": 0.0,
+"edge": false
+},
+"84_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"84_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"84_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"84_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"84_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"84_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"84_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"84_157": {
+"pas": 1,
+"land": 0.973,
+"air": 0.0,
+"edge": false
+},
+"84_158": {
+"pas": 0,
+"land": 0.253,
+"air": 0.0,
+"edge": false
+},
+"85_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"85_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"85_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"85_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"85_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"85_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"85_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"85_157": {
+"pas": 0,
+"land": 0.841,
+"air": 0.0,
+"edge": false
+},
+"85_158": {
+"pas": 1,
+"land": 0.092,
+"air": 0.0,
+"edge": false
+},
+"86_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"86_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"86_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"86_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"86_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"86_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"86_156": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"86_157": {
+"pas": 1,
+"land": 0.685,
+"air": 0.0,
+"edge": false
+},
+"86_158": {
+"pas": 0,
+"land": 0.004,
+"air": 0.0,
+"edge": false
+},
+"87_149": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"87_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"87_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"87_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"87_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"87_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"87_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"87_156": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"87_157": {
+"pas": 0,
+"land": 0.523,
+"air": 0.0,
+"edge": false
+},
+"88_149": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"88_150": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"88_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"88_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"88_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"88_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"88_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"88_156": {
+"pas": 0,
+"land": 0.999,
+"air": 0.0,
+"edge": false
+},
+"88_157": {
+"pas": 1,
+"land": 0.347,
+"air": 0.0,
+"edge": false
+},
+"89_150": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"89_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"89_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"89_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"89_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"89_155": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"89_156": {
+"pas": 1,
+"land": 0.895,
+"air": 0.0,
+"edge": false
+},
+"89_157": {
+"pas": 0,
+"land": 0.148,
+"air": 0.0,
+"edge": false
+},
+"90_151": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"90_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"90_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"90_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"90_155": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"90_156": {
+"pas": 0,
+"land": 0.668,
+"air": 0.0,
+"edge": false
+},
+"90_157": {
+"pas": 1,
+"land": 0.009,
+"air": 0.0,
+"edge": false
+},
+"91_151": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"91_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"91_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"91_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"91_155": {
+"pas": 0,
+"land": 0.999,
+"air": 0.0,
+"edge": false
+},
+"91_156": {
+"pas": 1,
+"land": 0.409,
+"air": 0.0,
+"edge": false
+},
+"92_152": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"92_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"92_154": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"92_155": {
+"pas": 1,
+"land": 0.871,
+"air": 0.0,
+"edge": false
+},
+"92_156": {
+"pas": 0,
+"land": 0.131,
+"air": 0.0,
+"edge": false
+},
+"93_152": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"93_153": {
+"pas": 0,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"93_154": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": false
+},
+"93_155": {
+"pas": 0,
+"land": 0.601,
+"air": 0.0,
+"edge": false
+},
+"93_156": {
+"pas": 1,
+"land": 0.001,
+"air": 0.0,
+"edge": false
+},
+"94_153": {
+"pas": 1,
+"land": 1.0,
+"air": 0.0,
+"edge": true
+},
+"94_154": {
+"pas": 0,
+"land": 0.985,
+"air": 0.0,
+"edge": false
+},
+"94_155": {
+"pas": 1,
+"land": 0.328,
+"air": 0.0,
+"edge": false
+},
+"95_154": {
+"pas": 1,
+"land": 0.802,
+"air": 0.0,
+"edge": true
+},
+"95_155": {
+"pas": 0,
+"land": 0.076,
+"air": 0.0,
+"edge": false
+},
+"96_154": {
+"pas": 0,
+"land": 0.519,
+"air": 0.0,
+"edge": true
+},
+"97_154": {
+"pas": 1,
+"land": 0.218,
+"air": 0.0,
+"edge": true
+},
+"98_154": {
+"pas": 0,
+"land": 0.015,
+"air": 0.0,
+"edge": true
+}
+}

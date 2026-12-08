@@ -18,6 +18,11 @@ name = "Share"
 does = "Send someone a link that opens the map on the same view or place."
 
 [[stage]]
+id = "remember"
+name = "Remember"
+does = "Pin a memory to a spot on the map and read what others remember of their places."
+
+[[stage]]
 id = "help"
 name = "Help fix it"
 does = "Flag a spot where the map looks wrong, so it can be fixed."
@@ -36,6 +41,11 @@ steps = ["search", "share"]
 id = "flag-a-fault"
 name = "Flag a fault"
 steps = ["map", "report"]
+
+[[journey]]
+id = "remember-a-place"
+name = "Remember a place"
+steps = ["map", "memories"]
 
 # ---------------------------------------------------------------- look
 
@@ -62,6 +72,10 @@ gotchas = ["The map viewer loads from cdnjs.cloudflare.com: a browser that block
 id = "map.loads"
 name = "The map page, its data and its tiles load"
 
+[[feature.part]]   # v35: the page answers from memory; the redrawn squares are read behind it
+id = "map.opens-at-once"
+name = "The map page opens at once, never waiting on a database that is waking up"
+
 [[feature.part]]   # v12: a part of the map feature, beside map.loads
 id = "map.stays-on-https"
 name = "A browser that has opened the map once comes back over HTTPS for half a year, even by an http:// link"
@@ -77,6 +91,14 @@ name = "The locator shows the current view and flies where it's clicked"
 [[feature.part]]
 id = "map.zoom-tools"
 name = "The zoom and full-screen tools move the map"
+
+[[feature.part]]
+id = "map.raised-flyovers"
+name = "Zoomed in, flyovers stand on piers in both the AI art and the plain drawing"
+
+[[feature.part]]
+id = "map.refresh-redrawn-tiles"
+name = "After a partial redraw, both layers fetch tiles again in the redrawn areas while untouched tiles keep their cached addresses"
 
 [[feature]]
 id = "labels"
@@ -135,7 +157,7 @@ id = "focus"
 stage = "look"
 name = "Focus mode"
 story = "Click the map to see nothing but the map."
-summary = "A click anywhere on the map hides every widget: the logo, the tools, search, the places carousel, the pins, the locator and the credit. The next click, or Esc, brings them back as they were. Dragging and zooming never switch it, and it stays off while reporting a fault."
+summary = "A click anywhere on the map hides every widget: the logo, the tools, search, the places carousel, the pins, the locator and the credit. The next click, or Esc, brings them back as they were. Dragging and zooming never switch it, and it stays off while reporting a fault or while Memories is on."
 ways = [
   { kind = "page", how = "Click or tap the map itself (not a pin)" },
   { kind = "button", how = "Esc, or the / P and R keys, bring the widgets back" },
@@ -153,7 +175,7 @@ name = "A click on the map hides every widget, and the next click or Esc brings 
 
 [[feature.part]]
 id = "focus.not-on-widgets"
-name = "Pins, an open search and Report keep their own clicks"
+name = "Pins, memory pins, an open search, Report and Memories keep their own clicks"
 
 [[feature]]
 id = "art-layer"
@@ -249,14 +271,17 @@ id = "search"
 stage = "find"
 name = "Search"
 story = "Type a place, a street or a latitude and longitude and fly straight there."
-summary = "The search box finds the map's places, neighbourhoods, streets and points of interest as you type, and takes coordinates; picking a result flies there and marks the spot."
+summary = "The search box finds the map's places, neighbourhoods, streets and points of interest as you type, and takes coordinates; picking a result flies there and marks the spot. It forgives a letter or two of spelling, spacing and punctuation, listing those finds after the exact ones, and says so when a place people look for (Tambaram, Vandalur Zoo) is outside the map."
 ways = [
   { kind = "button", how = "The search box at the top right, or the / key" },
+  { kind = "url", how = "/api/search/proof/<part> (names, coordinates, outside or forgiving) runs the page's own search on the server and answers 200 when each of that part's searches lists what it must, or 500" },
 ]
 try = [
   { do = "Type “Marina”", see = "Marina Beach and nearby streets in the results" },
   { do = "Type 13.0500, 80.2824 and press Enter", see = "The map flies to that spot and marks it" },
   { do = "Type coordinates outside Chennai", see = "“Outside this map”, with the area it covers" },
+  { do = "Type “Conran Smith Road”", see = "Conron Smith Road, as OpenStreetMap spells it" },
+  { do = "Type “Vandalur Zoo”", see = "“Outside this map” first" },
 ]
 
 [[feature.part]]
@@ -269,7 +294,11 @@ name = "Search goes to a latitude and longitude on the map"
 
 [[feature.part]]
 id = "search.outside"
-name = "Coordinates outside the map say so"
+name = "Coordinates outside the map say so, and so does Vandalur Zoo"
+
+[[feature.part]]   # proven by agentcloud.toml's smoke check, which runs the page's own search (app/search.py)
+id = "search.forgiving"
+name = "Search forgives spelling, spacing and punctuation, and a search that found something still finds it first"
 
 # ---------------------------------------------------------------- share
 
@@ -303,10 +332,11 @@ id = "self-repair"
 stage = "help"
 name = "Self-repair"
 story = "A fault you flag is looked at and, when it is real, redrawn on the map without anyone stepping in."
-summary = "A few minutes after a fault is flagged on the AI art, the map reads the square around the spot, has a vision model decide whether the painting is really wrong there, and if so has the image model paint that square afresh from the plain drawing with the art around it as its border. The repaint is used only when the vision model finds it better with the layout kept; then the tiles are replaced and every visitor's map fetches them again. A report that is not about the painting, sits on water, or could not be repaired is left for a person. /api/repairs lists what it did."
+summary = "A few minutes after a fault is flagged on the AI art, the map reads the square around the spot, has a vision model decide whether the painting is really wrong there, and if so marks a box around the fault and has the image model repaint only that box, with the finished art all round it as its guide. Outside the box not a pixel changes. The repaint is used when the vision model finds the fault less visible and the picture no worse than before; then the tiles the box touches are replaced and every visitor's map fetches them again. A report that is not about the painting, sits on water, shows a fault the vision model can't place, or could not be repaired is left for a person, with nothing repainted round the spot as a guess. /api/repairs lists what it did."
 ways = [
   { kind = "page", how = "Flag a fault with Report; nothing more to do" },
   { kind = "url", how = "/api/repairs lists each report it looked at and what became of it" },
+  { kind = "url", how = "/api/repairs/hole?box=ymin,xmin,ymax,xmax shows the area it would repaint for a fault boxed there, or 404 when it would repaint none" },
 ]
 try = [
   { do = "Flag a square of mismatched ground with “Looks off”", see = "Within about fifteen minutes /api/repairs shows it redrawn, and the map shows the repaired ground after a reload" },
@@ -315,7 +345,8 @@ try = [
 gotchas = [
   "It runs only once a person has set GEMINI_API_KEY, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY in the console.",
   "At most 20 paid repaints start in a day; later reports wait their turn.",
-  "Water is never repainted, and the outer ring of the square is never changed, so a fault right at its edge may remain.",
+  "Water is never repainted, and the repainted box stays 150 px inside the square it reads, so a fault right at that square's edge may remain.",
+  "The bar is no worse than before, not perfect: a repair may leave a soft join or redraw a building differently.",
 ]
 
 [[feature.part]]
@@ -324,7 +355,19 @@ name = "A flagged fault is inspected, and one that isn't real is dismissed"
 
 [[feature.part]]
 id = "self-repair.redraw"
-name = "A real fault is repainted, and used only when judged better with the layout kept"
+name = "A real fault is repainted in a box around it, used only when the fault is less visible and the picture no worse"
+
+[[feature.part]]   # v36: only the box around the fault is repainted
+id = "self-repair.box-only"
+name = "Outside the repainted box not a pixel of the art changes"
+
+[[feature.part]]   # v36: REDRAW_RETRY_OLD=1
+id = "self-repair.second-look"
+name = "A fault the first method couldn't repair, or waved through, gets one more look with the new one"
+
+[[feature.part]]   # v39: no usable fault box means no repaint, never a guess round the spot
+id = "self-repair.no-guess"
+name = "A fault the vision model can't place, or that lies in the square's outer edge, is left for a person and nothing is repainted"
 
 [[feature.part]]
 id = "self-repair.publish"
@@ -366,3 +409,61 @@ name = "Every fault has a known kind and status"
 [[feature.part]]
 id = "report.hourly-limit"
 name = "One address can flag at most 20 faults an hour"
+
+# ---------------------------------------------------------------- remember
+
+[[feature]]   # v41
+id = "memories"
+stage = "remember"
+name = "Memories"
+story = "Pin a memory to a spot on the map, and read the memories other people pinned."
+summary = "The Memories tool turns a layer of memories on and off; it is off on a first visit and remembered in this browser, and nothing of it loads until it is on. With it on, a click on a spot opens a form for a memory of up to 280 characters, with a name to show (up to 40) and a year (1900 to this year) if you like. Nobody signs in. A new memory is shown only once it has been checked, usually within a minute or two; one with abuse, hate, sexual content, spam, a link or someone's private details is never shown. Shown memories are small pins, grouped into one counted pin when close together at the current zoom; a pin opens a card with the text, the name and the year, and a Flag button. A memory three different browsers flag is hidden. The browser that pinned a memory sees it while it waits and can take it back. Turning Memories on never waits on a database waking from sleep: the list answers from memory and is read again behind it, and a memory hidden or taken back leaves it at once."
+ways = [
+  { kind = "button", how = "“Memories” in the tools at the top right" },
+  { kind = "page", how = "With Memories on, click a spot on the map to pin a memory, or a pin to read one" },
+  { kind = "url", how = "/api/memories lists the memories shown on the map" },
+]
+try = [
+  { do = "Turn on “Memories”, click a spot, write a memory and save", see = "“Thanks. It shows on the map once it has been checked…”, and a dashed pin only your browser sees" },
+  { do = "Click your dashed pin, then “Take it back”", see = "“Taken back.”, and the pin goes" },
+  { do = "Zoom out with Memories on", see = "Pins close together become one pin with a count; clicking it zooms in until they come apart" },
+]
+gotchas = [
+  "Memories are checked only once a person has set GEMINI_API_KEY in the console; without it, as on a mirror, they wait and are never shown.",
+  "One address can pin at most 5 memories an hour.",
+  "The list of shown memories is up to a minute old.",
+  "The map shows the newest 5000 shown memories at most; older ones aren't served.",
+  "While Memories is on, a click on the map pins a memory, so it doesn't hide the widgets.",
+]
+
+[[feature.part]]
+id = "memories.toggle"
+name = "The Memories tool turns the layer on and off, is off at first, and is remembered in this browser"
+
+[[feature.part]]
+id = "memories.pin"
+name = "A memory of up to 280 characters, with a name and a year if wanted, is pinned to a spot"
+
+[[feature.part]]
+id = "memories.checked-first"
+name = "A memory is shown only once it has been checked, and a refused one is never shown"
+
+[[feature.part]]
+id = "memories.pins"
+name = "Shown memories are pins, grouped with a count when close together, and a pin opens its card"
+
+[[feature.part]]
+id = "memories.flag"
+name = "A memory three different browsers flag is hidden"
+
+[[feature.part]]
+id = "memories.take-back"
+name = "Only the browser that pinned a memory can take it back"
+
+[[feature.part]]
+id = "memories.hourly-limit"
+name = "One address can pin at most 5 memories an hour"
+
+[[feature.part]]   # v46: the list answers from memory; it is read again behind the answer
+id = "memories.opens-at-once"
+name = "The list of shown memories answers at once, never waiting on a database that is waking up"

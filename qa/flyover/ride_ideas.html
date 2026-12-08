@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ride ideas, Pixel Chennai prototype</title>
+<!-- A prototype of five ideas for the metro ride (rc, 22 Nov 2026). One file, nothing is loaded from anywhere. Built by
+     qa/flyover/ride_ideas_build.py from this template: the trains' core of web-app/web/public/metro.js as it is, the routes of
+     metro_x6.json, the places of viewer_x6.json and one overview picture of the map (pyramid level 13: 128 art pixels to one). -->
+<style>
+:root {
+  --ink: #201e1c; --ink-2: #2a2724; --ink-3: #3a3530; --line: rgba(241, 232, 210, .14);
+  --cream: #f1e8d2; --cream-2: rgba(241, 232, 210, .72); --cream-3: rgba(241, 232, 210, .64);
+  --terra: #c8452d; --terra-2: #d9573e; --green: #2d6a4f; --gold: #e9c46a; --chrome: rgba(32, 30, 28, .94);
+  --lift: 0 8px 24px rgba(10, 9, 8, .32), 0 1px 3px rgba(10, 9, 8, .38);
+  --f: 'Hind Madurai', 'Noto Sans Tamil', 'Tamil Sangam MN', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --gap: 14px; --ease: cubic-bezier(.16, 1, .3, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--cream); font: 400 14px/1.45 var(--f); -webkit-font-smoothing: antialiased; }
+button, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+[hidden] { display: none !important; }
+#map { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+#map.riding { cursor: default; } #map.dragging { cursor: grabbing; }
+.chip { background: var(--chrome); border: 1px solid var(--line); box-shadow: var(--lift); border-radius: 16px; }
+.brand { position: fixed; z-index: 5; top: var(--gap); left: var(--gap); display: flex; align-items: baseline; gap: 9px; padding: 8px 13px 7px; border-radius: 12px; }
+.brand b { font: 700 12.5px/1 'Pixel', ui-monospace, Menlo, monospace; letter-spacing: .22em; }
+.brand span { font-weight: 600; color: var(--gold); } .brand em { font-style: normal; font-size: 11.5px; color: var(--cream-3); }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 5px 13px; border-radius: 999px; background: var(--ink-3); color: var(--cream); font-weight: 600; font-size: 13px; line-height: 1.25; text-align: left; }
+.pill:hover { background: #4a443d; } .pill.primary { background: var(--terra); color: #fff8ec; } .pill.primary:hover { background: var(--terra-2); }
+.pill:disabled { opacity: .45; cursor: default; } .pill.line { background: var(--c); color: var(--on); } .pill.line:hover { filter: brightness(1.1); background: var(--c); }
+h2 { margin: 0; font: 700 16px/1.2 var(--f); } h2 span { display: block; margin-top: 2px; font: 600 12.5px/1.25 var(--f); color: var(--gold); }
+small, .small { font-size: 12px; color: var(--cream-2); }
+
+/* the plan: from, to, go */
+#plan { position: fixed; z-index: 6; top: 62px; left: var(--gap); width: 312px; padding: 14px 16px 16px; }
+#plan p { margin: 6px 0 12px; font-size: 13px; color: var(--cream-2); }
+.field { display: block; margin-top: 10px; } .field > span { display: block; margin-bottom: 4px; font-size: 12px; color: var(--cream-2); }
+.field select { width: 100%; height: 36px; padding: 0 30px 0 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--ink-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23f1e8d2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E") no-repeat right 11px center; appearance: none; -webkit-appearance: none; }
+#ways { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+#route { margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; }
+#route li { position: relative; padding: 3px 0 3px 18px; } #route li::before { content: ''; position: absolute; left: 3px; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--cream-3)); }
+#route li.x::before { border-radius: 2px; background: var(--gold); }
+#go { margin-top: 13px; width: 100%; }
+#hint { margin: 10px 0 0; font-size: 12px; color: var(--cream-3); }
+body.on #plan { display: none; }
+
+/* the ideas, to switch on and off */
+#ideas { position: fixed; z-index: 6; top: var(--gap); right: var(--gap); width: 286px; padding: 12px 14px 8px; }
+#ideas h2 { font-size: 14px; } #ideas h2 + small { display: block; margin: 2px 0 6px; }
+.idea { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.idea input { position: absolute; opacity: 0; pointer-events: none; }
+.idea i { flex: none; width: 34px; height: 20px; margin-top: 1px; border-radius: 999px; background: var(--ink-3); position: relative; transition: background .2s; }
+.idea i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--cream-2); transition: transform .2s var(--ease), background .2s; }
+.idea input:checked + i { background: var(--green); } .idea input:checked + i::after { transform: translateX(14px); background: var(--cream); }
+.idea input:focus-visible + i { outline: 2px solid var(--gold); outline-offset: 2px; }
+.idea b { display: block; font-weight: 600; font-size: 13.5px; line-height: 1.25; } .idea span { display: block; font-size: 12px; line-height: 1.35; color: var(--cream-2); }
+
+/* the ride card */
+#card { position: fixed; z-index: 6; left: var(--gap); bottom: var(--gap); width: 312px; padding: 13px 15px 15px; }
+.c-line { display: flex; gap: 10px; } .c-line > i { flex: none; width: 5px; border-radius: 3px; background: var(--c); } .c-line > div { flex: 1; min-width: 0; }
+.c-to { margin: 3px 0 0; font-size: 13px; color: var(--cream-2); }
+.c-tools { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.seg { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--ink-2); }
+.seg button { min-width: 36px; height: 26px; padding: 0 9px; border-radius: 999px; font-weight: 600; font-size: 12.5px; color: var(--cream-2); font-variant-numeric: tabular-nums; }
+.seg button[aria-pressed="true"] { background: var(--gold); color: var(--ink); }
+.bell { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 999px; background: var(--ink-2); color: var(--cream-2); font-size: 12.5px; font-weight: 600; }
+.bell[aria-pressed="true"] { background: var(--ink-3); color: var(--gold); } .bell svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.c-now { margin: 10px 0 0; padding: 7px 10px 8px; border-radius: 10px; background: var(--ink-2); line-height: 1.3; }
+.c-now small { display: block; } .c-now b { font-weight: 600; font-size: 14.5px; } .c-now span { margin-left: 7px; font-size: 12.5px; color: var(--cream-2); }
+.strip { position: relative; list-style: none; margin: 10px 0 0; padding: 0; --row: 28px; }
+.strip::before { content: ''; position: absolute; left: 9px; top: calc(var(--row) / 2); bottom: calc(var(--row) / 2); width: 4px; border-radius: 2px; background: var(--c); }
+.strip li { position: relative; height: var(--row); }
+.strip button { display: flex; align-items: center; gap: 0; width: 100%; height: 100%; padding: 0 8px 0 28px; border-radius: 8px; text-align: left; white-space: nowrap; overflow: hidden; }
+.strip button:hover:not(:disabled) { background: var(--ink-3); } .strip button:disabled { cursor: default; }
+.strip button::before { content: ''; position: absolute; left: 5px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #fffaf0; border: 2px solid var(--ink); box-sizing: border-box; }
+.strip .past button { color: var(--cream-3); } .strip .past button::before { background: var(--ink-3); border-color: var(--cream-3); }
+.strip .dest button::before { background: var(--gold); width: 14px; height: 14px; left: 4px; margin-top: -7px; } .strip .dest b { color: var(--gold); }
+.strip b { flex: none; max-width: 62%; font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; } .strip span { flex: 0 1 auto; min-width: 0; margin-left: 7px; font-size: 12px; color: var(--cream-2); overflow: hidden; text-overflow: ellipsis; }
+.strip em { flex: none; margin-left: auto; padding-left: 8px; font-style: normal; font-size: 11.5px; color: var(--cream-3); } .strip button:hover:not(:disabled) em { color: var(--gold); }
+.strip u { flex: none; width: 9px; height: 9px; margin-left: 7px; border-radius: 50%; outline: 1.5px solid var(--cream); outline-offset: -1px; }
+.strip .gap { height: 16px; } .strip .gap::after { content: ''; position: absolute; left: 9px; top: 3px; bottom: 3px; width: 4px; background: repeating-linear-gradient(var(--ink) 0 3px, transparent 3px 6px); }
+.strip .car { position: absolute; z-index: 1; left: 4px; width: 14px; height: 20px; margin-top: -10px; border-radius: 5px; background: #e6e9ed; border: 2px solid var(--ink); box-shadow: 0 0 0 2px var(--c); transition: top .25s linear; pointer-events: none; }
+.sight { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; padding: 8px 8px 8px 11px; border-radius: 10px; background: color-mix(in srgb, var(--green) 55%, var(--ink-2)); animation: rise .45s var(--ease); }
+.sight > span { flex: none; display: grid; } .sight div { flex: 1; min-width: 0; line-height: 1.3; } .sight b { display: block; font-weight: 600; font-size: 13.5px; } .sight .pill { min-height: 28px; background: rgba(241, 232, 210, .16); }
+.change { margin: 10px 0 0; } .change small { display: block; margin-bottom: 6px; } .change div { display: flex; flex-wrap: wrap; gap: 6px; }
+.c-foot { display: flex; gap: 6px; margin-top: 12px; }
+.arrived { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--gold); color: var(--ink); line-height: 1.3; animation: rise .45s var(--ease); }
+.arrived small { color: rgba(32, 30, 28, .84); display: block; } .arrived b { font-size: 16px; } .arrived span { margin-left: 7px; font-size: 13px; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+
+/* the announcement */
+#say { position: fixed; z-index: 7; top: var(--gap); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 11px; max-width: min(520px, calc(100vw - 28px)); padding: 9px 16px 9px 12px; border-radius: 14px; animation: drop .5s var(--ease); }
+#say > i { flex: none; width: 6px; align-self: stretch; border-radius: 3px; background: var(--c); }
+#say small { display: block; line-height: 1.25; } #say b { font-size: 15.5px; font-weight: 700; } #say span { margin-left: 8px; font-size: 13.5px; color: var(--gold); }
+@keyframes drop { from { opacity: 0; transform: translate(-50%, -10px); } }
+#note { position: fixed; z-index: 4; right: var(--gap); bottom: var(--gap); max-width: 286px; padding: 8px 12px; border-radius: 12px; font-size: 12px; line-height: 1.4; color: var(--cream-2); }
+
+@media (max-width: 760px) {
+  #ideas { top: auto; bottom: var(--gap); right: var(--gap); left: var(--gap); width: auto; max-height: 40vh; overflow: auto; }
+  body.on #ideas, #note { display: none; }
+  #plan { right: var(--gap); width: auto; }
+  #card { right: var(--gap); width: auto; max-height: 62vh; overflow: auto; }
+  #say { top: 58px; }
+}
+@media (prefers-reduced-motion: reduce) { .sight, .arrived, #say { animation: none; } .strip .car { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="map" aria-label="The map of Chennai with its three metro lines"></canvas>
+<header class="brand chip"><b>PIXEL CHENNAI</b><span>ride ideas</span><em>prototype</em></header>
+
+<aside id="plan" class="chip" aria-label="Plan a ride">
+  <h2>Plan a ride<span lang="ta">பயணத்தைத் திட்டமிடு</span></h2>
+  <p>Pick a station here or on the map.</p>
+  <label class="field"><span>From</span><select id="from"></select></label>
+  <label class="field" id="to-field"><span>To</span><select id="to"></select></label>
+  <div id="ways"></div>
+  <ol id="route" hidden></ol>
+  <button id="go" class="pill primary" type="button" hidden>Start the journey</button>
+  <p id="hint"></p>
+</aside>
+
+<aside id="ideas" class="chip" aria-label="The ideas">
+  <h2>Five ideas</h2><small>Switch each one off to feel the ride without it.</small>
+  <label class="idea"><input type="checkbox" data-idea="strip" checked><i></i><div><b>1 Line strip</b><span>The stops ahead in the card. Tap one to get off there.</span></div></label>
+  <label class="idea"><input type="checkbox" data-idea="journey" checked><i></i><div><b>2 Journey</b><span>Pick a destination. The ride changes line for you and ends there.</span></div></label>
+  <label class="idea"><input type="checkbox" data-idea="sights" checked><i></i><div><b>3 Sights on the way</b><span>The card names a place as the train passes it.</span></div></label>
+  <label class="idea"><input type="checkbox" data-idea="speed" checked><i></i><div><b>4 Speed</b><span>Ride at 1x, 2x or 4x.</span></div></label>
+  <label class="idea"><input type="checkbox" data-idea="say" checked><i></i><div><b>5 Announcements</b><span>Next station in Tamil and English, with a chime you can turn on.</span></div></label>
+</aside>
+
+<div id="say" class="chip" role="status" aria-live="polite" hidden></div>
+<aside id="card" class="chip" aria-label="Metro ride" hidden></aside>
+<p id="note" class="chip">The map here is one small overview picture, and time runs five times faster, so that this page is a single file. The real ride runs on the full map, sharp at any zoom. Scroll or pinch to zoom.</p>
+
+<script>/*CORE*/</script>
+<script>const FILE = /*METRO*/, PLACES = /*PLACES*/, MAP_SRC = '/*MAP*/', MAP_W = /*MAPW*/, MAP_H = /*MAPH*/;</script>
+<script>
+(() => {
+  // ---------------------------------------------------------------- the world: the real lines, on the overview picture
+  const S = 128, PACE = 5;                    // art pixels to a pixel of the overview; how much faster than the real ride time runs here at 1x
+  const RIDE_Z = () => innerWidth <= 760 ? 1.9 : 2.3;   // screen pixels to an overview pixel while riding: closer than this the one small picture turns to blur (rc: too close at 4.2)
+  const F = fleet(FILE), lines = F.lines, P = [0, 0, 0];
+  const light = c => { const n = parseInt(c.slice(1), 16); return (n >> 16) * 0.299 + (n >> 8 & 255) * 0.587 + (n & 255) * 0.114 > 150; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  for (const L of lines) {
+    const R = L.routes[0];
+    L.on = light(L.c) ? '#201e1c' : '#fffaf0';
+    L.st = R.st.map((s, k) => { at(R, s[0], P); return { L, k, en: s[1].trim(), ta: s[2] || '', x: P[0] / S, y: P[1] / S, x_: [] }; });
+    L.path = L.routes.map(R => { const p = new Path2D(); for (let i = 0; i < R.n; i += 3) p.lineTo(R.x[i] / S, R.y[i] / S); p.lineTo(R.x[R.n - 1] / S, R.y[R.n - 1] / S); return p; })[0];
+  }
+  const all = lines.flatMap(L => L.st);
+  for (const s of all) s.x_ = all.filter(q => q.L !== s.L && q.en === s.en);               // the same station on another line: a change
+  const places = PLACES.map(p => ({ name: p.name, ta: p.ta || '', area: p.area || '', x: p.x * 2 / S, y: p.y * 2 / S }));
+  const sim = { t: Math.random() * 3600, speed: PACE };
+  const locate = T => where(T.line.tt, sim.t + T.phase, T), route = T => T.line.routes[T.seg.r];
+  const ends = (L, r) => L.st[r ? 0 : L.st.length - 1];                                    // where a train on route r ends
+  const k0 = T => T.seg.r ? T.line.st.length - 1 - T.seg.k : T.seg.k;                      // the station ahead of train T, or where it stands, as an index of the line's list
+  const idea = { strip: true, journey: true, sights: true, speed: true, say: true };
+
+  // ---------------------------------------------------------------- idea 2: a journey, with a change of line where it needs one
+  function plan(a, b) {              // the fewest stops from station a to station b: legs [{ L, a, b, r }], a change costs as much as three stops
+    const dist = new Map([[a, 0]]), prev = new Map(), todo = [a];
+    while (todo.length) {
+      todo.sort((p, q) => dist.get(p) - dist.get(q)); const s = todo.shift();
+      if (s === b) break;
+      const next = [[s.L.st[s.k - 1], 1], [s.L.st[s.k + 1], 1], ...s.x_.map(q => [q, 3])];
+      for (const [q, c] of next) if (q && (!dist.has(q) || dist.get(s) + c < dist.get(q))) { dist.set(q, dist.get(s) + c); prev.set(q, s); if (!todo.includes(q)) todo.push(q); }
+    }
+    if (!dist.has(b)) return null;
+    const path = [b]; while (path[0] !== a) path.unshift(prev.get(path[0]));
+    const legs = [];
+    for (let i = 1; i < path.length; i++) {
+      const p = path[i - 1], q = path[i];
+      if (p.L !== q.L) continue;
+      const g = legs[legs.length - 1];
+      if (g && g.L === p.L && g.b === p.k) g.b = q.k; else legs.push({ L: p.L, a: p.k, b: q.k, r: q.k > p.k ? 0 : 1 });
+    }
+    return legs;
+  }
+  function minutes(legs) {           // the ride's length at 1x of the real map, in minutes: the timetable's own seconds
+    let t = 0;
+    for (const g of legs) { const n = g.L.st.length, ka = g.r ? n - 1 - g.a : g.a, kb = g.r ? n - 1 - g.b : g.b;
+      for (const s of g.L.tt.segs) if (s.r === g.r && s.k > ka && s.k <= kb) t += s.T; }
+    return Math.max(1, Math.round((t + 40 * (legs.length - 1)) / 60));
+  }
+
+  // ---------------------------------------------------------------- the ride
+  let ride = null;                   // { T, legs, i, dest, phase: 'ride' | 'change' | 'arrived', seen, sight, look, until, said }
+  function board(st, r) {            // the train that next draws up at station st on route r: the trains' clock jumps on to it
+    const L = st.L, k = r ? L.st.length - 1 - st.k : st.k; let best = null, least = Infinity;
+    for (const T of F.trains) if (T.line === L) { const w = due(L.tt, sim.t + T.phase, r, k, 2); if (w >= 0 && w < least) { least = w; best = T; } }
+    if (best && least > 5) sim.t += least - 5;
+    return best;
+  }
+  function start(st, r, legs) {
+    const T = board(st, r); if (!T) return;
+    ride = { T, legs: legs || null, i: 0, dest: legs ? legs[0].L.st[legs[0].b] : null, r, phase: 'ride', seen: new Set(), sight: null, look: null, until: 0, said: '' };
+    document.body.classList.add('on'); cv.classList.add('riding'); cam.tz = RIDE_Z(); paint(true);
+  }
+  function leave() { ride = null; say(null); document.body.classList.remove('on'); cv.classList.remove('riding'); card.hidden = true; fill(); }
+  function arrive(now) {             // the train stands at the stop asked for
+    const R = ride;
+    if (R.legs && R.i < R.legs.length - 1) { R.phase = 'change'; R.until = now + 3400; const g = R.legs[R.i + 1]; announce('Change here · இங்கே மாறவும்', g.L.en, g.L.ta, g.L.c); }
+    else { R.phase = 'arrived'; R.at = R.dest; announce('You have arrived · வந்து சேர்ந்தீர்கள்', R.dest.en, R.dest.ta, R.T.line.c); }
+    paint(true);
+  }
+  function step(now) {               // once a frame while a ride is on
+    const R = ride, T = R.T;
+    if (R.phase === 'change') { if (now > R.until) { R.i++; const g = R.legs[R.i]; R.T = board(g.L.st[g.a], g.r); R.r = g.r; R.dest = g.L.st[g.b]; R.phase = 'ride'; R.said = ''; paint(true); } return; }
+    if (R.phase !== 'ride') return;
+    locate(T);
+    if (R.dest && !T.seg.D && T.seg.r === R.r && k0(T) === R.dest.k) return arrive(now);
+    const st = T.line.st[k0(T)], key = T.seg.r + ':' + T.seg.k + ':' + (T.seg.D ? 1 : 0);
+    R.hold = !T.seg.D && !R.legs && st.x_.length > 0;                                       // standing where another line calls: time slows, so there is a moment to change
+    if (key !== R.said) {            // idea 5: say it once as the train sets off for a station, and once as it stands there
+      R.said = key;
+      if (T.seg.D) announce('Next station · அடுத்த நிலையம்', st.en, st.ta, T.line.c);
+      else if (st.x_.length && !R.legs) announce('Change here for the ' + st.x_.map(q => q.L.en).join(' and ') + ' · இங்கே மாறலாம்', st.en, st.ta, T.line.c);
+    }
+    if (idea.sights) {               // idea 3: a place within about 600 m of the train, named once a ride
+      at(route(T), T.d, P); const x = P[0] / S, y = P[1] / S;
+      if (R.sight && now > R.sight.until) { R.sight = null; paint(true); }
+      if (!R.sight) for (const p of places) if (!R.seen.has(p) && Math.hypot(p.x - x, p.y - y) < 38) { R.seen.add(p); R.sight = { p, until: now + 9000 }; paint(true); break; }
+    }
+  }
+
+  // ---------------------------------------------------------------- idea 5: the announcement, and its chime
+  const sayEl = document.getElementById('say'); let sound = false, audio = null, sayT = 0;
+  function chime() {
+    if (!sound) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)(); const t0 = audio.currentTime;
+      [[784, 0], [659, 0.22], [523, 0.44]].forEach(([f, d]) => {
+        const o = audio.createOscillator(), g = audio.createGain(); o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.16, t0 + d + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.55);
+        o.connect(g).connect(audio.destination); o.start(t0 + d); o.stop(t0 + d + 0.6);
+      });
+    } catch {}
+  }
+  function say(html, c) { clearTimeout(sayT); sayEl.hidden = !html; if (html) { sayEl.style.setProperty('--c', c); sayEl.innerHTML = html; sayEl.style.animation = 'none'; void sayEl.offsetWidth; sayEl.style.animation = ''; sayT = setTimeout(() => { sayEl.hidden = true; }, 4200); } }
+  function announce(what, en, ta, c) {
+    if (!idea.say && !/arrived|Change here ·/.test(what)) return;
+    say(`<i></i><div><small>${esc(what)}</small><b>${esc(en)}</b>${ta ? `<span lang="ta">${esc(ta)}</span>` : ''}</div>`, c); chime();
+  }
+
+  // ---------------------------------------------------------------- the ride card
+  const card = document.getElementById('card'); let shown = '';
+  const BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+  function paint(force) {
+    const R = ride; if (!R) return;
+    const T = R.T, L = T.line; locate(T);
+    const n = L.st.length, r = T.seg.r, here = k0(T), moving = !!T.seg.D, order = r ? L.st.slice().reverse() : L.st, at_ = T.seg.k;      // order: the stations the way the train runs; at_: the one ahead, or where it stands
+    const key = [L.id, r, at_, moving, R.phase, R.dest && R.dest.k, R.sight && R.sight.p.name, R.pick, sim.speed, sound, Object.values(idea).join('')].join();
+    if (key !== shown || force) {
+      shown = key;
+      const st = L.st[here], end = ends(L, r), left = R.dest ? Math.abs(R.dest.k - here) : 0;
+      let h = `<div class="c-line" style="--c:${L.c}"><i></i><div><h2>${esc(L.en)}<span lang="ta">${esc(L.ta)}</span></h2></div></div>
+        <p class="c-to">to ${esc(end.en)}${R.dest && R.phase === 'ride' ? ` · your stop: <b>${esc(R.dest.en)}</b>${left ? ` (${left} ${left > 1 ? 'stops' : 'stop'})` : ''}` : ''}</p>`;
+      if (idea.speed || idea.say) h += `<div class="c-tools">${idea.speed ? `<span class="seg" role="group" aria-label="Speed">${[1, 2, 4].map(v => `<button type="button" data-speed="${v}" aria-pressed="${sim.speed === v * PACE}">${v}x</button>`).join('')}</span>` : ''}
+        ${idea.say ? `<button class="bell" type="button" data-bell aria-pressed="${sound}">${BELL}${sound ? 'Chime on' : 'Chime off'}</button>` : ''}</div>`;
+      if (R.phase === 'arrived') h += `<p class="arrived"><small>You have arrived · வந்து சேர்ந்தீர்கள்</small><b>${esc(R.at.en)}</b><span lang="ta">${esc(R.at.ta)}</span></p>`;
+      else if (R.phase === 'change') { const g = R.legs[R.i + 1]; h += `<p class="arrived"><small>Change here · the next train is on its way</small><b>${esc(g.L.en)}</b><span>to ${esc(ends(g.L, g.r).en)}</span></p>`; }
+      else h += `<p class="c-now"><small>${moving ? 'Next station' : 'Now at'}</small><b>${esc(st.en)}</b>${st.ta ? `<span lang="ta">${esc(st.ta)}</span>` : ''}</p>`;
+      if (idea.strip && R.phase === 'ride') {      // idea 1: the stop behind, the stops ahead, and the stop asked for if it is further on
+        const a = Math.max(0, at_ - 1), di = R.dest ? order.indexOf(R.dest) : -1, b = Math.min(n - 1, Math.max(at_ + 3, a + 4)), rows = [];
+        for (let i = a; i <= b; i++) rows.push(i);
+        if (di > b) { if (di > b + 1) rows.push(-1); rows.push(di); }
+        R.rows = rows; R.a = a;
+        h += `<ol class="strip" style="--c:${L.c}"><li class="car" aria-hidden="true"></li>${rows.map(i => { if (i < 0) return '<li class="gap" aria-hidden="true"></li>';
+          const s = order[i], past = i < at_ || (i === at_ && !moving), can = i > at_ || (i === at_ && moving);
+          return `<li class="${past ? 'past' : ''}${s === R.dest ? ' dest' : ''}"><button type="button" data-stop="${s.k}"${can ? '' : ' disabled'} title="${can ? 'Get off at ' + esc(s.en) : ''}"><b>${esc(s.en)}</b>${s.ta ? `<span lang="ta">${esc(s.ta)}</span>` : ''}${
+            s.x_.map(q => `<u style="background:${q.L.c}" title="Change for the ${esc(q.L.en)}"></u>`).join('')}<em>${s === R.dest ? 'your stop' : can ? 'get off here' : ''}</em></button></li>`; }).join('')}</ol>`;
+      }
+      if (idea.sights && R.sight && R.phase === 'ride') h += `<div class="sight"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+        <div><small>Passing now</small><b>${esc(R.sight.p.name)}</b></div><button class="pill" type="button" data-look>Look</button></div>`;
+      if (R.phase === 'ride' && !moving && !R.legs && st.x_.length) h += `<div class="change"><small>Change here</small><div>${st.x_.map(q => [0, 1].filter(d => (d ? q.k > 0 : q.k < q.L.st.length - 1)).map(d =>
+        `<button class="pill line" type="button" style="--c:${q.L.c};--on:${q.L.on}" data-change="${q.L.id}:${q.k}:${d}">${esc(q.L.en)} to ${esc(ends(q.L, d).en)}</button>`).join('')).join('')}</div></div>`;
+      h += `<div class="c-foot">${R.phase === 'arrived' ? '<button class="pill primary" type="button" data-on>Ride on</button>' : ''}<button class="pill" type="button" data-leave>${R.phase === 'arrived' ? 'Step out here' : 'Leave the train'}</button></div>`;
+      card.innerHTML = h; card.hidden = false;
+    }
+    const car = card.querySelector('.car');   // the train's marker slides down the strip between the stop behind and the stop ahead
+    if (car && R.rows) {
+      const Rt = route(T), row = 28, i = R.rows.indexOf(at_), d0 = at_ > 0 ? Rt.st[at_ - 1][0] : Rt.st[0][0], f = moving ? Math.max(0, Math.min(1, (T.d - d0) / Math.max(1, Rt.st[at_][0] - d0))) : 1;
+      car.style.top = ((i < 0 ? 0 : i) - (at_ > R.a || !moving ? 1 - f : 0) + 0.5) * row + 'px'; car.hidden = i < 0;
+    }
+  }
+  card.addEventListener('click', e => {
+    const R = ride, b = e.target.closest('button'); if (!R || !b) return;
+    if (b.dataset.speed) sim.speed = +b.dataset.speed * PACE;
+    else if ('bell' in b.dataset) { sound = !sound; chime(); }
+    else if (b.dataset.stop) { const s = R.T.line.st[+b.dataset.stop]; R.dest = R.dest === s ? null : s; R.legs = null; R.r = R.T.seg.r; }
+    else if ('look' in b.dataset && R.sight) R.look = { p: R.sight.p, until: performance.now() + 4200 };
+    else if (b.dataset.change) { const [id, k, d] = b.dataset.change.split(':'), L = lines.find(M => M.id === id); return start(L.st[+k], +d); }
+    else if ('on' in b.dataset) { const s = R.at, r = R.r, ok = r ? s.k > 0 : s.k < s.L.st.length - 1; return start(s, ok ? r : 1 - r); }
+    else if ('leave' in b.dataset) return leave();
+    paint(true);
+  });
+
+  // ---------------------------------------------------------------- the plan panel
+  const from = document.getElementById('from'), to = document.getElementById('to'), ways = document.getElementById('ways'), list = document.getElementById('route'), go = document.getElementById('go'), hint = document.getElementById('hint');
+  const opts = first => `<option value="">${first}</option>` + lines.map(L => `<optgroup label="${esc(L.en)}">${L.st.map(s => `<option value="${L.id}:${s.k}">${esc(s.en)}</option>`).join('')}</optgroup>`).join('');
+  from.innerHTML = opts('Choose a station'); to.innerHTML = opts('Anywhere: just ride');
+  const pick = v => { if (!v) return null; const [id, k] = v.split(':'); return lines.find(L => L.id === id).st[+k]; };
+  let legs = null;
+  function fill() {
+    const a = pick(from.value), b = idea.journey ? pick(to.value) : null;
+    document.getElementById('to-field').hidden = !idea.journey;
+    legs = a && b && a !== b && !(a.en === b.en) ? plan(a, b) : null;
+    ways.innerHTML = a && !legs ? [0, 1].filter(d => (d ? a.k > 0 : a.k < a.L.st.length - 1)).map(d => `<button class="pill line" type="button" style="--c:${a.L.c};--on:${a.L.on}" data-way="${d}">to ${esc(ends(a.L, d).en)}</button>`).join('') : '';
+    list.hidden = go.hidden = !legs;
+    if (legs) {
+      list.innerHTML = legs.map((g, i) => `${i ? `<li class="x">Change at <b>${esc(g.L.st[g.a].en)}</b></li>` : ''}<li style="--c:${g.L.c}"><b>${esc(g.L.en)}</b> to ${esc(g.L.st[g.b].en)}, ${Math.abs(g.b - g.a)} ${Math.abs(g.b - g.a) > 1 ? 'stops' : 'stop'}</li>`).join('');
+      go.textContent = `Start the journey · about ${minutes(legs)} min on the real map`;
+    }
+    hint.textContent = !a ? 'Tip: tap a station dot on the map.' : legs ? '' : idea.journey ? 'Board towards either end, or pick a destination above.' : 'Board towards either end.';
+  }
+  from.onchange = to.onchange = fill;
+  ways.addEventListener('click', e => { const b = e.target.closest('[data-way]'); if (b) start(pick(from.value), +b.dataset.way); });
+  go.onclick = () => { if (legs) start(legs[0].L.st[legs[0].a], legs[0].r, legs); };
+  for (const box of document.querySelectorAll('[data-idea]')) box.onchange = () => { idea[box.dataset.idea] = box.checked; if (!idea.speed) sim.speed = PACE; if (!idea.say) say(null); fill(); paint(true); };
+
+  // ---------------------------------------------------------------- the map: one picture, the lines, the stations, the trains
+  const cv = document.getElementById('map'), cx = cv.getContext('2d'), img = new Image(); img.src = MAP_SRC;
+  const box = lines.reduce((b, L) => { for (const s of L.st) { b[0] = Math.min(b[0], s.x); b[1] = Math.min(b[1], s.y); b[2] = Math.max(b[2], s.x); b[3] = Math.max(b[3], s.y); } return b; }, [1e9, 1e9, -1e9, -1e9]);
+  const cam = { x: (box[0] + box[2]) / 2, y: (box[1] + box[3]) / 2, z: 1, tz: 1 };
+  function fit() { const w = innerWidth, h = innerHeight, wide = w > 760; cam.tz = cam.z = Math.min((w - (wide ? 700 : 40)) / (box[2] - box[0]), (h - (wide ? 120 : 380)) / (box[3] - box[1])); cam.x = (box[0] + box[2]) / 2 - (wide ? 10 / cam.z : 0); cam.y = (box[1] + box[3]) / 2 + (wide ? 0 : 60 / cam.z); }
+  function size() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); }
+  addEventListener('resize', () => { size(); if (!ride) fit(); }); size(); fit();
+  const toScreen = (x, y) => [(x - cam.x) * cam.z + innerWidth / 2, (y - cam.y) * cam.z + innerHeight / 2];
+  function label(text, x, y, gold) {
+    cx.font = '600 12px ' + getComputedStyle(document.body).fontFamily; const w = cx.measureText(text).width + 12;
+    cx.fillStyle = gold ? '#e9c46a' : 'rgba(32, 30, 28, .88)'; cx.beginPath(); cx.roundRect ? cx.roundRect(x, y - 10, w, 20, 5) : cx.rect(x, y - 10, w, 20); cx.fill();
+    cx.fillStyle = gold ? '#201e1c' : '#f1e8d2'; cx.textBaseline = 'middle'; cx.fillText(text, x + 6, y + 0.5);
+  }
+  function draw(now) {
+    const d = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight, R = ride;
+    cx.setTransform(d, 0, 0, d, 0, 0); cx.fillStyle = '#201e1c'; cx.fillRect(0, 0, w, h);
+    cx.setTransform(cam.z * d, 0, 0, cam.z * d, (w / 2 - cam.x * cam.z) * d, (h / 2 - cam.y * cam.z) * d);
+    cx.imageSmoothingEnabled = cam.z < 1.5; if (img.complete && img.naturalWidth) cx.drawImage(img, 0, 0, MAP_W, MAP_H);
+    cx.lineJoin = cx.lineCap = 'round';
+    for (const L of lines) {         // the routes: bold from afar, a faint thread once the camera is close (as on the real map, where the art's own tracks show)
+      const mine = !R || R.T.line === L, a = cam.z < 2 ? 1 : 0.5;
+      cx.globalAlpha = a * (mine ? 0.9 : 0.5); cx.strokeStyle = 'rgba(32, 30, 28, .85)'; cx.lineWidth = (cam.z < 2 ? 6 : 4.5) / cam.z; cx.stroke(L.path);
+      cx.globalAlpha = a * (mine ? 1 : 0.55); cx.strokeStyle = L.c; cx.lineWidth = (cam.z < 2 ? 3.5 : 2.5) / cam.z; cx.stroke(L.path);
+    }
+    cx.globalAlpha = 1;
+    cx.setTransform(d, 0, 0, d, 0, 0);
+    const a = pick(from.value), b = idea.journey ? pick(to.value) : null, named = [];
+    for (const s of all) {
+      const [x, y] = toScreen(s.x, s.y); if (x < -40 || y < -20 || x > w + 40 || y > h + 20) continue;
+      const hot = s === a || s === b || (R && R.dest === s), big = hot || s.x_.length || s.k === 0 || s.k === s.L.st.length - 1;
+      cx.beginPath(); cx.arc(x, y, hot ? 6.5 : big ? 5 : 3.6, 0, 7); cx.fillStyle = hot ? '#e9c46a' : '#fffaf0'; cx.fill(); cx.lineWidth = 1.6; cx.strokeStyle = '#201e1c'; cx.stroke();
+      if (hot || (cam.z > 1.7 && (!R || s.L === R.T.line)) || (big && cam.z > 0.5 && !R)) named.push([s, x, y, hot]);
+    }
+    const said = new Set();
+    for (const [s, x, y, hot] of named.sort((p, q) => q[3] - p[3])) { if (said.has(s.en)) continue; said.add(s.en); label(s.en, x + 10, y, hot); }
+    for (const T of F.trains) {      // every train: a short bar in its line's colour; the one ridden is bigger, with a ring
+      locate(T); const Rt = route(T), mine = R && R.T === T && R.phase !== 'arrived', half = 44 * Math.max(1, 4.2 / cam.z);       // a train stays about as long on screen as the view pulls back
+      at(Rt, Math.max(0, T.d - half), P); const [x1, y1] = toScreen(P[0] / S, P[1] / S); at(Rt, Math.min(Rt.len, T.d + half), P); const [x2, y2] = toScreen(P[0] / S, P[1] / S);
+      if (Math.max(x1, x2) < -30 || Math.min(x1, x2) > w + 30 || Math.max(y1, y2) < -30 || Math.min(y1, y2) > h + 30) continue;
+      cx.lineCap = 'round';
+      if (mine) { cx.beginPath(); cx.arc((x1 + x2) / 2, (y1 + y2) / 2, 21 + 3 * Math.sin(now / 320), 0, 7); cx.strokeStyle = 'rgba(233, 196, 106, .9)'; cx.lineWidth = 2.5; cx.stroke(); }
+      const bar = (wd, col) => { cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.lineWidth = wd; cx.strokeStyle = col; cx.stroke(); };
+      bar(mine ? 12 : 8, '#201e1c'); bar(mine ? 8 : 5, '#e6e9ed'); bar(mine ? 3 : 2, T.line.c);
+    }
+    if (R && R.look) { const [x, y] = toScreen(R.look.p.x, R.look.p.y); cx.beginPath(); cx.arc(x, y, 9, 0, 7); cx.fillStyle = '#2d6a4f'; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = '#f1e8d2'; cx.stroke(); label(R.look.p.name + (R.look.p.area ? ', ' + R.look.p.area : ''), x + 14, y, true); }
+  }
+
+  // ---------------------------------------------------------------- hands on the map: drag, wheel and pinch, a tap on a station
+  let drag = null, moved = 0; const touches = new Map();
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); touches.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY]; moved = 0; });
+  cv.addEventListener('pointermove', e => {
+    if (!touches.has(e.pointerId)) return;
+    if (touches.size === 2) { const [p, q] = [...touches.values()], d0 = Math.hypot(p[0] - q[0], p[1] - q[1]); touches.set(e.pointerId, [e.clientX, e.clientY]); const [p2, q2] = [...touches.values()]; zoom(Math.hypot(p2[0] - q2[0], p2[1] - q2[1]) / Math.max(d0, 1)); moved = 99; return; }
+    const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.hypot(dx, dy); drag = [e.clientX, e.clientY]; touches.set(e.pointerId, drag);
+    if (!ride || ride.phase === 'arrived') { cam.x -= dx / cam.z; cam.y -= dy / cam.z; cv.classList.add('dragging'); }
+  });
+  const up = e => { touches.delete(e.pointerId); cv.classList.remove('dragging');
+    if (moved > 6 || ride) return;
+    let best = null, least = 16; for (const s of all) { const [x, y] = toScreen(s.x, s.y), far = Math.hypot(x - e.clientX, y - e.clientY); if (far < least) { least = far; best = s; } }
+    if (!best) return;
+    const v = best.L.id + ':' + best.k; if (from.value && idea.journey && from.value !== v) to.value = v; else from.value = v; fill();
+  };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { touches.delete(e.pointerId); });
+  function zoom(f) { cam.tz = cam.z = Math.max(0.12, Math.min(8, cam.z * f)); }
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+
+  // ---------------------------------------------------------------- the loop
+  let last = 0;
+  function tick(now) {
+    requestAnimationFrame(tick);
+    const dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
+    sim.t += dt * (ride && ride.hold && ride.phase === 'ride' ? Math.min(sim.speed, 1) : sim.speed);
+    if (ride) {
+      step(now);
+      const R = ride; if (R) {
+        if (R.look && now > R.look.until) R.look = null;
+        let tx = cam.x, ty = cam.y;
+        if (R.look) { tx = R.look.p.x; ty = R.look.p.y; }
+        else if (R.phase === 'ride') { locate(R.T); at(route(R.T), R.T.d, P); tx = P[0] / S; ty = P[1] / S + (innerWidth <= 760 ? 60 / cam.z : 0); }
+        else if (R.phase === 'change') { const g = R.legs[R.i + 1].L.st[R.legs[R.i + 1].a]; tx = g.x; ty = g.y; }
+        const f = 1 - Math.exp(-dt / (R.look ? 0.5 : 0.35)); cam.x += (tx - cam.x) * f; cam.y += (ty - cam.y) * f; cam.z += (cam.tz - cam.z) * (1 - Math.exp(-dt / 0.6));
+        paint(false);
+      }
+    }
+    draw(now);
+  }
+  fill(); requestAnimationFrame(tick);
+  window.proto = { start, plan, lines, sim, get ride() { return ride; }, leave, cam, idea };     // for the test
+})();
+</script>
+</body>
+</html>

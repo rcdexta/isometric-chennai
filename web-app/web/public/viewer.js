@@ -7,8 +7,11 @@
   // ---------------------------------------------------------------- language: English or Tamil, the whole interface
   // ?lang=ta or ?lang=en in the address wins, then the last choice, then the browser's own language
   const TA = {
-    search: 'தேடல்', places: 'இடங்கள்', out: 'சிறிது', in: 'பெரிது', full: 'முழுத்திரை', layer: 'AI ஓவியம்', share: 'பகிர்', report: 'புகார்', done: 'முடிந்தது', about: 'பற்றி',
+    search: 'தேடல்', places: 'இடங்கள்', out: 'சிறிது', in: 'பெரிது', full: 'முழுத்திரை', layer: 'AI ஓவியம்', share: 'பகிர்', more: 'மேலும்', report: 'புகார்', done: 'முடிந்தது', about: 'பற்றி',
     labels: 'பெயர்கள்', tipLabels: 'இடங்கள், முக்கியச் சாலைகளின் பெயர்களை வரைபடத்தில் காட்டு (N)', kLabels: 'இடம், சாலைப் பெயர்களைக் காட்ட / மறைக்க',
+    memories: 'நினைவுகள்', tipMemories: 'மக்கள் வரைபடத்தில் பதித்த நினைவுகள்; உங்கள் நினைவைப் பதிக்க ஓர் இடத்தைத் தொடவும்',
+    metro: 'மெட்ரோ', tipMetro: 'மெட்ரோ: வழித்தடங்கள், நிலையங்கள், ரயில் பயணம் (M)',
+    bus: 'பேருந்துகள்', tipBus: 'பேருந்துகள்: MTC வழித்தடங்களும் கால அட்டவணைப்படி ஓடும் பேருந்துகளும் (B)',
     lang: 'மொழி', langTip: 'மொழி: தமிழ். ஆங்கிலத்துக்கு மாற', hideTools: 'கருவிகளை மறை', showTools: 'கருவிகளைக் காட்டு',
     tipSearch: 'தேடல் (/)', tipPlaces: 'இந்த வரைபடத்தின் இடங்கள் (P)', tipFull: 'முழுத்திரை (F)', tipAbout: 'இந்த வரைபடம் பற்றி', tipIn: 'பெரிதாக்கு', tipOut: 'சிறிதாக்கு',
     tipShare: 'இந்தக் காட்சியின் இணைப்பைப் பகிர்', tipAi: 'AI பிக்சல் ஓவியம் காட்டப்படுகிறது. அடிப்படை வரைபடத்துக்கு மாற (L)', tipPlain: 'அடிப்படை வரைபடம் காட்டப்படுகிறது. AI பிக்சல் ஓவியத்துக்கு மாற (L)',
@@ -36,8 +39,11 @@
     Seam: 'இணைப்புக் கோடு', Sea: 'கடல்', 'Wrong place': 'தவறான இடம்', 'Looks off': 'சரியாக இல்லை', Other: 'வேறு',
   };
   const EN = {
-    search: 'Search', places: 'Places', out: 'Out', in: 'In', full: 'Full', layer: 'AI art', share: 'Share', report: 'Report', done: 'Done', about: 'About',
+    search: 'Search', places: 'Places', out: 'Out', in: 'In', full: 'Full', layer: 'AI art', share: 'Share', more: 'More', report: 'Report', done: 'Done', about: 'About',
     labels: 'Labels', tipLabels: 'Names of places and main roads on the map (N)', kLabels: 'Place and road names on or off',
+    memories: 'Memories', tipMemories: 'Memories people pinned to the map; click a spot to pin your own',
+    metro: 'Metro', tipMetro: 'Metro: the lines, their stations, and a ride on a train (M)',
+    bus: 'Buses', tipBus: 'Buses: MTC routes, and buses as the timetable runs them (B)',
     lang: 'Language', langTip: 'Language: English. Switch to Tamil', hideTools: 'Hide tools', showTools: 'Show tools',
     tipSearch: 'Search (/)', tipPlaces: 'Places on this map (P)', tipFull: 'Full screen (F)', tipAbout: 'About this map', tipIn: 'Zoom in', tipOut: 'Zoom out',
     tipShare: 'Share a link to this view', tipAi: 'Showing the AI pixel art. Switch to the procedural drawing (L)', tipPlain: 'Showing the procedural drawing. Switch to the AI pixel art (L)',
@@ -59,6 +65,10 @@
     repTip: 'Flag a fault on the map (R)', repHint: 'Click any spot that looks wrong · R toggles · Esc stops', repAsk: "What's wrong here?", repNote: 'Optional note, e.g. hard edge between tiles',
     cancel: 'Cancel', save: 'Save', repFail: 'Could not save that report.', repThanks: 'Thanks, reported. Click another spot, or press Esc to finish.',
   };
+  if (matchMedia('(hover: none)').matches) {   // a touch screen: one taps, and there is no Esc or R key
+    EN.repHint = 'Tap any spot that looks wrong · Done stops'; EN.repThanks = 'Thanks, reported. Tap another spot, or tap Done to finish.';
+    TA.repHint = TA.repHint.split(' · ')[0]; TA.repThanks = TA.repThanks.split(', அல்லது')[0] + '.';
+  }
   const asked = new URLSearchParams(location.search).get('lang');
   const LANG = ['en', 'ta'].includes(asked) ? asked : store.get('ic-lang') || ((navigator.language || '').toLowerCase().startsWith('ta') ? 'ta' : 'en');
   const ta = LANG === 'ta', t = window.icT = k => (ta && TA[k]) || EN[k] || k;       // report.js speaks through it too
@@ -72,6 +82,7 @@
   const pname = p => ta ? p.ta : p.name, pother = p => ta ? p.name : p.ta;            // a place's name in this language, and in the other
 
   const ICONS = {
+    menu: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
     labels: '<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><path d="M7.5 7.5h.01"/>',   // drawn in one 24px grid, 1.75 stroke (shapes after Lucide, ISC licence)
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     places: '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
@@ -80,7 +91,10 @@
     layer: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m2 12.65 9.17 4.16a2 2 0 0 0 1.66 0L22 12.65M2 17.65l9.17 4.16a2 2 0 0 0 1.66 0L22 17.65"/>',
     share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
     report: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+    memories: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M12 15s-3.5-2.1-3.5-4.2a1.8 1.8 0 0 1 3.5-.6 1.8 1.8 0 0 1 3.5.6C15.5 12.9 12 15 12 15Z"/>',
     about: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+    metro: '<rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16M12 3v8M8 19l-2 3M18 22l-2-3M8 15h.01M16 15h.01"/>',
+    bus: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 11h18M8 4v7M16 4v7M7 17v3M17 17v3M7 14h.01M17 14h.01"/>',
     chev: '<path d="m9 18 6-6-6-6"/>', left: '<path d="m15 18-6-6 6-6"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>',
     copy: '<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
     road: '<path d="M5 21 9 3M19 21 15 3M12 6v2M12 11v2M12 16v2"/>', poi: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
@@ -93,6 +107,12 @@
   // which map: <script src="viewer.js" data-data data-search data-base data-ai> overrides these (x6.html previews the next render)
   const CFG = Object.assign({ data: 'viewer_x.json', search: 'search_x.json', base: 'tiles/chennai_x5.dzi', ai: 'tiles/chennai_ai_x5.dzi', bg: '#cfc9bc' }, document.currentScript.dataset);
   document.documentElement.style.background = document.body.style.background = CFG.bg;   // the page around the map
+  // metro trains (metro.js): only when the page names their routes, <script data-metro="/metro_x6.json?v=N">, or the address says ?metro=1 to try them
+  const METRO = CFG.metro || (new URLSearchParams(location.search).get('metro') === '1' ? '/metro_x6.json?v=1' : '');
+  // MTC buses by the timetable (bus.js): the Buses tool shows when the page names their routes, <script data-bus="/bus_x6.json?v=N">
+  // (web/index.html does), or the address says ?bus=1 to try them. Off on every visit (rc: off by default, turned on like the
+  // trains); nothing of them loads until the tool is pressed.
+  const BUS = CFG.bus || (new URLSearchParams(location.search).get('bus') === '1' ? '/bus_x6.json?v=1' : '');
   // a layer given as {"u": its tiles' address, "w": width, "h": height} needs no descriptor file: a round trip less before the first tile
   const layerSrc = s => { try { const o = JSON.parse(s); return { Image: { xmlns: 'http://schemas.microsoft.com/deepzoom/2008', Url: o.u, Format: 'webp', Overlap: '0', TileSize: '512', Size: { Width: String(o.w), Height: String(o.h) } } }; } catch { return s; } };
   OpenSeadragon.setImageFormatsSupported({ webp: true });
@@ -103,13 +123,27 @@
   if (CFG.tv) {
     const url = OpenSeadragon.DziTileSource.prototype.getTileUrl;
     let patches = []; try { patches = JSON.parse(CFG.patches || '[]'); } catch {}
+    // data-redrawn names the places redrawn by hand in both layers, {n, cell, cells: "cx_cy ..."}, as cells of `cell` AI-layer
+    // pixels: a tile of either layer that touches one carries n too, so a partial redraw is fetched again only where it changed.
+    // A later redraw is one more of these in a list; a tile that touches both carries both names.
+    // A coarse tile covers far more cells than a place has (the whole-map tiles: billions, most beyond the map's edge), so it
+    // looks through the place's own cells instead; scanning every cell such a tile covers took seconds on each page load (1 Dec 2026).
+    let redrawn = []; try { redrawn = [].concat(JSON.parse(CFG.redrawn || '[]') || []).map(r => { const k = r.cells.split(' '); return { n: r.n, cell: r.cell, cells: new Set(k), xy: k.map(s => s.split('_').map(Number)) }; }); } catch {}
     OpenSeadragon.DziTileSource.prototype.getTileUrl = function (level, x, y) {
       let ver = CFG.tv;
-      if (patches.length && this.tilesUrl.includes('_ai_')) {
-        const side = this.getTileWidth(level) * 2 ** (this.maxLevel - level), x0 = x * side, y0 = y * side;
+      const ai = this.tilesUrl.includes('_ai_');
+      const side = this.getTileWidth(level) * 2 ** (this.maxLevel - level) * (ai ? 1 : 2), x0 = x * side, y0 = y * side;   // AI-layer pixels: the plain layer is half the size
+      if (patches.length && ai) {
         let n = 0;
         for (const p of patches) if (p[0] < x0 + side && p[2] > x0 && p[1] < y0 + side && p[3] > y0) n = Math.max(n, p[4]);
         if (n) ver += '-' + n;
+      }
+      for (const r of redrawn) {
+        const c = r.cell, ax = Math.floor(x0 / c), bx = Math.ceil((x0 + side) / c) - 1, ay = Math.floor(y0 / c), by = Math.ceil((y0 + side) / c) - 1;   // the cells the tile covers
+        let hit = false;
+        if ((bx - ax + 1) * (by - ay + 1) <= r.xy.length) { touch: for (let cx = ax; cx <= bx; cx++) for (let cy = ay; cy <= by; cy++) if (r.cells.has(cx + '_' + cy)) { hit = true; break touch; } }
+        else hit = r.xy.some(([cx, cy]) => cx >= ax && cx <= bx && cy >= ay && cy <= by);
+        if (hit) ver += '-' + r.n;
       }
       return url.call(this, level, x, y) + '?v=' + ver;
     };
@@ -141,7 +175,7 @@
     const it = base(), Z = it.imageToViewportZoom(z), W = v.container.clientWidth, pt = it.imageToViewportCoordinates(x, y);
     const dw = !mobile() && !dock.hidden ? 352 : 0, sh = mobile() && !dock.hidden ? dock.offsetHeight : !strip.hidden ? strip.offsetHeight + 16 : 0;
     const c = new OpenSeadragon.Point(pt.x - dw / 2 / (Z * W), pt.y + sh / 2 / (Z * W));
-    stopFly();
+    stopFly(); if (window.icMetro) window.icMetro.leave();                // a flight to somewhere else ends a metro ride
     if (!instant && !calm.matches) return glide(c, 1 / Z);
     v.viewport.zoomTo(Z, null, instant);
     v.viewport.panTo(c, instant);
@@ -238,21 +272,59 @@
   function setLayer(on) {
     aiOn = on; const it = aiItem(); if (it) it.setOpacity(on ? 1 : 0); smooth();
     const b = tool('layer'); b.setAttribute('aria-pressed', on);
-    b.title = t(on ? 'tipAi' : 'tipPlain');
+    b.title = t(on ? 'tipAi' : 'tipPlain'); underlay();
+  }
+  // The plain drawing is not fetched where the art hides it, which halves the tiles a visit downloads. data-cover names a
+  // small file of where the art is solid (one cell per 512 art pixels, drawn two cells inside its true edge): a view lying
+  // wholly on solid cells shows no drawing beneath, so that layer is switched off there and OpenSeadragon asks for none of
+  // its tiles. The drawing comes back at the art's edge, zoomed out, with the art switched off, and for good if the file
+  // doesn't arrive or an art tile that should exist fails to load.
+  let cover = null, coverOff = !CFG.cover, aiComing = false;
+  function underlay() {
+    const b = base(); if (!b) return;
+    let hide = false;
+    if (!coverOff && aiOn && (aiItem() || aiComing)) {
+      if (!cover) return;                                                  // still on its way: leave the layer as it is
+      const r = v.viewport.getBounds(true), k = cover.k;
+      const x0 = Math.floor(r.x * k), y0 = Math.floor(r.y * k), x1 = Math.ceil((r.x + r.width) * k), y1 = Math.ceil((r.y + r.height) * k);
+      hide = x0 >= 0 && y0 >= 0 && x1 <= cover.w && y1 <= cover.h && cover.sum(x0, y0, x1, y1) === (x1 - x0) * (y1 - y0);
+    }
+    if (b.getOpacity() !== (hide ? 0 : 1)) b.setOpacity(hide ? 0 : 1);
+  }
+  const drawingBack = () => { if (!coverOff) { coverOff = true; underlay(); } };
+  if (CFG.cover) {
+    fetch(CFG.cover).then(r => r.json()).then(d => {
+      const w = d.w, h = d.h, S = new Uint32Array((w + 1) * (h + 1));      // solid cells above and left of each point
+      for (let y = 0; y < h; y++) {
+        const on = new Uint8Array(w), row = d.rows[y]; for (let i = 0; i < row.length; i += 2) on.fill(1, row[i], row[i + 1]);
+        for (let x = 0, n = 0; x < w; x++) { n += on[x]; S[(y + 1) * (w + 1) + x + 1] = S[y * (w + 1) + x + 1] + n; }
+      }
+      cover = { w, h, k: d.aw / d.px, sum: (x0, y0, x1, y1) => S[y1 * (w + 1) + x1] - S[y0 * (w + 1) + x1] - S[y1 * (w + 1) + x0] + S[y0 * (w + 1) + x0] };
+      underlay();
+    }).catch(drawingBack);
+    setTimeout(() => { if (!cover) drawingBack(); }, 5000);
+    v.addHandler('update-viewport', underlay);
+    v.addHandler('tile-load-failed', e => {                                // an art tile that touches solid cells must exist
+      if (!cover || coverOff || !e.tile || e.tiledImage !== aiItem()) return;
+      const q = e.tile.bounds, k = cover.k, x0 = Math.max(0, Math.floor(q.x * k)), y0 = Math.max(0, Math.floor(q.y * k));
+      const x1 = Math.min(cover.w, Math.ceil((q.x + q.width) * k)), y1 = Math.min(cover.h, Math.ceil((q.y + q.height) * k));
+      if (x1 > x0 && y1 > y0 && cover.sum(x0, y0, x1, y1) > 0) drawingBack();
+    });
   }
   v.addOnceHandler('open', () => {
     opened = true;
-    const ai = layerSrc(CFG.ai), addAi = () => v.addTiledImage({ tileSource: ai, x: 0, width: 1, success: () => setLayer(aiOn) });
+    if (!coverOff && aiOn) { aiComing = true; base().setOpacity(0); }      // decided once the cover file is in (underlay)
+    const ai = layerSrc(CFG.ai), addAi = () => v.addTiledImage({ tileSource: ai, x: 0, width: 1, success: () => { setLayer(aiOn); metroWhenIdle(); }, error: () => { aiComing = false; drawingBack(); } });
     if (typeof ai !== 'string') addAi();                                   // described in the page: nothing to ask the server
-    else fetch(ai, { method: 'HEAD' }).then(r => { if (r.ok) addAi(); else tool('layer').hidden = true; }).catch(() => { tool('layer').hidden = true; });
+    else fetch(ai, { method: 'HEAD' }).then(r => { if (r.ok) addAi(); else { tool('layer').hidden = true; aiComing = false; drawingBack(); } }).catch(() => { tool('layer').hidden = true; aiComing = false; drawingBack(); });
     ready();
   });
 
   // ---------------------------------------------------------------- tools
   const TOOLS = [['search', t('search')], ['places', t('places')], 0, ['out', t('out')], ['in', t('in')], ['full', t('full')], 0,
-    ['layer', t('layer')], ['labels', t('labels')], ['share', t('share')], ['report', t('report')], ['about', t('about')], ['lang', t('lang')], 0, ['collapse', '']];
+    ['layer', t('layer')], ['labels', t('labels')], ['memories', t('memories')], ...(METRO ? [['metro', t('metro')]] : []), ['menu', t('more')], 1, ...(BUS ? [['bus', t('bus')]] : []), ['share', t('share')], ['report', t('report')], ['about', t('about')], ['lang', t('lang')], 2, 0, ['collapse', '']];
   const nav = $('.tools');
-  nav.innerHTML = TOOLS.map(t => !t ? '<i class="sep" aria-hidden="true"></i>' :
+  nav.innerHTML = TOOLS.map(t => !t ? '<i class="sep" aria-hidden="true"></i>' : t === 1 ? '<div class="tools-menu">' : t === 2 ? '</div>' :
     `<button class="tool${t[0] === 'search' ? ' tool-search' : ''}" type="button" data-tool="${t[0]}"${t[0] === 'report' ? ' hidden' : ''}
       aria-label="${t[1] || EN.hideTools}">${t[0] === 'lang' ? `<span class="sw" aria-hidden="true"><b${ta ? '' : ' class="on"'}>EN</b><b lang="ta"${ta ? ' class="on"' : ''}>த</b></span>`
         : icon(t[0] === 'collapse' ? 'chev' : t[0])}${t[1] ? `<span class="lbl">${t[1]}</span>` : ''}</button>`).join('');
@@ -260,12 +332,18 @@
   tool('full').hidden = !document.documentElement.requestFullscreen;
   tool('search').title = t('tipSearch'); tool('places').title = t('tipPlaces'); tool('full').title = t('tipFull'); tool('about').title = t('tipAbout');
   tool('in').title = t('tipIn'); tool('out').title = t('tipOut'); tool('share').title = t('tipShare');
-  tool('labels').title = t('tipLabels');
+  tool('labels').title = t('tipLabels'); tool('memories').title = t('tipMemories'); tool('memories').setAttribute('aria-pressed', false);
+  if (METRO) { tool('metro').title = t('tipMetro'); tool('metro').setAttribute('aria-pressed', false); nav.classList.add('more'); }
+  if (BUS) { tool('bus').title = t('tipBus'); tool('bus').setAttribute('aria-pressed', false); }   // in the More menu on a phone
   tool('lang').title = t('langTip'); tool('lang').setAttribute('aria-label', t('langTip')); tool('collapse').setAttribute('aria-label', t('hideTools'));
   if (store.get('ic-tools') === 'collapsed') nav.classList.add('collapsed'), tool('collapse').setAttribute('aria-label', t('showTools'));
+  const menu = on => { nav.classList.toggle('menu-open', on); tool('menu').setAttribute('aria-expanded', on); };
+  menu(false);
+  addEventListener('pointerdown', e => { if (!nav.contains(e.target)) menu(false); }, true);
   nav.addEventListener('click', e => {
     const b = e.target.closest('[data-tool]'); if (!b) return;
     const t = b.dataset.tool;
+    menu(t === 'menu' && !nav.classList.contains('menu-open'));   // any other tool, one of the menu's own too, closes it
     if (['in', 'out'].includes(t)) stopFly();
     if (t === 'search') openSearch();
     if (t === 'places') strip.hidden ? showPlaces() : closePlaces();
@@ -273,6 +351,9 @@
     if (t === 'full') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
     if (t === 'layer') setLayer(!aiOn);
     if (t === 'labels') setLabels(!labelsOn);
+    if (t === 'memories') setMemories(!memOn);
+    if (t === 'metro') metro().then(m => m.toggle()).catch(() => { metroJs = null; });
+    if (t === 'bus') bus().then(m => m.toggle()).catch(() => { busJs = null; });
     if (t === 'share') share();
     if (t === 'about') dockMode === 'about' ? closeDock() : showAbout();
     if (t === 'collapse') { const c = nav.classList.toggle('collapsed'); store.set('ic-tools', c ? 'collapsed' : ''); b.setAttribute('aria-label', tr(c ? 'showTools' : 'hideTools')); }
@@ -285,6 +366,25 @@
     location.replace(location.pathname + (q.toString() ? '?' + q : '') + (current ? '#' + current.slug : ''));
     if (current) location.reload();       // only the fragment changed: the page would not load again by itself
   }
+  // memories: off on a first visit, remembered per browser. memories.js and /api/memories load only once it is turned on.
+  let memOn = store.get('ic-memories') === 'on', memJs = null;
+  function setMemories(on) {
+    memOn = on; store.set('ic-memories', on ? 'on' : 'off'); tool('memories').setAttribute('aria-pressed', on);
+    if (on && !memJs) memJs = new Promise((ok, no) => document.head.appendChild(Object.assign(document.createElement('script'), { src: '/memories.js?v=2', onload: ok, onerror: no })));
+    if (memJs) memJs.then(() => window.icMemories(memOn)).catch(() => { memJs = null; });
+  }
+  // metro trains: metro.js and the routes load only on a page that asks for them (METRO), when the Metro tool is pressed
+  // MTC buses: bus.js and its data load when the Buses tool is pressed, and never before
+  let busJs = null;
+  const bus = () => busJs || (busJs = new Promise((ok, no) => { document.head.appendChild(Object.assign(document.createElement('script'), { src: '/bus.js?v=2', onload: () => ok(window.icBus), onerror: no })).dataset.src = BUS; }));
+  let metroJs = null;
+  const metro = () => metroJs || (metroJs = new Promise((ok, no) => { document.head.appendChild(Object.assign(document.createElement('script'), { src: '/metro.js?v=1', onload: () => ok(window.icMetro), onerror: no })).dataset.src = METRO; }));
+  function metroWhenIdle() {
+    if (!METRO) return;
+    try { if (sessionStorage.getItem('ic-metro')) return void metro().catch(() => { metroJs = null; }); } catch {}   // the page was left in the middle of a ride or with the lines showing: metro.js takes that up again, at once
+    // otherwise nothing: the metro's script and routes load when the Metro tool is pressed (rc, 29 Nov 2026: "all bus or train
+    // related data should be lazy loaded when the buttons are clicked")
+  }
   function syncTools() {
     tool('places').setAttribute('aria-pressed', !strip.hidden);
     tool('about').setAttribute('aria-pressed', dockMode === 'about');
@@ -294,7 +394,7 @@
   function miniMap() {
     const M = D.mini, box = $('.mini'); if (!M || !box) return;
     const [a, b, c, d, e, f] = M.A, det = a * e - b * d, img = $('img', box), poly = $('polygon', box), dot = $('circle', box);
-    img.src = M.img; $('svg', box).setAttribute('viewBox', `0 0 ${M.w} ${M.h}`); box.hidden = false;
+    img.src = M.img; box.style.aspectRatio = `${M.w} / ${M.h}`; $('svg', box).setAttribute('viewBox', `0 0 ${M.w} ${M.h}`); box.hidden = false;
     const toMini = (x, y) => { const E = (e * (x - c) - b * (y - f)) / det, N = (a * (y - f) - d * (x - c)) / det;     // map px -> UTM -> locator px
       return [(E - M.e[0]) / (M.e[1] - M.e[0]) * M.w, (M.n[1] - N) / (M.n[1] - M.n[0]) * M.h]; };
     const toPx = (u, w) => { const E = M.e[0] + u * (M.e[1] - M.e[0]), N = M.n[1] - w * (M.n[1] - M.n[0]); return [a * E + b * N + c, d * E + e * N + f]; };
@@ -330,6 +430,7 @@
       p.pin = el;
     }
     setLabels(labelsOn);
+    if (memOn) setMemories(true);
     const q = new URLSearchParams(location.search), h = decodeURIComponent(location.hash.slice(1));
     const lat = parseFloat(q.get('lat')), lng = parseFloat(q.get('lng')), z = parseFloat(q.get('zoom'));
     const hit = h && (D.places.find(p => p.slug === h) || D.places.find(p => p.slug.startsWith(h)));
@@ -371,11 +472,11 @@
     if (!dock.hidden) closeDock();
     if (!strip.firstChild) strip.innerHTML = `<button class="strip-go" type="button" data-dir="-1" aria-label="${t('earlier')}">${icon('left')}</button>
       <ol class="strip-row">${D.places.map(p => `<li><button class="pc" type="button" data-n="${p.n}">
-        <img data-src="${p.img}" alt="" width="160" height="100" draggable="false">
+        <img data-src="${p.img}?v=2" alt="" width="160" height="100" draggable="false">
         <span class="pc-t"><span class="num">${p.n}</span><b${ta ? ' lang="ta"' : ''}>${esc(pname(p))}</b><span lang="${ta ? 'en' : 'ta'}">${esc(pother(p))}</span></span></button></li>`).join('')}</ol>
       <button class="strip-go" type="button" data-dir="1" aria-label="${t('later')}">${icon('chev')}</button>`;
     if (!$('img[src]', strip)) {                                           // a picture is fetched as its card nears the visible part of the row
-      const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.src = e.target.dataset.src; near.unobserve(e.target); } }), { root: $('.strip-row', strip), rootMargin: '0px 340px' });
+      const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.src = e.target.dataset.src; near.unobserve(e.target); } }), { root: $('.strip-row', strip), rootMargin: innerWidth <= 720 ? '0px 150px' : '0px 340px' });
       $$('img[data-src]', strip).forEach(i => near.observe(i));
     }
     const was = !strip.hidden; strip.hidden = false; document.body.classList.add('strip-open');
@@ -434,7 +535,11 @@
 
   // ---------------------------------------------------------------- share
   let toastT = 0;
-  function toast(msg) { const t = $('.toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); }
+  function toast(msg, go) {       // with go the toast is a button that does it, and stays long enough to be read and reached (myreports.js)
+    const t = $('.toast'); t.textContent = go ? '' : msg; t.classList.toggle('act', !!go); t.classList.add('show');
+    if (go) t.appendChild(Object.assign(document.createElement('button'), { type: 'button', textContent: msg, onclick: () => { t.classList.remove('show'); go(); } }));
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), go ? 9000 : 1800);
+  }
   function copy(text, msg) {
     const fallback = () => { const ta = Object.assign(document.createElement('textarea'), { value: text }); document.body.appendChild(ta); ta.select();
       try { document.execCommand('copy'); toast(msg); } catch { toast(t('copyFailed')); } ta.remove(); };
@@ -448,34 +553,98 @@
   }
 
   // ---------------------------------------------------------------- search
+  // search core: from here to its end mark it touches no page, so tests/test_search.py runs it in node on the real data
   function norm(s) { return String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim(); }
   const score = (k, q) => k.startsWith(q) ? 0 : (' ' + k).includes(' ' + q) ? 1 : k.includes(q) ? 2 : -1;
-  const what = s => { s = String(s).replace(/^an? /, ''); return s.charAt(0).toUpperCase() + s.slice(1); };
-  let index = null, hits = [], sel = -1, searchT = 0, spot = null;
-  const loadIndex = () => index || (index = fetch(CFG.search).then(r => r.json()).then(d => {
-    d.areas.forEach(a => { a.k = `${norm(a[0])} ${norm(a[1])}`; }); d.streets.forEach(s => { s.k = `${norm(s[0])} ${norm(s[1])}`; });
-    d.pois.forEach(p => { p.k = norm(p[0]); }); return d; }));
-  const KIND = { suburb: 'Neighbourhood', neighbourhood: 'Neighbourhood', quarter: 'Neighbourhood', village: 'Village', hamlet: 'Village', town: 'Town' };
   const uniq = (list, key) => { const s = new Set(); return list.filter(e => { const k = key(e); return !s.has(k) && s.add(k); }); };
   const take = (list, q, n) => list.map(e => [score(e.k, q), e]).filter(a => a[0] >= 0).sort((a, b) => a[0] - b[0]).slice(0, n).map(a => a[1]);
+  // A forgiving match, for what the exact one misses: spacing and punctuation don't count ("Elliots" finds Elliot's Beach), and a
+  // word may be a letter off from 4 letters, two from 8 ("Conran" finds Conron); the last word may still be half typed.
+  function edits(a, b, max) {        // edits from a to b (a letter added, dropped, changed or two swapped), or max + 1 once past max
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let p2 = [], p = [...Array(b.length + 1).keys()];
+    for (let i = 1; i <= a.length; i++) {
+      const r = [i]; let low = i;
+      for (let j = 1; j <= b.length; j++) {
+        r[j] = Math.min(p[j] + 1, r[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) r[j] = Math.min(r[j], p2[j - 2] + 1);
+        low = Math.min(low, r[j]);
+      }
+      if (low > max) return max + 1;
+      p2 = p; p = r;
+    }
+    return p[b.length];
+  }
+  function near(e, q, qc, qw) {      // how far entry e is from the query (0 is no edit), or -1
+    if (!e.w) { e.w = e.k.split(' '); e.c = e.w.join(''); }
+    for (let i = 0, o = 0; i < e.w.length; o += e.w[i].length, i++) if (e.c.startsWith(qc, o)) return 0;
+    let cost = 0;
+    for (let j = 0; j < qw.length; j++) {
+      const a = qw[j], max = a.length >= 8 ? 2 : a.length >= 4 ? 1 : 0, last = j === qw.length - 1; let best = max + 1;
+      for (const w of e.w) {
+        if (w.startsWith(a)) { best = 0; break; }
+        if (max) best = Math.min(best, edits(a, w, max), last && w.length > a.length ? edits(a, w.slice(0, a.length), max) : best);
+      }
+      if (best > max) return -1;
+      cost += best;
+    }
+    return cost;
+  }
+  const loose = (list, q, n, qc, qw) => list.map(e => [score(e.k, q) < 0 ? near(e, q, qc, qw) : -1, e]).filter(a => a[0] >= 0).sort((a, b) => a[0] - b[0]).slice(0, n).map(a => a[1]);
+  // What a query finds, in order: the exact matches as before (places, names outside the map, neighbourhoods, streets, points of
+  // interest), so a search that found something still finds it first; then up to 5 forgiving ones. Each is [kind, entry].
+  function matches(q, places, ix) {
+    const out = [], street = s => s[0] + s[5];
+    take(places, q, 4).forEach(p => out.push(['place', p]));
+    take(ix.outside || [], q, 2).forEach(o => out.push(['outside', o]));
+    take(ix.areas, q, 3).forEach(a => out.push(['area', a]));
+    uniq(take(ix.streets, q, 12), street).slice(0, 5).forEach(s => out.push(['street', s]));
+    take(ix.pois, q, 5).forEach(p => out.push(['poi', p]));
+    const qc = q.replace(/ /g, ''), qw = q.split(' ');
+    if (qc.length < 4 || /^[\d ]+$/.test(q)) return out;
+    const seen = new Set(out.filter(m => m[0] === 'street').map(m => street(m[1]))), more = [];
+    loose(places, q, 4, qc, qw).forEach(p => more.push(['place', p]));
+    loose(ix.outside || [], q, 2, qc, qw).forEach(o => more.push(['outside', o]));
+    loose(ix.areas, q, 3, qc, qw).forEach(a => more.push(['area', a]));
+    uniq(loose(ix.streets, q, 12, qc, qw).filter(s => !seen.has(street(s))), street).slice(0, 5).forEach(s => more.push(['street', s]));
+    loose(ix.pois, q, 5, qc, qw).forEach(p => more.push(['poi', p]));
+    return out.concat(more.slice(0, 5));
+  }
+  // A latitude and longitude, either way round ("13.05, 80.28"): [lat, lon] on the map, 'outside' off it, or null for none
+  function coords(raw, b) {
+    const ll = raw.match(/^(-?\d{1,3}(?:\.\d+)?)\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)$/);
+    if (!ll) return null;
+    let lat = +ll[1], lon = +ll[2]; if (lat > 60 && lon < 60) [lat, lon] = [lon, lat];
+    return lon >= b[0] - 0.02 && lon <= b[2] + 0.02 && lat >= b[1] - 0.02 && lat <= b[3] + 0.02 ? [lat, lon] : 'outside';
+  }
+  function keyIndex(d) {
+    d.areas.forEach(a => { a.k = `${norm(a[0])} ${norm(a[1])}`; }); d.streets.forEach(s => { s.k = `${norm(s[0])} ${norm(s[1])}`; });
+    d.pois.forEach(p => { p.k = norm(p[0]); }); (d.outside || []).forEach(o => { o.k = `${norm(o[0])} ${norm(o[1])}`; }); return d;
+  }
+  // search core: end
+  const what = s => { s = String(s).replace(/^an? /, ''); return s.charAt(0).toUpperCase() + s.slice(1); };
+  let index = null, hits = [], sel = -1, searchT = 0, spot = null;
+  const loadIndex = () => index || (index = fetch(CFG.search).then(r => r.json()).then(keyIndex));
+  const KIND = { suburb: 'Neighbourhood', neighbourhood: 'Neighbourhood', quarter: 'Neighbourhood', village: 'Village', hamlet: 'Village', town: 'Town' };
+  const ROW = {
+    place: p => ({ kind: 'place', p, title: pname(p), sub: `${pother(p)} · ${p.area}` }),
+    outside: o => ({ kind: 'none', title: t('outside'), sub: (ta ? [o[1], o[0]] : o).join(' · ') }),
+    area: a => ({ kind: 'area', title: a[0], sub: [a[1], t(KIND[a[2]] || 'Area')].filter(Boolean).join(' · '), x: a[3], y: a[4], z: 0.5 }),
+    street: s => ({ kind: 'street', title: s[0], sub: [s[5] || t('Street'), s[1]].filter(Boolean).join(' · '), x: s[3], y: s[4], z: 1.0 }),
+    poi: p => ({ kind: 'poi', title: p[0], sub: [what(p[1]), p[4]].filter(Boolean).join(' · '), x: p[2], y: p[3], z: 1 }),
+  };
   async function runSearch() {
     const raw = input.value.trim(), q = norm(raw); sel = -1;
     if (!q || !D) { hits = []; results.hidden = true; return; }
-    const out = [], ll = raw.match(/^(-?\d{1,3}(?:\.\d+)?)\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)$/);
-    if (ll) {
-      let lat = +ll[1], lon = +ll[2]; if (lat > 60 && lon < 60) [lat, lon] = [lon, lat];
-      const b = D.geo.bbox;
-      if (lon >= b[0] - 0.02 && lon <= b[2] + 0.02 && lat >= b[1] - 0.02 && lat <= b[3] + 0.02) {
-        const [x, y] = ll2px(lon, lat); out.push({ kind: 'coord', title: `${lat.toFixed(5)}, ${lon.toFixed(5)}`, sub: t('goCoords'), x, y, z: 1 });
-      } else out.push({ kind: 'none', title: t('outside'), sub: t('covers') });
+    const out = [], ll = coords(raw, D.geo.bbox);
+    if (ll === 'outside') out.push({ kind: 'none', title: t('outside'), sub: t('covers') });
+    else if (ll) {
+      const [lat, lon] = ll, [x, y] = ll2px(lon, lat);
+      out.push({ kind: 'coord', title: `${lat.toFixed(5)}, ${lon.toFixed(5)}`, sub: t('goCoords'), x, y, z: 1 });
     }
-    take(D.places, q, 4).forEach(p => out.push({ kind: 'place', p, title: pname(p), sub: `${pother(p)} · ${p.area}` }));
-    hits = out.slice(); render();
+    hits = out.concat(take(D.places, q, 4).map(ROW.place)); render();      // the places at once, the rest once the index is here
     const ix = await loadIndex(); if (norm(input.value.trim()) !== q) return;
-    take(ix.areas, q, 3).forEach(a => out.push({ kind: 'area', title: a[0], sub: [a[1], t(KIND[a[2]] || 'Area')].filter(Boolean).join(' · '), x: a[3], y: a[4], z: 0.5 }));
-    uniq(take(ix.streets, q, 12), s => s[0] + s[5]).slice(0, 5).forEach(s => out.push({ kind: 'street', title: s[0], sub: [s[5] || t('Street'), s[1]].filter(Boolean).join(' · '), x: s[3], y: s[4], z: 1.0 }));
-    take(ix.pois, q, 5).forEach(p => out.push({ kind: 'poi', title: p[0], sub: [what(p[1]), p[4]].filter(Boolean).join(' · '), x: p[2], y: p[3], z: 1 }));
-    hits = out; render();
+    hits = out.concat(matches(q, D.places, ix).map(([kind, e]) => ROW[kind](e))); render();
   }
   function render() {
     results.hidden = false;
@@ -495,6 +664,10 @@
     v.addOverlay({ element: spot, location: base().imageToViewportCoordinates(h.x, h.y), placement: OpenSeadragon.Placement.BOTTOM });
     flyTo(h.x, h.y, fit(h.z));
   }
+  // myreports.js opens its panel in the dock (in place of the places, as About does, and out of focus mode), marks a report's spot and says its news through these
+  window.icUi = { dock: (mode, html) => { setFocus(false); if (!strip.hidden) closePlaces(); showDock(mode, html); }, toast, pick, icon,
+    places: () => (D ? D.places : []),                                                    // metro.js: the places a train passes
+    fly: flyTo, flying: () => !!flight, clear: () => { if (!strip.hidden) closePlaces(); if (!dock.hidden) closeDock(); } };   // metro.js: fly to a train, and clear the stage for the ride
   function openSearch() { document.body.classList.add('searching'); input.focus(); if (input.value) runSearch(); }
   function closeSearch() { results.hidden = true; document.body.classList.remove('searching'); }
   input.addEventListener('focus', () => { loadIndex(); if (input.value.trim()) runSearch(); });
@@ -519,8 +692,14 @@
     document.body.classList.toggle('focus', on);
     if (on && !store.get('ic-focus')) { store.set('ic-focus', '1'); toast(t('focusHint')); }
   }
+  let pressAt = null;          // where this press began: a click held long, or one that slips a few pixels, still boards a train
+  v.addHandler('canvas-press', e => { pressAt = e.position; });
   v.addHandler('canvas-click', e => {
-    if (!e.quick || $('#map').classList.contains('reporting') || e.originalEvent.target.closest('.pin, .rep-pin')) return;
+    if ($('#map').matches('.reporting, .memories') || e.originalEvent.target.closest('.pin, .rep-pin, .mem-pin')) return;
+    const still = e.quick || (!!pressAt && Math.hypot(e.position.x - pressAt.x, e.position.y - pressAt.y) <= 10);
+    if (still && window.icMetro && window.icMetro.click(e.position)) { dismissed = false; return; }   // the click boarded a train or picked a station (metro.js)
+    if (still && window.icBus && window.icBus.click(e.position)) { dismissed = false; return; }       // the click picked a bus (bus.js)
+    if (!e.quick) return;
     if (dismissed) { dismissed = false; return; }
     setFocus(!focused());
   });
@@ -533,7 +712,9 @@
     else if (e.key === 'l' || e.key === 'L') { if (!tool('layer').hidden) setLayer(!aiOn); }
     else if (e.key === 'n' || e.key === 'N') setLabels(!labelsOn);
     else if ((e.key === 'f' || e.key === 'F') && !tool('full').hidden) tool('full').click();
-    else if (e.key === 'Escape') { if (!results.hidden) closeSearch(); else if (spot) clearSpot(); else if (!dock.hidden) closeDock(); else if (!strip.hidden) closePlaces(); }
+    else if ((e.key === 'm' || e.key === 'M') && METRO && !tool('metro').hidden) tool('metro').click();
+    else if ((e.key === 'b' || e.key === 'B') && BUS && !tool('bus').hidden) tool('bus').click();
+    else if (e.key === 'Escape') { if (!results.hidden) closeSearch(); else if (spot) clearSpot(); else if (!dock.hidden) closeDock(); else if (!strip.hidden) closePlaces(); else if (window.icBus && window.icBus.leave()) return; else if (window.icMetro) window.icMetro.leave(); }
   });
 
   // ---------------------------------------------------------------- visitors (needs /api/presence; hidden without it)
