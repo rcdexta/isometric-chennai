@@ -18,8 +18,11 @@ SCRUB = [  # (pattern, replacement): private details that don't belong in a publ
     (r"9b3a4637d156db40bd85c878181819ec", "<your-r2-account-id>"),
     (r'\{ name = "RC", email = "[^"]+" \}', '{ name = "RC (@rcdexta)" }'),
     (r'^org = "personal-[^"]+".*\n', ""),
-    (r"[\w.+-]+@gmail\.com|owner@example\.com", "<owner@example.com>"),
+    (r"[\w.+-]+@gmail\.com", "<owner@example.com>"),
 ]
+PRIVATE_FILE = Path(__file__).with_name("oss_private.txt")  # one regex a line for private details named nowhere in this repo; local only, never committed
+PRIVATE = [ln.strip() for ln in PRIVATE_FILE.read_text().splitlines() if ln.strip()] if PRIVATE_FILE.exists() else []
+SCRUB += [(pat, "<private>") for pat in PRIVATE]
 if DST.exists(): shutil.rmtree(DST)
 DST.mkdir(parents=True)
 for rel in PIPELINE + EXTRA:
@@ -41,5 +44,5 @@ for f in DST.rglob("*"):
     for pat, rep in SCRUB: n = re.sub(pat, rep, n, flags=re.M)
     if n != t: f.write_text(n); hits += 1
 print("scrubbed", hits, "files")
-left = subprocess.run(["grep", "-rIl", "-E", r"/Users/rc|9b3a4637|@gmail\.com|AIza[0-9A-Za-z_-]{30}|AKIA[A-Z0-9]{16}|personal-org", str(DST)], capture_output=True, text=True).stdout.strip()
+left = subprocess.run(["grep", "-rIl", "-E", "|".join([r"/Users/rc|9b3a4637|@gmail\.com|AIza[0-9A-Za-z_-]{30}|AKIA[A-Z0-9]{16}"] + PRIVATE), str(DST)], capture_output=True, text=True).stdout.strip()
 print("private details left:", left or "none")
