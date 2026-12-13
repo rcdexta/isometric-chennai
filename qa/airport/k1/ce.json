@@ -1,0 +1,2638 @@
+[
+ {
+  "id": "ce-F5",
+  "poly": [
+   [
+    28950,
+    12440
+   ],
+   [
+    29460,
+    11925
+   ],
+   [
+    29760,
+    11880
+   ],
+   [
+    29850,
+    11890
+   ],
+   [
+    29945,
+    12030
+   ],
+   [
+    29960,
+    12160
+   ],
+   [
+    29945,
+    12330
+   ],
+   [
+    29800,
+    12400
+   ],
+   [
+    29410,
+    12805
+   ],
+   [
+    29225,
+    12800
+   ],
+   [
+    28945,
+    12620
+   ]
+  ],
+  "src": [
+   -818,
+   900
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F5: long block with a gate straddling the taxiway; copied the same taxiway 900 rows further down-left along its own direction (dx/dy -0.909)"
+ },
+ {
+  "id": "ce-F24a",
+  "poly": [
+   [
+    28865,
+    11960
+   ],
+   [
+    29035,
+    11960
+   ],
+   [
+    28722,
+    12315
+   ],
+   [
+    28552,
+    12315
+   ]
+  ],
+  "src": [
+   -370,
+   420
+  ],
+  "feather": 16,
+  "tone": false,
+  "note": "F24: lower half of the smudged service road; copied the clean road 420 rows down along its own line (dx/dy -0.882), stopping above the parked car"
+ },
+ {
+  "id": "ce-F24b",
+  "poly": [
+   [
+    29120,
+    11670
+   ],
+   [
+    29225,
+    11660
+   ],
+   [
+    29235,
+    11700
+   ],
+   [
+    28991,
+    12010
+   ],
+   [
+    28821,
+    12010
+   ]
+  ],
+  "src": [
+   -291,
+   330
+  ],
+  "feather": 16,
+  "tone": false,
+  "note": "F24: upper half of the smudged road up to the taxiway; copied from the F24a result 330 rows down the road (source stays above the car)"
+ },
+ {
+  "id": "ce-F24c",
+  "poly": [
+   [
+    28995,
+    11637
+   ],
+   [
+    29235,
+    11600
+   ],
+   [
+    29235,
+    11682
+   ],
+   [
+    28995,
+    11719
+   ]
+  ],
+  "src": [
+   -240,
+   37
+  ],
+  "feather": 5,
+  "tone": false,
+  "note": "F24: speckled smudge on the taxiway's lower edge where the road meets it; copied the clean edge 240 px left along the taxiway (dy/dx 0.153)"
+ },
+ {
+  "id": "ce-F24d1",
+  "poly": [
+   [
+    28925,
+    11474
+   ],
+   [
+    29065,
+    11452
+   ],
+   [
+    29065,
+    11516
+   ],
+   [
+    28925,
+    11538
+   ]
+  ],
+  "src": [
+   -200,
+   30
+  ],
+  "feather": 12,
+  "tone": false,
+  "note": "pale streak on the taxiway's upper edge opposite F24 (left part); copied the clean edge 200 px left"
+ },
+ {
+  "id": "ce-F24d2",
+  "poly": [
+   [
+    29040,
+    11456
+   ],
+   [
+    29180,
+    11435
+   ],
+   [
+    29180,
+    11499
+   ],
+   [
+    29040,
+    11520
+   ]
+  ],
+  "src": [
+   -200,
+   30
+  ],
+  "feather": 12,
+  "tone": false,
+  "note": "pale streak on the taxiway's upper edge opposite F24 (right part); copied from F24d1's result 200 px left"
+ },
+ {
+  "id": "ce-F19",
+  "poly": [
+   [
+    27811,
+    13889
+   ],
+   [
+    28097,
+    13953
+   ],
+   [
+    28029,
+    14028
+   ],
+   [
+    27742,
+    13964
+   ]
+  ],
+  "src": [
+   136,
+   -150
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F19: straight service road painted across the taxiway; copied the same taxiway 150 rows up along its own direction (dx/dy -0.909), edges included, so the taxiway runs uninterrupted and the road (code 6 on the map) stops at both edges"
+ },
+ {
+  "id": "ce-F22a",
+  "poly": [
+   [
+    28344,
+    9940
+   ],
+   [
+    28458,
+    9923
+   ],
+   [
+    28700,
+    10057
+   ],
+   [
+    28587,
+    10074
+   ]
+  ],
+  "src": [
+   -300,
+   47
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F22: pale service road painted across the taxiway; copied the same taxiway 300 px left along its own direction (dy/dx 0.156) so it runs uninterrupted; the road (code 6) stays on the grass both sides"
+ },
+ {
+  "id": "ce-F22b",
+  "poly": [
+   [
+    29675,
+    10603
+   ],
+   [
+    29895,
+    10727
+   ],
+   [
+    29905,
+    10757
+   ],
+   [
+    29862,
+    10766
+   ],
+   [
+    29845,
+    10765
+   ],
+   [
+    29800,
+    10742
+   ],
+   [
+    29675,
+    10675
+   ]
+  ],
+  "src": [
+   -300,
+   -169
+  ],
+  "feather": 8,
+  "tone": false,
+  "note": "F22: darker grey road piece with white dashes in the pale road just before the bend; copied the pale road 300 px up its own line (dy/dx 0.563)"
+ },
+ {
+  "id": "ce-F22c",
+  "poly": [
+   [
+    29688,
+    10978
+   ],
+   [
+    29768,
+    10918
+   ],
+   [
+    29849,
+    10845
+   ],
+   [
+    29862,
+    10818
+   ],
+   [
+    29860,
+    10795
+   ],
+   [
+    29843,
+    10771
+   ],
+   [
+    29815,
+    10751
+   ],
+   [
+    29772,
+    10737
+   ],
+   [
+    29765,
+    10760
+   ],
+   [
+    29805,
+    10773
+   ],
+   [
+    29827,
+    10789
+   ],
+   [
+    29838,
+    10805
+   ],
+   [
+    29838,
+    10812
+   ],
+   [
+    29831,
+    10829
+   ],
+   [
+    29752,
+    10900
+   ],
+   [
+    29673,
+    10959
+   ]
+  ],
+  "src": [
+   -60,
+   0
+  ],
+  "feather": 8,
+  "tone": false,
+  "note": "F22: ghost dark line inside the road's bend; copied plain grass 60 px left"
+ },
+ {
+  "id": "ce-F22d",
+  "poly": [
+   [
+    29684,
+    11073
+   ],
+   [
+    29772,
+    11010
+   ],
+   [
+    29857,
+    10945
+   ],
+   [
+    29927,
+    10895
+   ],
+   [
+    29960,
+    10867
+   ],
+   [
+    29982,
+    10817
+   ],
+   [
+    29976,
+    10776
+   ],
+   [
+    29958,
+    10748
+   ],
+   [
+    29922,
+    10736
+   ],
+   [
+    29915,
+    10759
+   ],
+   [
+    29942,
+    10766
+   ],
+   [
+    29954,
+    10784
+   ],
+   [
+    29958,
+    10813
+   ],
+   [
+    29940,
+    10853
+   ],
+   [
+    29913,
+    10875
+   ],
+   [
+    29843,
+    10925
+   ],
+   [
+    29758,
+    10990
+   ],
+   [
+    29670,
+    11053
+   ]
+  ],
+  "src": [
+   60,
+   0
+  ],
+  "feather": 8,
+  "tone": false,
+  "note": "F22: ghost dark line outside the road's bend; copied plain grass 60 px right"
+ },
+ {
+  "id": "ce-F47",
+  "poly": [
+   [
+    25800,
+    10935
+   ],
+   [
+    25850,
+    10895
+   ],
+   [
+    25910,
+    10905
+   ],
+   [
+    25960,
+    10955
+   ],
+   [
+    25988,
+    11012
+   ],
+   [
+    25972,
+    11046
+   ],
+   [
+    25900,
+    11056
+   ],
+   [
+    25840,
+    11050
+   ],
+   [
+    25800,
+    11005
+   ]
+  ],
+  "src": [
+   240,
+   -40
+  ],
+  "feather": 14,
+  "tone": false,
+  "note": "F47: small house on the apron edge (map: apron and grass, no building); copied apron edge and grass 240 px right, a whole step of the apron's 80x40 grid so the grid lines and the edge line up"
+ },
+ {
+  "id": "ce-F49",
+  "poly": [
+   [
+    28078,
+    9725
+   ],
+   [
+    28112,
+    9692
+   ],
+   [
+    28170,
+    9708
+   ],
+   [
+    28232,
+    9738
+   ],
+   [
+    28238,
+    9778
+   ],
+   [
+    28215,
+    9800
+   ],
+   [
+    28120,
+    9800
+   ],
+   [
+    28080,
+    9780
+   ]
+  ],
+  "src": [
+   150,
+   83
+  ],
+  "feather": 12,
+  "tone": false,
+  "note": "F49: small house with a teal shadow on the pale service road (map: road and grass, no building); copied the road 150 px down its own line (dy/dx 0.553)"
+ },
+ {
+  "id": "ce-F45a",
+  "poly": [
+   [
+    25145,
+    12768
+   ],
+   [
+    26140,
+    12768
+   ],
+   [
+    26140,
+    12936
+   ],
+   [
+    25145,
+    12936
+   ]
+  ],
+  "src": [
+   0,
+   -160
+  ],
+  "feather": 12,
+  "tone": false,
+  "note": "F45: garbled broken yellow stand markings on the apron, erased to open apron (no clean stand nearby to copy); copied apron 160 px up, two whole steps of the 80x40 apron grid"
+ },
+ {
+  "id": "ce-F45b",
+  "poly": [
+   [
+    25635,
+    12935
+   ],
+   [
+    25690,
+    12898
+   ],
+   [
+    25800,
+    12893
+   ],
+   [
+    25868,
+    12930
+   ],
+   [
+    25872,
+    12990
+   ],
+   [
+    25850,
+    13016
+   ],
+   [
+    25660,
+    13020
+   ],
+   [
+    25635,
+    12992
+   ]
+  ],
+  "src": [
+   -240,
+   40
+  ],
+  "feather": 10,
+  "tone": false,
+  "note": "F45: portacabin in the middle of the apron (map: apron, no building); copied apron 240 px left on the apron grid"
+ },
+ {
+  "id": "ce-F6g",
+  "poly": [
+   [
+    30751,
+    15500
+   ],
+   [
+    30800,
+    15510
+   ],
+   [
+    30880,
+    15533
+   ],
+   [
+    30960,
+    15544
+   ],
+   [
+    31040,
+    15557
+   ],
+   [
+    31120,
+    15561
+   ],
+   [
+    31200,
+    15555
+   ],
+   [
+    31300,
+    15556
+   ],
+   [
+    30860,
+    16038
+   ]
+  ],
+  "src": [
+   -800,
+   360
+  ],
+  "feather": 8,
+  "tone": false,
+  "note": "F6: grass triangle between the main, branch and diagonal taxiways: grey fog and the pink block's shadow; replaced with plain grass from west of the main taxiway (bush-free, same tone)"
+ },
+ {
+  "id": "ce-F6e1",
+  "poly": [
+   [
+    31279,
+    15565
+   ],
+   [
+    31307,
+    15565
+   ],
+   [
+    31095,
+    15800
+   ],
+   [
+    31067,
+    15800
+   ]
+  ],
+  "src": [
+   -2670,
+   -2560
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F6: the diagonal taxiway's left edge along the triangle was fogged soft; copied a crisp edge of the same direction (dx/dy -0.90) and grass side from the F5 taxiway"
+ },
+ {
+  "id": "ce-F6e2",
+  "poly": [
+   [
+    31067,
+    15800
+   ],
+   [
+    31095,
+    15800
+   ],
+   [
+    30895,
+    16022
+   ],
+   [
+    30867,
+    16022
+   ]
+  ],
+  "src": [
+   -2671,
+   -2560
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F6: second half of the diagonal taxiway's left edge, from the F5 taxiway's edge"
+ },
+ {
+  "id": "ce-F6m1",
+  "poly": [
+   [
+    30623,
+    15760
+   ],
+   [
+    30808,
+    15760
+   ],
+   [
+    30838,
+    15905
+   ],
+   [
+    30653,
+    15905
+   ]
+  ],
+  "src": [
+   24,
+   118
+  ],
+  "feather": 10,
+  "tone": false,
+  "note": "F6: main taxiway under the pink block's lower end and its shadow; copied the clean taxiway 118 rows down along its own line (dx/dy 0.2036)"
+ },
+ {
+  "id": "ce-F6m2",
+  "poly": [
+   [
+    30601,
+    15652
+   ],
+   [
+    30786,
+    15652
+   ],
+   [
+    30815,
+    15790
+   ],
+   [
+    30630,
+    15790
+   ]
+  ],
+  "src": [
+   24,
+   118
+  ],
+  "feather": 10,
+  "tone": false,
+  "note": "F6: main taxiway under the pink block (middle); copied from F6m1's result 118 rows down"
+ },
+ {
+  "id": "ce-F6m3",
+  "poly": [
+   [
+    30675,
+    15570
+   ],
+   [
+    30770,
+    15570
+   ],
+   [
+    30790,
+    15672
+   ],
+   [
+    30695,
+    15672
+   ]
+  ],
+  "src": [
+   24,
+   118
+  ],
+  "feather": 10,
+  "tone": false,
+  "note": "F6: main taxiway's right half and right edge under the pink block's upper end; copied from F6m2's result"
+ },
+ {
+  "id": "ce-F6m4",
+  "poly": [
+   [
+    30508,
+    15610
+   ],
+   [
+    30638,
+    15610
+   ],
+   [
+    30697,
+    15900
+   ],
+   [
+    30567,
+    15900
+   ]
+  ],
+  "src": [
+   -52,
+   -250
+  ],
+  "feather": 25,
+  "tone": false,
+  "note": "F6: main taxiway's left edge under the pink block's corner; copied the brown shoulder 250 rows up along the edge (dx/dy 0.207), fading into the black-lined edge below over 25 px"
+ },
+ {
+  "id": "ce-F6r1",
+  "poly": [
+   [
+    30750,
+    15560
+   ],
+   [
+    30783,
+    15560
+   ],
+   [
+    30809,
+    15690
+   ],
+   [
+    30776,
+    15690
+   ]
+  ],
+  "src": [
+   67,
+   330
+  ],
+  "feather": 8,
+  "tone": false,
+  "note": "F6: main taxiway's right edge where the pink block stood (pale remains in the feather zones); copied the crisp edge 330 rows down"
+ },
+ {
+  "id": "ce-F6r2",
+  "poly": [
+   [
+    30774,
+    15680
+   ],
+   [
+    30807,
+    15680
+   ],
+   [
+    30832,
+    15800
+   ],
+   [
+    30799,
+    15800
+   ]
+  ],
+  "src": [
+   45,
+   220
+  ],
+  "feather": 8,
+  "tone": false,
+  "note": "F6: main taxiway's right edge, lower part; copied the crisp edge 220 rows down"
+ },
+ {
+  "id": "ce-F6t1",
+  "poly": [
+   [
+    30829,
+    15346
+   ],
+   [
+    30834,
+    15348
+   ],
+   [
+    30839,
+    15349
+   ],
+   [
+    30844,
+    15350
+   ],
+   [
+    30849,
+    15352
+   ],
+   [
+    30854,
+    15353
+   ],
+   [
+    30859,
+    15354
+   ],
+   [
+    30864,
+    15356
+   ],
+   [
+    30869,
+    15357
+   ],
+   [
+    30874,
+    15359
+   ],
+   [
+    30879,
+    15360
+   ],
+   [
+    30884,
+    15361
+   ],
+   [
+    30889,
+    15363
+   ],
+   [
+    30894,
+    15364
+   ],
+   [
+    30899,
+    15365
+   ],
+   [
+    30904,
+    15367
+   ],
+   [
+    30906,
+    15367
+   ],
+   [
+    30906,
+    15528
+   ],
+   [
+    30904,
+    15527
+   ],
+   [
+    30899,
+    15527
+   ],
+   [
+    30894,
+    15526
+   ],
+   [
+    30889,
+    15525
+   ],
+   [
+    30884,
+    15524
+   ],
+   [
+    30879,
+    15524
+   ],
+   [
+    30874,
+    15523
+   ],
+   [
+    30869,
+    15522
+   ],
+   [
+    30864,
+    15521
+   ],
+   [
+    30859,
+    15521
+   ],
+   [
+    30854,
+    15520
+   ],
+   [
+    30849,
+    15519
+   ],
+   [
+    30844,
+    15518
+   ],
+   [
+    30839,
+    15518
+   ],
+   [
+    30834,
+    15517
+   ],
+   [
+    30829,
+    15516
+   ]
+  ],
+  "src": [
+   65,
+   14
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F6: tan block in the branch's mouth, step 1 of 3: full branch cross-section copied 65 px along it (dy/dx 0.215, the line's and lower edge's slope)"
+ },
+ {
+  "id": "ce-F6t2",
+  "poly": [
+   [
+    30764,
+    15332
+   ],
+   [
+    30769,
+    15334
+   ],
+   [
+    30774,
+    15335
+   ],
+   [
+    30779,
+    15336
+   ],
+   [
+    30784,
+    15338
+   ],
+   [
+    30789,
+    15339
+   ],
+   [
+    30794,
+    15340
+   ],
+   [
+    30799,
+    15342
+   ],
+   [
+    30804,
+    15343
+   ],
+   [
+    30809,
+    15345
+   ],
+   [
+    30814,
+    15346
+   ],
+   [
+    30819,
+    15347
+   ],
+   [
+    30824,
+    15349
+   ],
+   [
+    30829,
+    15350
+   ],
+   [
+    30834,
+    15351
+   ],
+   [
+    30839,
+    15353
+   ],
+   [
+    30841,
+    15353
+   ],
+   [
+    30841,
+    15514
+   ],
+   [
+    30839,
+    15513
+   ],
+   [
+    30834,
+    15513
+   ],
+   [
+    30829,
+    15512
+   ],
+   [
+    30824,
+    15511
+   ],
+   [
+    30819,
+    15510
+   ],
+   [
+    30814,
+    15510
+   ],
+   [
+    30809,
+    15509
+   ],
+   [
+    30804,
+    15508
+   ],
+   [
+    30799,
+    15507
+   ],
+   [
+    30794,
+    15507
+   ],
+   [
+    30789,
+    15506
+   ],
+   [
+    30784,
+    15505
+   ],
+   [
+    30779,
+    15504
+   ],
+   [
+    30774,
+    15504
+   ],
+   [
+    30769,
+    15503
+   ],
+   [
+    30764,
+    15502
+   ]
+  ],
+  "src": [
+   65,
+   14
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F6: tan block in the branch's mouth, step 2 of 3: full branch cross-section copied 65 px along it (dy/dx 0.215, the line's and lower edge's slope)"
+ },
+ {
+  "id": "ce-F6t3",
+  "poly": [
+   [
+    30721,
+    15408
+   ],
+   [
+    30726,
+    15403
+   ],
+   [
+    30731,
+    15398
+   ],
+   [
+    30736,
+    15392
+   ],
+   [
+    30741,
+    15387
+   ],
+   [
+    30746,
+    15382
+   ],
+   [
+    30751,
+    15376
+   ],
+   [
+    30756,
+    15371
+   ],
+   [
+    30761,
+    15366
+   ],
+   [
+    30766,
+    15360
+   ],
+   [
+    30771,
+    15355
+   ],
+   [
+    30776,
+    15350
+   ],
+   [
+    30776,
+    15500
+   ],
+   [
+    30771,
+    15499
+   ],
+   [
+    30766,
+    15498
+   ],
+   [
+    30761,
+    15497
+   ],
+   [
+    30756,
+    15497
+   ],
+   [
+    30751,
+    15472
+   ],
+   [
+    30746,
+    15472
+   ],
+   [
+    30741,
+    15472
+   ],
+   [
+    30736,
+    15472
+   ],
+   [
+    30731,
+    15472
+   ],
+   [
+    30726,
+    15472
+   ],
+   [
+    30721,
+    15472
+   ]
+  ],
+  "src": [
+   65,
+   14
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F6: tan block in the branch's mouth, step 3 of 3: full branch cross-section copied 65 px along it (dy/dx 0.215, the line's and lower edge's slope)"
+ },
+ {
+  "id": "ce-F6u1",
+  "poly": [
+   [
+    30829,
+    15342
+   ],
+   [
+    30834,
+    15344
+   ],
+   [
+    30839,
+    15345
+   ],
+   [
+    30844,
+    15346
+   ],
+   [
+    30849,
+    15348
+   ],
+   [
+    30854,
+    15349
+   ],
+   [
+    30859,
+    15350
+   ],
+   [
+    30864,
+    15352
+   ],
+   [
+    30869,
+    15353
+   ],
+   [
+    30874,
+    15355
+   ],
+   [
+    30879,
+    15356
+   ],
+   [
+    30884,
+    15357
+   ],
+   [
+    30889,
+    15359
+   ],
+   [
+    30894,
+    15360
+   ],
+   [
+    30899,
+    15361
+   ],
+   [
+    30904,
+    15363
+   ],
+   [
+    30906,
+    15363
+   ],
+   [
+    30906,
+    15455
+   ],
+   [
+    30904,
+    15454
+   ],
+   [
+    30899,
+    15453
+   ],
+   [
+    30894,
+    15452
+   ],
+   [
+    30889,
+    15451
+   ],
+   [
+    30884,
+    15450
+   ],
+   [
+    30879,
+    15449
+   ],
+   [
+    30874,
+    15448
+   ],
+   [
+    30869,
+    15447
+   ],
+   [
+    30864,
+    15446
+   ],
+   [
+    30859,
+    15445
+   ],
+   [
+    30854,
+    15444
+   ],
+   [
+    30849,
+    15443
+   ],
+   [
+    30844,
+    15442
+   ],
+   [
+    30839,
+    15441
+   ],
+   [
+    30834,
+    15440
+   ],
+   [
+    30829,
+    15439
+   ]
+  ],
+  "src": [
+   65,
+   18
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F6: tan block, step 1 of 3 for the grass and top edge: copied 65 px along the top edge's own slope (0.277)"
+ },
+ {
+  "id": "ce-F6u2",
+  "poly": [
+   [
+    30764,
+    15324
+   ],
+   [
+    30769,
+    15326
+   ],
+   [
+    30774,
+    15327
+   ],
+   [
+    30779,
+    15328
+   ],
+   [
+    30784,
+    15330
+   ],
+   [
+    30789,
+    15331
+   ],
+   [
+    30794,
+    15332
+   ],
+   [
+    30799,
+    15334
+   ],
+   [
+    30804,
+    15335
+   ],
+   [
+    30809,
+    15337
+   ],
+   [
+    30814,
+    15338
+   ],
+   [
+    30819,
+    15339
+   ],
+   [
+    30824,
+    15341
+   ],
+   [
+    30829,
+    15342
+   ],
+   [
+    30834,
+    15343
+   ],
+   [
+    30839,
+    15345
+   ],
+   [
+    30841,
+    15345
+   ],
+   [
+    30841,
+    15437
+   ],
+   [
+    30839,
+    15436
+   ],
+   [
+    30834,
+    15435
+   ],
+   [
+    30829,
+    15434
+   ],
+   [
+    30824,
+    15433
+   ],
+   [
+    30819,
+    15432
+   ],
+   [
+    30814,
+    15431
+   ],
+   [
+    30809,
+    15430
+   ],
+   [
+    30804,
+    15429
+   ],
+   [
+    30799,
+    15428
+   ],
+   [
+    30794,
+    15427
+   ],
+   [
+    30789,
+    15426
+   ],
+   [
+    30784,
+    15425
+   ],
+   [
+    30779,
+    15424
+   ],
+   [
+    30774,
+    15423
+   ],
+   [
+    30769,
+    15422
+   ],
+   [
+    30764,
+    15421
+   ]
+  ],
+  "src": [
+   65,
+   18
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F6: tan block, step 2 of 3 for the grass and top edge: copied 65 px along the top edge's own slope (0.277)"
+ },
+ {
+  "id": "ce-F6u3",
+  "poly": [
+   [
+    30721,
+    15408
+   ],
+   [
+    30726,
+    15403
+   ],
+   [
+    30731,
+    15398
+   ],
+   [
+    30736,
+    15392
+   ],
+   [
+    30741,
+    15387
+   ],
+   [
+    30746,
+    15382
+   ],
+   [
+    30751,
+    15376
+   ],
+   [
+    30756,
+    15371
+   ],
+   [
+    30761,
+    15366
+   ],
+   [
+    30766,
+    15360
+   ],
+   [
+    30771,
+    15355
+   ],
+   [
+    30776,
+    15350
+   ],
+   [
+    30776,
+    15419
+   ],
+   [
+    30771,
+    15418
+   ],
+   [
+    30766,
+    15417
+   ],
+   [
+    30761,
+    15416
+   ],
+   [
+    30756,
+    15415
+   ],
+   [
+    30751,
+    15414
+   ],
+   [
+    30746,
+    15413
+   ],
+   [
+    30741,
+    15412
+   ],
+   [
+    30736,
+    15411
+   ],
+   [
+    30731,
+    15410
+   ],
+   [
+    30726,
+    15409
+   ],
+   [
+    30721,
+    15408
+   ]
+  ],
+  "src": [
+   65,
+   18
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F6: tan block, step 3 of 3 for the grass and top edge: copied 65 px along the top edge's own slope (0.277)"
+ },
+ {
+  "id": "ce-F6y1",
+  "poly": [
+   [
+    30734,
+    15344
+   ],
+   [
+    30738,
+    15347
+   ],
+   [
+    30742,
+    15350
+   ],
+   [
+    30746,
+    15353
+   ],
+   [
+    30750,
+    15356
+   ],
+   [
+    30754,
+    15359
+   ],
+   [
+    30758,
+    15362
+   ],
+   [
+    30762,
+    15366
+   ],
+   [
+    30766,
+    15369
+   ],
+   [
+    30770,
+    15372
+   ],
+   [
+    30770,
+    15402
+   ],
+   [
+    30766,
+    15402
+   ],
+   [
+    30762,
+    15402
+   ],
+   [
+    30758,
+    15402
+   ],
+   [
+    30754,
+    15402
+   ],
+   [
+    30750,
+    15402
+   ],
+   [
+    30746,
+    15402
+   ],
+   [
+    30742,
+    15402
+   ],
+   [
+    30738,
+    15402
+   ],
+   [
+    30734,
+    15402
+   ]
+  ],
+  "src": [
+   -32,
+   -25
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F6 tan block: pale ghost of the roof's edge left by the chain's feather, below the top edge; plain asphalt copied along the edge"
+ },
+ {
+  "id": "ce-F6w1",
+  "poly": [
+   [
+    30756,
+    15315
+   ],
+   [
+    30760,
+    15318
+   ],
+   [
+    30764,
+    15321
+   ],
+   [
+    30768,
+    15324
+   ],
+   [
+    30772,
+    15327
+   ],
+   [
+    30776,
+    15330
+   ],
+   [
+    30780,
+    15334
+   ],
+   [
+    30784,
+    15337
+   ],
+   [
+    30788,
+    15340
+   ],
+   [
+    30792,
+    15343
+   ],
+   [
+    30792,
+    15415
+   ],
+   [
+    30788,
+    15414
+   ],
+   [
+    30784,
+    15413
+   ],
+   [
+    30780,
+    15412
+   ],
+   [
+    30776,
+    15411
+   ],
+   [
+    30772,
+    15409
+   ],
+   [
+    30768,
+    15408
+   ],
+   [
+    30764,
+    15407
+   ],
+   [
+    30760,
+    15406
+   ],
+   [
+    30756,
+    15405
+   ]
+  ],
+  "src": [
+   -32,
+   -25
+  ],
+  "feather": 8,
+  "tone": false,
+  "note": "F6 tan block: the branch's top edge stepped down where the block stood; continue the upstream edge (slope 0.78) along itself, part 1"
+ },
+ {
+  "id": "ce-F6w2",
+  "poly": [
+   [
+    30786,
+    15338
+   ],
+   [
+    30790,
+    15341
+   ],
+   [
+    30794,
+    15345
+   ],
+   [
+    30798,
+    15348
+   ],
+   [
+    30802,
+    15351
+   ],
+   [
+    30806,
+    15354
+   ],
+   [
+    30810,
+    15357
+   ],
+   [
+    30814,
+    15360
+   ],
+   [
+    30818,
+    15363
+   ],
+   [
+    30822,
+    15366
+   ],
+   [
+    30824,
+    15368
+   ],
+   [
+    30824,
+    15423
+   ],
+   [
+    30822,
+    15423
+   ],
+   [
+    30818,
+    15422
+   ],
+   [
+    30814,
+    15421
+   ],
+   [
+    30810,
+    15420
+   ],
+   [
+    30806,
+    15419
+   ],
+   [
+    30802,
+    15418
+   ],
+   [
+    30798,
+    15416
+   ],
+   [
+    30794,
+    15415
+   ],
+   [
+    30790,
+    15414
+   ],
+   [
+    30786,
+    15413
+   ]
+  ],
+  "src": [
+   -32,
+   -25
+  ],
+  "feather": 12,
+  "tone": false,
+  "note": "F6 tan block: top edge part 2, up to where it meets the downstream edge (slope 0.27) at about (30815,15389)"
+ },
+ {
+  "id": "ce-F6x1",
+  "poly": [
+   [
+    30716,
+    15422
+   ],
+   [
+    30720,
+    15422
+   ],
+   [
+    30724,
+    15423
+   ],
+   [
+    30728,
+    15424
+   ],
+   [
+    30732,
+    15425
+   ],
+   [
+    30736,
+    15426
+   ],
+   [
+    30740,
+    15427
+   ],
+   [
+    30744,
+    15428
+   ],
+   [
+    30748,
+    15429
+   ],
+   [
+    30752,
+    15429
+   ],
+   [
+    30756,
+    15430
+   ],
+   [
+    30760,
+    15431
+   ],
+   [
+    30764,
+    15432
+   ],
+   [
+    30768,
+    15433
+   ],
+   [
+    30772,
+    15434
+   ],
+   [
+    30776,
+    15435
+   ],
+   [
+    30780,
+    15436
+   ],
+   [
+    30784,
+    15436
+   ],
+   [
+    30788,
+    15437
+   ],
+   [
+    30790,
+    15438
+   ],
+   [
+    30790,
+    15452
+   ],
+   [
+    30788,
+    15451
+   ],
+   [
+    30784,
+    15450
+   ],
+   [
+    30780,
+    15450
+   ],
+   [
+    30776,
+    15449
+   ],
+   [
+    30772,
+    15448
+   ],
+   [
+    30768,
+    15447
+   ],
+   [
+    30764,
+    15446
+   ],
+   [
+    30760,
+    15445
+   ],
+   [
+    30756,
+    15444
+   ],
+   [
+    30752,
+    15443
+   ],
+   [
+    30748,
+    15443
+   ],
+   [
+    30744,
+    15442
+   ],
+   [
+    30740,
+    15441
+   ],
+   [
+    30736,
+    15440
+   ],
+   [
+    30732,
+    15439
+   ],
+   [
+    30728,
+    15438
+   ],
+   [
+    30724,
+    15437
+   ],
+   [
+    30720,
+    15436
+   ],
+   [
+    30716,
+    15436
+   ]
+  ],
+  "src": [
+   0,
+   15
+  ],
+  "feather": 4,
+  "tone": false,
+  "note": "F6 tan block: take out the downstream lead-in line where the block chain carried it too far left"
+ },
+ {
+  "id": "ce-F6x2",
+  "poly": [
+   [
+    30718,
+    15395
+   ],
+   [
+    30722,
+    15397
+   ],
+   [
+    30726,
+    15400
+   ],
+   [
+    30730,
+    15402
+   ],
+   [
+    30734,
+    15404
+   ],
+   [
+    30738,
+    15407
+   ],
+   [
+    30742,
+    15409
+   ],
+   [
+    30746,
+    15411
+   ],
+   [
+    30750,
+    15413
+   ],
+   [
+    30754,
+    15416
+   ],
+   [
+    30758,
+    15418
+   ],
+   [
+    30762,
+    15420
+   ],
+   [
+    30762,
+    15434
+   ],
+   [
+    30758,
+    15432
+   ],
+   [
+    30754,
+    15430
+   ],
+   [
+    30750,
+    15427
+   ],
+   [
+    30746,
+    15425
+   ],
+   [
+    30742,
+    15423
+   ],
+   [
+    30738,
+    15421
+   ],
+   [
+    30734,
+    15418
+   ],
+   [
+    30730,
+    15416
+   ],
+   [
+    30726,
+    15414
+   ],
+   [
+    30722,
+    15411
+   ],
+   [
+    30718,
+    15409
+   ]
+  ],
+  "src": [
+   -40,
+   -23
+  ],
+  "feather": 4,
+  "tone": false,
+  "note": "F6 tan block: continue the upstream lead-in line along itself (slope 0.575), part 1"
+ },
+ {
+  "id": "ce-F6x3",
+  "poly": [
+   [
+    30756,
+    15417
+   ],
+   [
+    30760,
+    15419
+   ],
+   [
+    30764,
+    15422
+   ],
+   [
+    30768,
+    15424
+   ],
+   [
+    30772,
+    15426
+   ],
+   [
+    30776,
+    15428
+   ],
+   [
+    30780,
+    15431
+   ],
+   [
+    30784,
+    15433
+   ],
+   [
+    30788,
+    15435
+   ],
+   [
+    30792,
+    15438
+   ],
+   [
+    30796,
+    15440
+   ],
+   [
+    30800,
+    15442
+   ],
+   [
+    30800,
+    15456
+   ],
+   [
+    30796,
+    15454
+   ],
+   [
+    30792,
+    15452
+   ],
+   [
+    30788,
+    15449
+   ],
+   [
+    30784,
+    15447
+   ],
+   [
+    30780,
+    15445
+   ],
+   [
+    30776,
+    15442
+   ],
+   [
+    30772,
+    15440
+   ],
+   [
+    30768,
+    15438
+   ],
+   [
+    30764,
+    15436
+   ],
+   [
+    30760,
+    15433
+   ],
+   [
+    30756,
+    15431
+   ]
+  ],
+  "src": [
+   -40,
+   -23
+  ],
+  "feather": 4,
+  "tone": false,
+  "note": "F6 tan block: lead-in line part 2, meeting the downstream line at about (30793,15445)"
+ },
+ {
+  "id": "ce-F6y2",
+  "poly": [
+   [
+    30720,
+    15408
+   ],
+   [
+    30731,
+    15415
+   ],
+   [
+    30731,
+    15466
+   ],
+   [
+    30720,
+    15466
+   ]
+  ],
+  "src": [
+   -14,
+   0
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "F6 tan block: faint dark line left by the block's left wall at x 30725"
+ },
+ {
+  "id": "ce-F6y3",
+  "poly": [
+   [
+    30728,
+    15464
+   ],
+   [
+    30760,
+    15464
+   ],
+   [
+    30760,
+    15476
+   ],
+   [
+    30728,
+    15476
+   ]
+  ],
+  "src": [
+   0,
+   -12
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "F6 tan block: dark smear left by the block's bottom outline at (30734-30756, 15468-15474)"
+ },
+ {
+  "id": "ce-F27a",
+  "poly": [
+   [
+    29720,
+    13300
+   ],
+   [
+    29900,
+    13130
+   ],
+   [
+    30300,
+    13010
+   ],
+   [
+    30560,
+    12995
+   ],
+   [
+    30801,
+    13010
+   ],
+   [
+    30117,
+    13770
+   ],
+   [
+    30000,
+    13770
+   ],
+   [
+    29880,
+    13640
+   ],
+   [
+    29720,
+    13540
+   ]
+  ],
+  "src": [
+   2000,
+   720
+  ],
+  "feather": 40,
+  "tone": false,
+  "note": "F27: pale fog, pale smears and dark-green blobs in the grass beside the main runway; plain olive grass from across the runway, kept 72 px clear of the runway's stippled shoulder"
+ },
+ {
+  "id": "ce-F27b",
+  "poly": [
+   [
+    30540,
+    13235
+   ],
+   [
+    30674,
+    13235
+   ],
+   [
+    30463,
+    13470
+   ],
+   [
+    30329,
+    13470
+   ]
+  ],
+  "src": [
+   360,
+   -400
+  ],
+  "feather": 12,
+  "tone": false,
+  "note": "F27: the strip next to the runway (fog and dark-green blob in the stippled shoulder), copied 400 px up the runway so the shoulder and edge line stay aligned"
+ },
+ {
+  "id": "ce-F27c",
+  "poly": [
+   [
+    30338,
+    13460
+   ],
+   [
+    30472,
+    13460
+   ],
+   [
+    30242,
+    13715
+   ],
+   [
+    30108,
+    13715
+   ]
+  ],
+  "src": [
+   360,
+   -400
+  ],
+  "feather": 12,
+  "tone": false,
+  "note": "F27: the strip next to the runway (fog and dark-green blob in the stippled shoulder), copied 400 px up the runway so the shoulder and edge line stay aligned (chained on ce-F27b)"
+ },
+ {
+  "id": "ce-F36a",
+  "poly": [
+   [
+    28997,
+    15027
+   ],
+   [
+    29300,
+    14691
+   ],
+   [
+    29300,
+    15418
+   ],
+   [
+    28997,
+    15755
+   ]
+  ],
+  "src": [
+   230,
+   -255
+  ],
+  "feather": 80,
+  "tone": false,
+  "note": "F36: runway tone seam at x=29184 (the dark centre band of the right tile stopped dead, and the centre line jogged 3 px inside a dash); the right tile copied one dash period (343 px) along the runway over the seam, so the band fades out over about 120 px and the jog now falls between short dashes"
+ },
+ {
+  "id": "ce-F53a",
+  "poly": [
+   [
+    27078,
+    11764
+   ],
+   [
+    27146,
+    11753
+   ],
+   [
+    27146,
+    11779
+   ],
+   [
+    27078,
+    11790
+   ]
+  ],
+  "src": [
+   -240,
+   40
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F53: the taxiway's top edge went flat for 50 px and then stepped up 7 px at x 27136; the edge copied from 240 px down the line (an apron grid step, so the grid lines stay aligned)"
+ },
+ {
+  "id": "ce-F53b",
+  "poly": [
+   [
+    28648,
+    18330
+   ],
+   [
+    28689,
+    18330
+   ],
+   [
+    28707,
+    18412
+   ],
+   [
+    28697,
+    18420
+   ],
+   [
+    28686,
+    18430
+   ],
+   [
+    28675,
+    18440
+   ],
+   [
+    28664,
+    18450
+   ],
+   [
+    28655,
+    18458
+   ],
+   [
+    28648,
+    18458
+   ]
+  ],
+  "src": [
+   -34,
+   -160
+  ],
+  "feather": 4,
+  "tone": false,
+  "note": "F53: notch in the taxiway's left edge at the x=28672 tile line (edge bent back to x 28668 and a grass spike at y 18412); the straight edge (slope 0.214) and grass copied 160 px up the edge, so it runs on to meet the diagonal taxiway's edge at about (28703,18417)"
+ }
+]

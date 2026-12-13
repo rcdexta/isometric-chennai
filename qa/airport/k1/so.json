@@ -1,0 +1,1974 @@
+[
+ {
+  "id": "so-F3-01",
+  "poly": [
+   [
+    26316,
+    15462
+   ],
+   [
+    26560,
+    15462
+   ],
+   [
+    26610,
+    15500
+   ],
+   [
+    26690,
+    15520
+   ],
+   [
+    26760,
+    15505
+   ],
+   [
+    26800,
+    15530
+   ],
+   [
+    26960,
+    15512
+   ],
+   [
+    26938,
+    15560
+   ],
+   [
+    26946,
+    15551
+   ],
+   [
+    26867,
+    15640
+   ],
+   [
+    26157,
+    15640
+   ]
+  ],
+  "src": [
+   2372,
+   -2672
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-02",
+  "poly": [
+   [
+    26200,
+    15592
+   ],
+   [
+    26910,
+    15592
+   ],
+   [
+    26830,
+    15681
+   ],
+   [
+    26757,
+    15770
+   ],
+   [
+    26041,
+    15770
+   ]
+  ],
+  "src": [
+   2371,
+   -2672
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-03",
+  "poly": [
+   [
+    26083,
+    15722
+   ],
+   [
+    26793,
+    15722
+   ],
+   [
+    26730,
+    15811
+   ],
+   [
+    26659,
+    15900
+   ],
+   [
+    25924,
+    15900
+   ]
+  ],
+  "src": [
+   2370,
+   -2672
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-04",
+  "poly": [
+   [
+    25967,
+    15852
+   ],
+   [
+    26702,
+    15852
+   ],
+   [
+    26623,
+    15941
+   ],
+   [
+    26543,
+    16030
+   ],
+   [
+    25808,
+    16030
+   ]
+  ],
+  "src": [
+   2369,
+   -2672
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-05",
+  "poly": [
+   [
+    25851,
+    15982
+   ],
+   [
+    26586,
+    15982
+   ],
+   [
+    26506,
+    16071
+   ],
+   [
+    26416,
+    16160
+   ],
+   [
+    25692,
+    16160
+   ]
+  ],
+  "src": [
+   2368,
+   -2672
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-06",
+  "poly": [
+   [
+    25735,
+    16112
+   ],
+   [
+    26470,
+    16112
+   ],
+   [
+    26336,
+    16201
+   ],
+   [
+    26242,
+    16290
+   ],
+   [
+    25575,
+    16290
+   ]
+  ],
+  "src": [
+   2367,
+   -2672
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-07",
+  "poly": [
+   [
+    25629,
+    16230
+   ],
+   [
+    26291,
+    16230
+   ],
+   [
+    26218,
+    16320
+   ],
+   [
+    26145,
+    16410
+   ],
+   [
+    25468,
+    16410
+   ]
+  ],
+  "src": [
+   3064,
+   -3440
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-08",
+  "poly": [
+   [
+    25511,
+    16362
+   ],
+   [
+    26184,
+    16362
+   ],
+   [
+    26110,
+    16452
+   ],
+   [
+    26038,
+    16542
+   ],
+   [
+    25350,
+    16542
+   ]
+  ],
+  "src": [
+   3063,
+   -3440
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-09",
+  "poly": [
+   [
+    25393,
+    16494
+   ],
+   [
+    26076,
+    16494
+   ],
+   [
+    26005,
+    16584
+   ],
+   [
+    25930,
+    16674
+   ],
+   [
+    25232,
+    16674
+   ]
+  ],
+  "src": [
+   3062,
+   -3440
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-10",
+  "poly": [
+   [
+    25275,
+    16626
+   ],
+   [
+    25971,
+    16626
+   ],
+   [
+    25895,
+    16716
+   ],
+   [
+    25821,
+    16806
+   ],
+   [
+    25114,
+    16806
+   ]
+  ],
+  "src": [
+   3061,
+   -3440
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-11",
+  "poly": [
+   [
+    25157,
+    16758
+   ],
+   [
+    25862,
+    16758
+   ],
+   [
+    25785,
+    16848
+   ],
+   [
+    25707,
+    16938
+   ],
+   [
+    24996,
+    16938
+   ]
+  ],
+  "src": [
+   3060,
+   -3440
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-12",
+  "poly": [
+   [
+    25039,
+    16890
+   ],
+   [
+    25748,
+    16890
+   ],
+   [
+    25663,
+    16980
+   ],
+   [
+    25572,
+    17070
+   ],
+   [
+    24878,
+    17070
+   ]
+  ],
+  "src": [
+   3059,
+   -3440
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-13",
+  "poly": [
+   [
+    24931,
+    17010
+   ],
+   [
+    25632,
+    17010
+   ],
+   [
+    25543,
+    17100
+   ],
+   [
+    25452,
+    17190
+   ],
+   [
+    24770,
+    17190
+   ]
+  ],
+  "src": [
+   3768,
+   -4220
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-14",
+  "poly": [
+   [
+    24813,
+    17142
+   ],
+   [
+    25501,
+    17142
+   ],
+   [
+    25411,
+    17232
+   ],
+   [
+    25318,
+    17322
+   ],
+   [
+    24652,
+    17322
+   ]
+  ],
+  "src": [
+   3767,
+   -4220
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-15",
+  "poly": [
+   [
+    24695,
+    17274
+   ],
+   [
+    25369,
+    17274
+   ],
+   [
+    25275,
+    17364
+   ],
+   [
+    25185,
+    17454
+   ],
+   [
+    24534,
+    17454
+   ]
+  ],
+  "src": [
+   3766,
+   -4220
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-16",
+  "poly": [
+   [
+    24577,
+    17406
+   ],
+   [
+    25232,
+    17406
+   ],
+   [
+    25144,
+    17496
+   ],
+   [
+    25059,
+    17586
+   ],
+   [
+    24416,
+    17586
+   ]
+  ],
+  "src": [
+   3765,
+   -4220
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-17",
+  "poly": [
+   [
+    24459,
+    17538
+   ],
+   [
+    25105,
+    17538
+   ],
+   [
+    25017,
+    17628
+   ],
+   [
+    24926,
+    17718
+   ],
+   [
+    24298,
+    17718
+   ]
+  ],
+  "src": [
+   3763,
+   -4220
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-18",
+  "poly": [
+   [
+    24341,
+    17670
+   ],
+   [
+    24975,
+    17670
+   ],
+   [
+    24883,
+    17760
+   ],
+   [
+    24793,
+    17850
+   ],
+   [
+    24180,
+    17850
+   ]
+  ],
+  "src": [
+   3762,
+   -4220
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-19",
+  "poly": [
+   [
+    24234,
+    17790
+   ],
+   [
+    24854,
+    17790
+   ],
+   [
+    24755,
+    17888
+   ],
+   [
+    24657,
+    17985
+   ],
+   [
+    24059,
+    17985
+   ]
+  ],
+  "src": [
+   4471,
+   -5000
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-20",
+  "poly": [
+   [
+    24102,
+    17937
+   ],
+   [
+    24705,
+    17937
+   ],
+   [
+    24606,
+    18034
+   ],
+   [
+    24509,
+    18132
+   ],
+   [
+    23928,
+    18132
+   ]
+  ],
+  "src": [
+   4470,
+   -5000
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-21",
+  "poly": [
+   [
+    23971,
+    18084
+   ],
+   [
+    24556,
+    18084
+   ],
+   [
+    24458,
+    18182
+   ],
+   [
+    24360,
+    18279
+   ],
+   [
+    23796,
+    18279
+   ]
+  ],
+  "src": [
+   4469,
+   -5000
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-22",
+  "poly": [
+   [
+    23839,
+    18231
+   ],
+   [
+    24408,
+    18231
+   ],
+   [
+    24311,
+    18328
+   ],
+   [
+    24213,
+    18426
+   ],
+   [
+    23665,
+    18426
+   ]
+  ],
+  "src": [
+   4467,
+   -5000
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-23",
+  "poly": [
+   [
+    23708,
+    18378
+   ],
+   [
+    24261,
+    18378
+   ],
+   [
+    24163,
+    18476
+   ],
+   [
+    24068,
+    18573
+   ],
+   [
+    23533,
+    18573
+   ]
+  ],
+  "src": [
+   4466,
+   -5000
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-24",
+  "poly": [
+   [
+    23576,
+    18525
+   ],
+   [
+    24114,
+    18525
+   ],
+   [
+    24022,
+    18622
+   ],
+   [
+    23932,
+    18720
+   ],
+   [
+    23402,
+    18720
+   ]
+  ],
+  "src": [
+   4465,
+   -5000
+  ],
+  "feather": 20,
+  "tone": false,
+  "note": "F3 raised deck and hangar -> flat taxiway on grass (stretch B copied along the taxiway)"
+ },
+ {
+  "id": "so-F3-fillet",
+  "poly": [
+   [
+    26700,
+    15500
+   ],
+   [
+    26772,
+    15486
+   ],
+   [
+    26795,
+    15512
+   ],
+   [
+    26775,
+    15540
+   ],
+   [
+    26722,
+    15548
+   ],
+   [
+    26700,
+    15530
+   ]
+  ],
+  "src": [
+   45,
+   -13
+  ],
+  "feather": 8,
+  "tone": false,
+  "note": "F3: the junction fillet's edge carried on into the corner where the hangar stood"
+ },
+ {
+  "id": "so-F4",
+  "poly": [
+   [
+    24505,
+    20350
+   ],
+   [
+    24665,
+    20385
+   ],
+   [
+    24705,
+    20435
+   ],
+   [
+    24760,
+    20470
+   ],
+   [
+    24805,
+    20528
+   ],
+   [
+    24812,
+    20560
+   ],
+   [
+    24580,
+    20820
+   ],
+   [
+    24440,
+    20805
+   ],
+   [
+    24292,
+    20780
+   ],
+   [
+    24292,
+    20560
+   ],
+   [
+    24330,
+    20520
+   ]
+  ],
+  "src": [
+   -488,
+   540
+  ],
+  "feather": 16,
+  "tone": false,
+  "note": "F4: 4-storey building and its green shadow strip off the main runway (runway copied from 540 rows SW along it)"
+ },
+ {
+  "id": "so-F4b",
+  "poly": [
+   [
+    24696,
+    20415
+   ],
+   [
+    24831,
+    20415
+   ],
+   [
+    24620,
+    20650
+   ],
+   [
+    24485,
+    20650
+   ]
+  ],
+  "src": [
+   480,
+   -540
+  ],
+  "feather": 14,
+  "tone": false,
+  "note": "F4: runway's right edge beside the removed building, from the clean edge 540 rows NE (the SW source has a dirt smudge there)"
+ },
+ {
+  "id": "so-F20",
+  "poly": [
+   [
+    28975,
+    18905
+   ],
+   [
+    29090,
+    18931
+   ],
+   [
+    28935,
+    19098
+   ],
+   [
+    28820,
+    19071
+   ]
+  ],
+  "src": [
+   340,
+   80
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F20: grey service road painted across the taxiway -> taxiway surface (copied 340 px east along it); road now meets the taxiway edges"
+ },
+ {
+  "id": "so-F46",
+  "poly": [
+   [
+    29655,
+    18265
+   ],
+   [
+    29740,
+    18200
+   ],
+   [
+    29830,
+    18200
+   ],
+   [
+    29885,
+    18250
+   ],
+   [
+    29978,
+    18262
+   ],
+   [
+    29985,
+    18372
+   ],
+   [
+    29872,
+    18410
+   ],
+   [
+    29790,
+    18415
+   ],
+   [
+    29680,
+    18400
+   ],
+   [
+    29650,
+    18350
+   ]
+  ],
+  "src": [
+   -237,
+   278
+  ],
+  "feather": 16,
+  "tone": false,
+  "note": "F46: red-roofed house, annex, shadow and stray apron marks on the apron edge -> grass and apron (copied 5 slab lengths along the edge)"
+ },
+ {
+  "id": "so-F54-roof",
+  "poly": [
+   [
+    28092,
+    21907
+   ],
+   [
+    28150,
+    21913
+   ],
+   [
+    28186,
+    21918
+   ],
+   [
+    28199,
+    21933
+   ],
+   [
+    28196,
+    21945
+   ],
+   [
+    28189,
+    21960
+   ],
+   [
+    28179,
+    21990
+   ],
+   [
+    28169,
+    22020
+   ],
+   [
+    28166,
+    22027
+   ],
+   [
+    28092,
+    22028
+   ]
+  ],
+  "src": [
+   -110,
+   -10
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F54: the roof's east end faded from flat white to grey with a smeared parapet; the same roof 110 px west copied along its axis, outer rim kept"
+ },
+ {
+  "id": "so-F54-box",
+  "poly": [
+   [
+    28110,
+    21983
+   ],
+   [
+    28150,
+    21983
+   ],
+   [
+    28150,
+    22008
+   ],
+   [
+    28110,
+    22008
+   ]
+  ],
+  "src": [
+   -364,
+   -8
+  ],
+  "feather": 2,
+  "tone": false,
+  "note": "F54: rooftop unit put back on the whitened roof (copy of its twin on the same roof)"
+ },
+ {
+  "id": "so-F29a",
+  "poly": [
+   [
+    21289,
+    24811
+   ],
+   [
+    21530,
+    24842
+   ],
+   [
+    21770,
+    24873
+   ],
+   [
+    21770,
+    24935
+   ],
+   [
+    21757,
+    24950
+   ],
+   [
+    21739,
+    25000
+   ],
+   [
+    21703,
+    25100
+   ],
+   [
+    21670,
+    25200
+   ],
+   [
+    21653,
+    25250
+   ],
+   [
+    21636,
+    25300
+   ],
+   [
+    21618,
+    25350
+   ],
+   [
+    21598,
+    25410
+   ],
+   [
+    21452,
+    25410
+   ],
+   [
+    21452,
+    25266
+   ],
+   [
+    21313,
+    25266
+   ],
+   [
+    21313,
+    25410
+   ],
+   [
+    20745,
+    25410
+   ],
+   [
+    20750,
+    25125
+   ],
+   [
+    20880,
+    25098
+   ],
+   [
+    21115,
+    25090
+   ],
+   [
+    21206,
+    25063
+   ]
+  ],
+  "src": [
+   -209,
+   580
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F29: two painted airliners, ground kit and the fake slab apron -> plain sand (sand 580 rows south copied along the field edge); the two small trees kept"
+ },
+ {
+  "id": "so-G1",
+  "poly": [
+   [
+    21110,
+    24990
+   ],
+   [
+    21150,
+    25000
+   ],
+   [
+    21150,
+    25060
+   ],
+   [
+    21110,
+    25050
+   ]
+  ],
+  "src": [
+   34,
+   8
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "extra (south tip): translucent ghost hangar over the compound's south fence -> fence and grass verge, carried along from the clean end of the fence"
+ },
+ {
+  "id": "so-G2",
+  "poly": [
+   [
+    21076,
+    24982
+   ],
+   [
+    21116,
+    24992
+   ],
+   [
+    21116,
+    25052
+   ],
+   [
+    21076,
+    25042
+   ]
+  ],
+  "src": [
+   34,
+   8
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "extra (south tip): translucent ghost hangar over the compound's south fence -> fence and grass verge, carried along from the clean end of the fence"
+ },
+ {
+  "id": "so-G3",
+  "poly": [
+   [
+    21042,
+    24974
+   ],
+   [
+    21082,
+    24984
+   ],
+   [
+    21082,
+    25044
+   ],
+   [
+    21042,
+    25034
+   ]
+  ],
+  "src": [
+   34,
+   8
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "extra (south tip): translucent ghost hangar over the compound's south fence -> fence and grass verge, carried along from the clean end of the fence"
+ },
+ {
+  "id": "so-G4",
+  "poly": [
+   [
+    21008,
+    24966
+   ],
+   [
+    21048,
+    24976
+   ],
+   [
+    21048,
+    25036
+   ],
+   [
+    21008,
+    25026
+   ]
+  ],
+  "src": [
+   34,
+   8
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "extra (south tip): translucent ghost hangar over the compound's south fence -> fence and grass verge, carried along from the clean end of the fence"
+ },
+ {
+  "id": "so-G5",
+  "poly": [
+   [
+    20974,
+    24958
+   ],
+   [
+    21014,
+    24968
+   ],
+   [
+    21014,
+    25028
+   ],
+   [
+    20974,
+    25018
+   ]
+  ],
+  "src": [
+   34,
+   8
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "extra (south tip): translucent ghost hangar over the compound's south fence -> fence and grass verge, carried along from the clean end of the fence"
+ },
+ {
+  "id": "so-G6",
+  "poly": [
+   [
+    20940,
+    24950
+   ],
+   [
+    20980,
+    24960
+   ],
+   [
+    20980,
+    25020
+   ],
+   [
+    20940,
+    25010
+   ]
+  ],
+  "src": [
+   34,
+   8
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "extra (south tip): translucent ghost hangar over the compound's south fence -> fence and grass verge, carried along from the clean end of the fence"
+ },
+ {
+  "id": "so-G7",
+  "poly": [
+   [
+    20906,
+    24942
+   ],
+   [
+    20946,
+    24951
+   ],
+   [
+    20946,
+    25011
+   ],
+   [
+    20906,
+    25002
+   ]
+  ],
+  "src": [
+   34,
+   8
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "extra (south tip): translucent ghost hangar over the compound's south fence -> fence and grass verge, carried along from the clean end of the fence"
+ },
+ {
+  "id": "so-G8",
+  "poly": [
+   [
+    20872,
+    24934
+   ],
+   [
+    20912,
+    24943
+   ],
+   [
+    20912,
+    25003
+   ],
+   [
+    20872,
+    24994
+   ]
+  ],
+  "src": [
+   34,
+   8
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "extra (south tip): translucent ghost hangar over the compound's south fence -> fence and grass verge, carried along from the clean end of the fence"
+ },
+ {
+  "id": "so-G9",
+  "poly": [
+   [
+    20869,
+    24933
+   ],
+   [
+    20878,
+    24935
+   ],
+   [
+    20878,
+    24995
+   ],
+   [
+    20869,
+    24993
+   ]
+  ],
+  "src": [
+   34,
+   8
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "extra (south tip): translucent ghost hangar over the compound's south fence -> fence and grass verge, carried along from the clean end of the fence"
+ },
+ {
+  "id": "so-Gsand",
+  "poly": [
+   [
+    20745,
+    25125
+   ],
+   [
+    20868,
+    25000
+   ],
+   [
+    20900,
+    24996
+   ],
+   [
+    21100,
+    25043
+   ],
+   [
+    21175,
+    25062
+   ],
+   [
+    21206,
+    25064
+   ],
+   [
+    21115,
+    25100
+   ],
+   [
+    20880,
+    25108
+   ]
+  ],
+  "src": [
+   0,
+   110
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "extra (south tip): the ghost hangar's faded base and shadow on the sand -> sand"
+ },
+ {
+  "id": "so-Gtick",
+  "poly": [
+   [
+    20862,
+    24989
+   ],
+   [
+    20884,
+    24990
+   ],
+   [
+    20905,
+    24996
+   ],
+   [
+    20905,
+    25008
+   ],
+   [
+    20860,
+    25008
+   ]
+  ],
+  "src": [
+   0,
+   22
+  ],
+  "feather": 2,
+  "tone": false,
+  "note": "extra (south tip): last scrap of the ghost hangar's outline at the fence corner -> sand"
+ },
+ {
+  "id": "so-F30a",
+  "poly": [
+   [
+    21985,
+    24546
+   ],
+   [
+    22440,
+    24450
+   ],
+   [
+    22440,
+    24537
+   ],
+   [
+    21985,
+    24633
+   ]
+  ],
+  "src": [
+   -660,
+   139
+  ],
+  "feather": 8,
+  "tone": false,
+  "note": "F30: smeared service road -> clean road (its own clean stretch 660 px west copied along it)"
+ },
+ {
+  "id": "so-F30b",
+  "poly": [
+   [
+    22420,
+    24454
+   ],
+   [
+    22850,
+    24364
+   ],
+   [
+    22850,
+    24451
+   ],
+   [
+    22420,
+    24541
+   ]
+  ],
+  "src": [
+   -1080,
+   228
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F30: smeared service road -> clean road up to where the map ends it (x 22845)"
+ },
+ {
+  "id": "so-F30c",
+  "poly": [
+   [
+    22838,
+    24345
+   ],
+   [
+    22925,
+    24345
+   ],
+   [
+    22930,
+    24456
+   ],
+   [
+    22838,
+    24456
+   ]
+  ],
+  "src": [
+   -200,
+   -250
+  ],
+  "feather": 2,
+  "tone": false,
+  "note": "F30: dark smudge at the road's dead end -> grass"
+ },
+ {
+  "id": "so-F29h-long",
+  "poly": [
+   [
+    22195,
+    24605
+   ],
+   [
+    22340,
+    24575
+   ],
+   [
+    22450,
+    24546
+   ],
+   [
+    22495,
+    24550
+   ],
+   [
+    22535,
+    24600
+   ],
+   [
+    22542,
+    24722
+   ],
+   [
+    22480,
+    24704
+   ],
+   [
+    22230,
+    24712
+   ],
+   [
+    22195,
+    24690
+   ]
+  ],
+  "src": [
+   -600,
+   -600
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F29: long portacabin and its shadow on the airfield grass -> grass"
+ },
+ {
+  "id": "so-F29h-blue",
+  "poly": [
+   [
+    21915,
+    24680
+   ],
+   [
+    21960,
+    24618
+   ],
+   [
+    22010,
+    24620
+   ],
+   [
+    22060,
+    24638
+   ],
+   [
+    22112,
+    24690
+   ],
+   [
+    22112,
+    24730
+   ],
+   [
+    22060,
+    24772
+   ],
+   [
+    21960,
+    24774
+   ],
+   [
+    21915,
+    24745
+   ]
+  ],
+  "src": [
+   -300,
+   -700
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F29: blue hut, its sand patch and shadow on the airfield grass -> grass"
+ },
+ {
+  "id": "so-F29h-red",
+  "poly": [
+   [
+    21808,
+    24755
+   ],
+   [
+    22025,
+    24770
+   ],
+   [
+    22058,
+    24830
+   ],
+   [
+    22052,
+    24870
+   ],
+   [
+    22020,
+    24899
+   ],
+   [
+    21812,
+    24876
+   ]
+  ],
+  "src": [
+   -230,
+   -780
+  ],
+  "feather": 5,
+  "tone": false,
+  "note": "F29: red-roofed hut with fenced yard by the fence -> grass"
+ },
+ {
+  "id": "so-F29h-cabins",
+  "poly": [
+   [
+    22100,
+    24790
+   ],
+   [
+    22185,
+    24700
+   ],
+   [
+    22280,
+    24690
+   ],
+   [
+    22360,
+    24695
+   ],
+   [
+    22424,
+    24745
+   ],
+   [
+    22400,
+    24800
+   ],
+   [
+    22375,
+    24850
+   ],
+   [
+    22350,
+    24903
+   ],
+   [
+    22340,
+    24940
+   ],
+   [
+    22100,
+    24912
+   ]
+  ],
+  "src": [
+   -500,
+   -800
+  ],
+  "feather": 5,
+  "tone": false,
+  "note": "F29: three portacabins, a box hut and their shadows on the airfield grass -> grass"
+ },
+ {
+  "id": "so-F38-box",
+  "poly": [
+   [
+    23497,
+    16810
+   ],
+   [
+    23557,
+    16810
+   ],
+   [
+    23557,
+    16872
+   ],
+   [
+    23520,
+    16884
+   ],
+   [
+    23497,
+    16884
+   ]
+  ],
+  "src": [
+   -120,
+   40
+  ],
+  "feather": 4,
+  "tone": false,
+  "note": "F38: yellow box on the road edge cut in half by the tile edge x=23552 -> verge and road edge from just up the road"
+ },
+ {
+  "id": "so-F38-a",
+  "poly": [
+   [
+    23290,
+    17010
+   ],
+   [
+    23320,
+    16993
+   ],
+   [
+    23350,
+    16992
+   ],
+   [
+    23380,
+    16968
+   ],
+   [
+    23440,
+    16950
+   ],
+   [
+    23470,
+    16940
+   ],
+   [
+    23505,
+    16925
+   ],
+   [
+    23552,
+    16912
+   ],
+   [
+    23620,
+    16898
+   ],
+   [
+    23620,
+    17245
+   ],
+   [
+    23440,
+    17215
+   ],
+   [
+    23415,
+    17150
+   ],
+   [
+    23380,
+    17112
+   ],
+   [
+    23330,
+    17090
+   ],
+   [
+    23290,
+    17060
+   ]
+  ],
+  "src": [
+   300,
+   -99
+  ],
+  "feather": 10,
+  "tone": false,
+  "note": "F38: sand patch and shards cut by the tile edge x=23552 -> plain grass from beyond the tile"
+ },
+ {
+  "id": "so-F38-b",
+  "poly": [
+   [
+    23620,
+    17195
+   ],
+   [
+    23620,
+    17462
+   ],
+   [
+    23065,
+    17462
+   ],
+   [
+    23065,
+    17372
+   ],
+   [
+    23240,
+    17360
+   ],
+   [
+    23262,
+    17300
+   ],
+   [
+    23272,
+    17255
+   ],
+   [
+    23445,
+    17245
+   ],
+   [
+    23440,
+    17195
+   ]
+  ],
+  "src": [
+   0,
+   220
+  ],
+  "feather": 30,
+  "tone": false,
+  "note": "F38: tree clump cut by the tile edges x=23552 and y=17408, a sand scrap, and the y=17408 line itself -> plain grass from below, wide blend"
+ },
+ {
+  "id": "so-F51",
+  "poly": [
+   [
+    21998,
+    20838
+   ],
+   [
+    22055,
+    20838
+   ],
+   [
+    22055,
+    21150
+   ],
+   [
+    22000,
+    21150
+   ],
+   [
+    21995,
+    21105
+   ],
+   [
+    21972,
+    21082
+   ],
+   [
+    21952,
+    21042
+   ],
+   [
+    21975,
+    21000
+   ],
+   [
+    21962,
+    20960
+   ],
+   [
+    21985,
+    20920
+   ],
+   [
+    21972,
+    20880
+   ]
+  ],
+  "src": [
+   200,
+   0
+  ],
+  "feather": 8,
+  "tone": false,
+  "note": "F51 (part): straw patch cut straight at x=22016 -> its east end thins out into grass"
+ }
+]

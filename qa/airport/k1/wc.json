@@ -1,0 +1,2170 @@
+[
+ {
+  "id": "wc-F13a",
+  "poly": [
+   [
+    22540,
+    12174
+   ],
+   [
+    22770,
+    12300
+   ],
+   [
+    22770,
+    12414
+   ],
+   [
+    22540,
+    12288
+   ]
+  ],
+  "src": [
+   -300,
+   -164
+  ],
+  "feather": 10,
+  "tone": false,
+  "note": "F13: NW fence along the service road, replaced by the road further NW (along the road)"
+ },
+ {
+  "id": "wc-F13b",
+  "poly": [
+   [
+    22740,
+    12283
+   ],
+   [
+    22935,
+    12390
+   ],
+   [
+    22935,
+    12435
+   ],
+   [
+    22838,
+    12450
+   ],
+   [
+    22740,
+    12397
+   ]
+  ],
+  "src": [
+   -300,
+   -164
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F13: NW booth and fence end; the road runs on to the taxiway's north edge"
+ },
+ {
+  "id": "wc-F13c",
+  "poly": [
+   [
+    22820,
+    12449
+   ],
+   [
+    23280,
+    12376
+   ],
+   [
+    23280,
+    12610
+   ],
+   [
+    23040,
+    12648
+   ],
+   [
+    23000,
+    12615
+   ],
+   [
+    22820,
+    12615
+   ]
+  ],
+  "src": [
+   320,
+   -50
+  ],
+  "feather": 8,
+  "tone": false,
+  "note": "F13: pale triangle, road strip across the taxiway, seam at x 23040 and the fence on the taxiway; taxiway copied from the east along its own line"
+ },
+ {
+  "id": "wc-F13d",
+  "poly": [
+   [
+    23140,
+    12612
+   ],
+   [
+    23285,
+    12590
+   ],
+   [
+    23285,
+    12642
+   ],
+   [
+    23140,
+    12664
+   ]
+  ],
+  "src": [
+   -180,
+   28
+  ],
+  "feather": 10,
+  "tone": false,
+  "note": "F13: fence where it crosses the taxiway's south edge; edge and grass copied from the west along the edge"
+ },
+ {
+  "id": "wc-F13e",
+  "poly": [
+   [
+    23485,
+    12750
+   ],
+   [
+    23545,
+    12715
+   ],
+   [
+    23640,
+    12715
+   ],
+   [
+    23670,
+    12790
+   ],
+   [
+    23670,
+    12850
+   ],
+   [
+    23560,
+    12860
+   ],
+   [
+    23485,
+    12830
+   ]
+  ],
+  "src": [
+   260,
+   140
+  ],
+  "feather": 10,
+  "tone": false,
+  "note": "F13: SE booth and its shadow; road and grass copied from further SE along the road"
+ },
+ {
+  "id": "wc-F13f",
+  "poly": [
+   [
+    23137,
+    12636
+   ],
+   [
+    23266,
+    12616
+   ],
+   [
+    23530,
+    12757
+   ],
+   [
+    23530,
+    12847
+   ],
+   [
+    23137,
+    12635
+   ]
+  ],
+  "src": [
+   330,
+   178
+  ],
+  "feather": 5,
+  "tone": false,
+  "note": "F13: fence across the grass; the SE road is continued to the taxiway's south edge (along the road)"
+ },
+ {
+  "id": "wc-F10a",
+  "poly": [
+   [
+    21020,
+    9114
+   ],
+   [
+    21410,
+    9051
+   ],
+   [
+    21410,
+    9120
+   ],
+   [
+    21020,
+    9183
+   ]
+  ],
+  "src": [
+   -500,
+   80
+  ],
+  "feather": 10,
+  "tone": false,
+  "note": "F10: top of the block's roof by the runway edge; runway edge and grass copied from the west along the runway"
+ },
+ {
+  "id": "wc-F10b",
+  "poly": [
+   [
+    21030,
+    9151
+   ],
+   [
+    21390,
+    9094
+   ],
+   [
+    21800,
+    9735
+   ],
+   [
+    21760,
+    9792
+   ],
+   [
+    21330,
+    9792
+   ],
+   [
+    21030,
+    9320
+   ]
+  ],
+  "src": [
+   900,
+   -144
+  ],
+  "feather": 16,
+  "tone": false,
+  "note": "F10: the rest of the block and its shadow; plain grass from the east (along the runway, so the edge offset holds)"
+ },
+ {
+  "id": "wc-F21",
+  "poly": [
+   [
+    18923,
+    10877
+   ],
+   [
+    19242,
+    10831
+   ],
+   [
+    19315,
+    10872
+   ],
+   [
+    18995,
+    10918
+   ]
+  ],
+  "src": [
+   200,
+   114
+  ],
+  "feather": 8,
+  "tone": false,
+  "note": "F21: service road painted across the diagonal taxiway; taxiway copied from the SE along its own line, road now stops at both edges"
+ },
+ {
+  "id": "wc-F21b",
+  "poly": [
+   [
+    20604,
+    11137
+   ],
+   [
+    20826,
+    11264
+   ],
+   [
+    20754,
+    11275
+   ],
+   [
+    20532,
+    11148
+   ]
+  ],
+  "src": [
+   340,
+   -51
+  ],
+  "feather": 8,
+  "tone": false,
+  "note": "F21b: the same road across the E-W taxiway; taxiway copied from the east along its own line"
+ },
+ {
+  "id": "wc-F44a",
+  "poly": [
+   [
+    21230,
+    10630
+   ],
+   [
+    21300,
+    10612
+   ],
+   [
+    21400,
+    10680
+   ],
+   [
+    21470,
+    10722
+   ],
+   [
+    21540,
+    10770
+   ],
+   [
+    21540,
+    10850
+   ],
+   [
+    21420,
+    10885
+   ],
+   [
+    21320,
+    10885
+   ],
+   [
+    21230,
+    10800
+   ]
+  ],
+  "src": [
+   320,
+   0
+  ],
+  "feather": 12,
+  "tone": false,
+  "note": "F44: 3-storey block and low block with their shadows on the apron; open apron copied, grid aligned"
+ },
+ {
+  "id": "wc-F44b",
+  "poly": [
+   [
+    21030,
+    10745
+   ],
+   [
+    21165,
+    10745
+   ],
+   [
+    21232,
+    10852
+   ],
+   [
+    21218,
+    10872
+   ],
+   [
+    21215,
+    10930
+   ],
+   [
+    21030,
+    10930
+   ]
+  ],
+  "src": [
+   -230,
+   0
+  ],
+  "feather": 5,
+  "tone": false,
+  "note": "F44: building at the apron edge (on grass); grass from the west, up to the grass/apron boundary"
+ },
+ {
+  "id": "wc-F44c",
+  "poly": [
+   [
+    21175,
+    10762
+   ],
+   [
+    21255,
+    10762
+   ],
+   [
+    21255,
+    10852
+   ],
+   [
+    21231,
+    10852
+   ]
+  ],
+  "src": [
+   320,
+   0
+  ],
+  "feather": 0,
+  "tone": false,
+  "note": "F44: that building's shadow and corner on the apron side of the boundary; apron, grid aligned"
+ },
+ {
+  "id": "wc-F44f",
+  "poly": [
+   [
+    22862,
+    11772
+   ],
+   [
+    23030,
+    11772
+   ],
+   [
+    23082,
+    11830
+   ],
+   [
+    23085,
+    11948
+   ],
+   [
+    23000,
+    11952
+   ],
+   [
+    22860,
+    11872
+   ]
+  ],
+  "src": [
+   -408,
+   44
+  ],
+  "feather": 10,
+  "tone": false,
+  "note": "F44: three portacabins at the grass triangle's corner; open apron first (grid aligned)"
+ },
+ {
+  "id": "wc-F44g",
+  "poly": [
+   [
+    22918,
+    11800
+   ],
+   [
+    23085,
+    11773
+   ],
+   [
+    23085,
+    11955
+   ],
+   [
+    23006,
+    11955
+   ]
+  ],
+  "src": [
+   85,
+   150
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "F44: then the grass triangle's corner and the cabins' shadow on it; grass copied along the triangle's left edge"
+ },
+ {
+  "id": "wc-F44g2",
+  "poly": [
+   [
+    22920,
+    11800
+   ],
+   [
+    23038,
+    11781
+   ],
+   [
+    23040,
+    11850
+   ],
+   [
+    22960,
+    11852
+   ]
+  ],
+  "src": [
+   124,
+   220
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "F44: the copy of a straw tuft that F44g brought in; plain grass from just below"
+ },
+ {
+  "id": "wc-F44d",
+  "poly": [
+   [
+    22225,
+    11735
+   ],
+   [
+    22300,
+    11722
+   ],
+   [
+    22400,
+    11722
+   ],
+   [
+    22452,
+    11770
+   ],
+   [
+    22452,
+    11835
+   ],
+   [
+    22395,
+    11895
+   ],
+   [
+    22250,
+    11895
+   ],
+   [
+    22225,
+    11850
+   ]
+  ],
+  "src": [
+   406,
+   -62
+  ],
+  "feather": 12,
+  "tone": false,
+  "note": "F44: portacabin pair and shadows on the apron's north edge; apron edge, grass and apron copied from the east along the edge"
+ },
+ {
+  "id": "wc-F44d2",
+  "poly": [
+   [
+    22232,
+    11742
+   ],
+   [
+    22298,
+    11742
+   ],
+   [
+    22298,
+    11795
+   ],
+   [
+    22232,
+    11800
+   ]
+  ],
+  "src": [
+   -70,
+   11
+  ],
+  "feather": 8,
+  "tone": false,
+  "note": "F44: the copy of a dark shrub that F44d brought in (the shrub stays at 22670, 11705); grass along the edge"
+ },
+ {
+  "id": "wc-F44e",
+  "poly": [
+   [
+    22458,
+    11700
+   ],
+   [
+    22578,
+    11693
+   ],
+   [
+    22628,
+    11758
+   ],
+   [
+    22628,
+    11802
+   ],
+   [
+    22462,
+    11802
+   ]
+  ],
+  "src": [
+   275,
+   -42
+  ],
+  "feather": 12,
+  "tone": false,
+  "note": "F44: white portacabin on the apron's north edge; copied from the east along the edge"
+ },
+ {
+  "id": "wc-F48a",
+  "poly": [
+   [
+    21750,
+    11575
+   ],
+   [
+    21915,
+    11575
+   ],
+   [
+    21915,
+    11612
+   ],
+   [
+    21962,
+    11612
+   ],
+   [
+    21962,
+    11570
+   ],
+   [
+    22230,
+    11570
+   ],
+   [
+    22230,
+    11808
+   ],
+   [
+    22050,
+    11830
+   ],
+   [
+    21830,
+    11714
+   ],
+   [
+    21800,
+    11705
+   ],
+   [
+    21750,
+    11705
+   ]
+  ],
+  "src": [
+   300,
+   -60
+  ],
+  "feather": 16,
+  "tone": false,
+  "note": "F48: fog and dashes above the apron arm; grass from the east-north-east"
+ },
+ {
+  "id": "wc-F48b",
+  "poly": [
+   [
+    21830,
+    11684
+   ],
+   [
+    22050,
+    11800
+   ],
+   [
+    22230,
+    11778
+   ],
+   [
+    22230,
+    11809
+   ],
+   [
+    22050,
+    11831
+   ],
+   [
+    21830,
+    11715
+   ]
+  ],
+  "src": [
+   300,
+   -60
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "F48: the same, close to the arm's edge (small feather)"
+ },
+ {
+  "id": "wc-F48c",
+  "poly": [
+   [
+    21735,
+    11738
+   ],
+   [
+    21795,
+    11738
+   ],
+   [
+    21850,
+    11759
+   ],
+   [
+    22015,
+    11851
+   ],
+   [
+    22015,
+    11948
+   ],
+   [
+    21735,
+    11788
+   ]
+  ],
+  "src": [
+   -350,
+   -200
+  ],
+  "feather": 8,
+  "tone": false,
+  "note": "F48: dashes and fog below the arm; grass copied along the service road"
+ },
+ {
+  "id": "wc-F47b",
+  "poly": [
+   [
+    23505,
+    11265
+   ],
+   [
+    23600,
+    11255
+   ],
+   [
+    23650,
+    11290
+   ],
+   [
+    23690,
+    11385
+   ],
+   [
+    23650,
+    11415
+   ],
+   [
+    23535,
+    11415
+   ],
+   [
+    23505,
+    11345
+   ]
+  ],
+  "src": [
+   342,
+   -53
+  ],
+  "feather": 12,
+  "tone": false,
+  "note": "F47b: small house on the apron edge (codes 1 and 2, no mapped building); edge, apron and grass copied from the east along the edge"
+ },
+ {
+  "id": "wc-F25",
+  "poly": [
+   [
+    23758,
+    7658
+   ],
+   [
+    23858,
+    7592
+   ],
+   [
+    24340,
+    8336
+   ],
+   [
+    24230,
+    8353
+   ]
+  ],
+  "src": [
+   120,
+   -19
+  ],
+  "feather": 16,
+  "tone": false,
+  "note": "F25: dark smear from the end of the gatehouse road to the runway edge; grass (and the runway edge) copied from the east along the runway, the road now ends in the grass"
+ },
+ {
+  "id": "wc-F25b",
+  "poly": [
+   [
+    23725,
+    7623
+   ],
+   [
+    23855,
+    7558
+   ],
+   [
+    23905,
+    7655
+   ],
+   [
+    23775,
+    7720
+   ]
+  ],
+  "src": [
+   120,
+   -19
+  ],
+  "feather": 4,
+  "tone": false,
+  "note": "F25: a square, clean end for the gatehouse road (small feather), instead of the speckled fade"
+ },
+ {
+  "id": "wc-F26a",
+  "poly": [
+   [
+    24950,
+    8535
+   ],
+   [
+    25069,
+    8535
+   ],
+   [
+    25069,
+    8622
+   ],
+   [
+    25395,
+    9124
+   ],
+   [
+    25398,
+    9135
+   ],
+   [
+    25425,
+    9140
+   ],
+   [
+    25425,
+    9265
+   ],
+   [
+    25230,
+    9265
+   ],
+   [
+    25150,
+    9100
+   ],
+   [
+    25080,
+    8950
+   ],
+   [
+    25000,
+    8800
+   ],
+   [
+    24950,
+    8650
+   ]
+  ],
+  "src": [
+   -600,
+   96
+  ],
+  "feather": 16,
+  "tone": false,
+  "note": "F26: fog and the ghost wall west of the block; grass from the west (along the runway)"
+ },
+ {
+  "id": "wc-F26b",
+  "poly": [
+   [
+    25044,
+    8530
+   ],
+   [
+    25074,
+    8530
+   ],
+   [
+    25075,
+    8619
+   ],
+   [
+    25399,
+    9124
+   ],
+   [
+    25369,
+    9140
+   ],
+   [
+    25049,
+    8622
+   ],
+   [
+    25044,
+    8622
+   ]
+  ],
+  "src": [
+   -600,
+   96
+  ],
+  "feather": 2,
+  "tone": false,
+  "note": "F26: the same, in a band hugging the west wall (small feather)"
+ },
+ {
+  "id": "wc-F26d",
+  "poly": [
+   [
+    25218,
+    9148
+   ],
+   [
+    25285,
+    9148
+   ],
+   [
+    25285,
+    9208
+   ],
+   [
+    25218,
+    9208
+   ]
+  ],
+  "src": [
+   -80,
+   -60
+  ],
+  "feather": 8,
+  "tone": false,
+  "note": "F26: the copy of a dark shrub that F26a brought in (the shrub stays at 24655, 9270); plain grass"
+ },
+ {
+  "id": "wc-F26c",
+  "poly": [
+   [
+    25399,
+    9124
+   ],
+   [
+    25440,
+    9127
+   ],
+   [
+    25520,
+    9127
+   ],
+   [
+    25600,
+    9115
+   ],
+   [
+    25680,
+    9103
+   ],
+   [
+    25745,
+    9093
+   ],
+   [
+    25790,
+    9095
+   ],
+   [
+    25850,
+    9105
+   ],
+   [
+    25850,
+    9240
+   ],
+   [
+    25370,
+    9240
+   ]
+  ],
+  "src": [
+   500,
+   -80
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "F26: fog and white blotches below the block's shadow; the shadow's lower edge kept"
+ },
+ {
+  "id": "wc-F37",
+  "poly": [
+   [
+    21840,
+    8526
+   ],
+   [
+    22544,
+    8416
+   ],
+   [
+    22544,
+    9089
+   ],
+   [
+    21840,
+    9199
+   ]
+  ],
+  "src": [
+   -528,
+   83
+  ],
+  "feather": 200,
+  "tone": false,
+  "note": "F37: the plain runway (with shoulders) copied from the west along the runway, by one centreline period (528 px) so the dashes line up, over the seam at x 22016; fades out by x 22544 so the rubber marks and thick edge lines fade in instead of starting on a line"
+ },
+ {
+  "id": "wc-F37c",
+  "poly": [
+   [
+    22342,
+    8777
+   ],
+   [
+    22620,
+    8734
+   ],
+   [
+    22620,
+    8745
+   ],
+   [
+    22342,
+    8788
+   ]
+  ],
+  "src": [
+   528,
+   -83
+  ],
+  "feather": 2,
+  "tone": true,
+  "note": "F37: the centreline through the fade, from one dash period east, starting in a dash gap; stops the two styles' lines (3 px apart) doubling"
+ },
+ {
+  "id": "wc-F37d",
+  "poly": [
+   [
+    24480,
+    7990
+   ],
+   [
+    25002,
+    7990
+   ],
+   [
+    25087,
+    8125
+   ],
+   [
+    25087,
+    8494
+   ],
+   [
+    25071,
+    8494
+   ],
+   [
+    25071,
+    8690
+   ],
+   [
+    24480,
+    8780
+   ]
+  ],
+  "src": [
+   -3470,
+   554
+  ],
+  "feather": 200,
+  "tone": false,
+  "note": "F37b: wide fade from the rubber-marked runway to the plain one, ending at the seam; stays clear of the taxiway edge and the block"
+ },
+ {
+  "id": "wc-F37e",
+  "poly": [
+   [
+    24880,
+    8214
+   ],
+   [
+    25090,
+    8181
+   ],
+   [
+    25090,
+    8494
+   ],
+   [
+    25072,
+    8494
+   ],
+   [
+    25072,
+    8511
+   ],
+   [
+    24880,
+    8541
+   ]
+  ],
+  "src": [
+   -3470,
+   554
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "F37b: the last 200 px before the seam in full (the wide fade cannot reach full strength next to its own edge)"
+ },
+ {
+  "id": "wc-F37f",
+  "poly": [
+   [
+    24840,
+    8155
+   ],
+   [
+    25105,
+    8155
+   ],
+   [
+    25105,
+    8213
+   ],
+   [
+    24840,
+    8255
+   ]
+  ],
+  "src": [
+   -3470,
+   554
+  ],
+  "feather": 12,
+  "tone": false,
+  "note": "F37b: the straw verge along the north edge, which stopped on the seam line; plain grass, so the verge fades out by x 24680"
+ },
+ {
+  "id": "wc-F40a",
+  "poly": [
+   [
+    18432,
+    7767
+   ],
+   [
+    18977,
+    7779
+   ],
+   [
+    18977,
+    7987
+   ],
+   [
+    18432,
+    7974
+   ]
+  ],
+  "src": [
+   -2460,
+   -53
+  ],
+  "feather": 16,
+  "tone": false,
+  "note": "F40: wide road, banks and surf replaced by the thin road and grass from the west (slab 1 of 4)"
+ },
+ {
+  "id": "wc-F40b",
+  "poly": [
+   [
+    18937,
+    7779
+   ],
+   [
+    19484,
+    7791
+   ],
+   [
+    19484,
+    8000
+   ],
+   [
+    18937,
+    7986
+   ]
+  ],
+  "src": [
+   -2460,
+   -54
+  ],
+  "feather": 16,
+  "tone": false,
+  "note": "F40: slab 2 of 4"
+ },
+ {
+  "id": "wc-F40c",
+  "poly": [
+   [
+    19452,
+    7790
+   ],
+   [
+    19999,
+    7803
+   ],
+   [
+    19999,
+    8012
+   ],
+   [
+    19452,
+    7999
+   ]
+  ],
+  "src": [
+   -2460,
+   -56
+  ],
+  "feather": 16,
+  "tone": false,
+  "note": "F40: slab 3 of 4"
+ },
+ {
+  "id": "wc-F40d",
+  "poly": [
+   [
+    19967,
+    7802
+   ],
+   [
+    20480,
+    7814
+   ],
+   [
+    20480,
+    8046
+   ],
+   [
+    20270,
+    8046
+   ],
+   [
+    20250,
+    8019
+   ],
+   [
+    19967,
+    8012
+   ]
+  ],
+  "src": [
+   -2460,
+   -58
+  ],
+  "feather": 16,
+  "tone": false,
+  "note": "F40: slab 4 of 4, deeper at the east end to take the shrub clump cut off by the tile edge"
+ },
+ {
+  "id": "wc-F40l",
+  "poly": [
+   [
+    20285,
+    7990
+   ],
+   [
+    20412,
+    7990
+   ],
+   [
+    20412,
+    8045
+   ],
+   [
+    20285,
+    8045
+   ]
+  ],
+  "src": [
+   -2460,
+   -58
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "F40: bottom of slab 4 with a small feather: takes the whole cut clump but leaves the crown at (20360, 8070) whole"
+ },
+ {
+  "id": "wc-F40e",
+  "poly": [
+   [
+    18429,
+    7807
+   ],
+   [
+    18470,
+    7808
+   ],
+   [
+    18470,
+    7959
+   ],
+   [
+    18429,
+    7958
+   ]
+  ],
+  "src": [
+   -2460,
+   -53
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "F40: west end of slab 1 with a small feather, so no ghost of the wide road is left at the tile edge"
+ },
+ {
+  "id": "wc-F40f",
+  "poly": [
+   [
+    20436,
+    7853
+   ],
+   [
+    20483,
+    7854
+   ],
+   [
+    20483,
+    8070
+   ],
+   [
+    20410,
+    8070
+   ],
+   [
+    20410,
+    8040
+   ],
+   [
+    20436,
+    8040
+   ]
+  ],
+  "src": [
+   -2460,
+   -58
+  ],
+  "feather": 3,
+  "tone": false,
+  "note": "F40: east end of slab 4, the same; also takes the small crown at (20440, 8050) the slab had half faded"
+ },
+ {
+  "id": "wc-F40g",
+  "poly": [
+   [
+    18420,
+    7752
+   ],
+   [
+    19480,
+    7776
+   ],
+   [
+    19480,
+    7847
+   ],
+   [
+    18420,
+    7823
+   ]
+  ],
+  "src": [
+   -1982,
+   -42
+  ],
+  "feather": 12,
+  "tone": false,
+  "note": "F40: the shore (surf and pale bank gone), from the west along the shore; west half"
+ },
+ {
+  "id": "wc-F40h",
+  "poly": [
+   [
+    19430,
+    7775
+   ],
+   [
+    20494,
+    7799
+   ],
+   [
+    20494,
+    7870
+   ],
+   [
+    19430,
+    7846
+   ]
+  ],
+  "src": [
+   -2380,
+   -51
+  ],
+  "feather": 12,
+  "tone": false,
+  "note": "F40: the shore, east half"
+ },
+ {
+  "id": "wc-F40i",
+  "poly": [
+   [
+    20441,
+    8123
+   ],
+   [
+    20447,
+    8106
+   ],
+   [
+    20457,
+    8086
+   ],
+   [
+    20459,
+    8084
+   ],
+   [
+    20497,
+    8084
+   ],
+   [
+    20499,
+    8085
+   ],
+   [
+    20504,
+    8088
+   ],
+   [
+    20510,
+    8094
+   ],
+   [
+    20513,
+    8098
+   ],
+   [
+    20517,
+    8106
+   ],
+   [
+    20520,
+    8117
+   ],
+   [
+    20520,
+    8124
+   ],
+   [
+    20517,
+    8134
+   ],
+   [
+    20514,
+    8137
+   ],
+   [
+    20507,
+    8143
+   ],
+   [
+    20502,
+    8147
+   ],
+   [
+    20493,
+    8154
+   ],
+   [
+    20490,
+    8156
+   ],
+   [
+    20474,
+    8156
+   ],
+   [
+    20442,
+    8143
+   ],
+   [
+    20441,
+    8142
+   ]
+  ],
+  "src": [
+   -1468,
+   153
+  ],
+  "feather": 2,
+  "tone": false,
+  "note": "F40: the tree cluster at x 20420-20480 ends in a straight vertical cut (tile edge, y 8088-8190); a whole crown of the same style (from 19010, 8270) is set over the top of the cut"
+ },
+ {
+  "id": "wc-F40j",
+  "poly": [
+   [
+    20442,
+    8178
+   ],
+   [
+    20442,
+    8168
+   ],
+   [
+    20446,
+    8156
+   ],
+   [
+    20447,
+    8154
+   ],
+   [
+    20450,
+    8151
+   ],
+   [
+    20456,
+    8146
+   ],
+   [
+    20458,
+    8145
+   ],
+   [
+    20468,
+    8143
+   ],
+   [
+    20477,
+    8144
+   ],
+   [
+    20485,
+    8148
+   ],
+   [
+    20490,
+    8153
+   ],
+   [
+    20492,
+    8157
+   ],
+   [
+    20498,
+    8174
+   ],
+   [
+    20498,
+    8178
+   ],
+   [
+    20493,
+    8184
+   ],
+   [
+    20491,
+    8186
+   ],
+   [
+    20485,
+    8190
+   ],
+   [
+    20480,
+    8193
+   ],
+   [
+    20478,
+    8194
+   ],
+   [
+    20477,
+    8194
+   ],
+   [
+    20461,
+    8193
+   ],
+   [
+    20459,
+    8192
+   ],
+   [
+    20451,
+    8187
+   ]
+  ],
+  "src": [
+   59,
+   48
+  ],
+  "feather": 2,
+  "tone": false,
+  "note": "F40: and the lone crown next to it (20530, 8216) over the lower part, so the cluster ends in round crowns"
+ },
+ {
+  "id": "wc-F40k",
+  "poly": [
+   [
+    20428,
+    7968
+   ],
+   [
+    20494,
+    7968
+   ],
+   [
+    20494,
+    8026
+   ],
+   [
+    20428,
+    8026
+   ]
+  ],
+  "src": [
+   -150,
+   0
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F40: a straw tuft that slab 4 brought in and its edge cut straight at x 20483; plain grass"
+ },
+ {
+  "id": "wc-F40m",
+  "poly": [
+   [
+    18449,
+    7889
+   ],
+   [
+    18451,
+    7899
+   ],
+   [
+    18451,
+    7903
+   ],
+   [
+    18449,
+    7909
+   ],
+   [
+    18448,
+    7910
+   ],
+   [
+    18444,
+    7913
+   ],
+   [
+    18435,
+    7919
+   ],
+   [
+    18424,
+    7918
+   ],
+   [
+    18418,
+    7917
+   ],
+   [
+    18416,
+    7916
+   ],
+   [
+    18412,
+    7913
+   ],
+   [
+    18408,
+    7909
+   ],
+   [
+    18405,
+    7904
+   ],
+   [
+    18405,
+    7894
+   ],
+   [
+    18410,
+    7886
+   ],
+   [
+    18412,
+    7883
+   ],
+   [
+    18413,
+    7882
+   ],
+   [
+    18418,
+    7878
+   ],
+   [
+    18424,
+    7876
+   ],
+   [
+    18434,
+    7876
+   ],
+   [
+    18439,
+    7879
+   ],
+   [
+    18442,
+    7881
+   ],
+   [
+    18446,
+    7885
+   ]
+  ],
+  "src": [
+   1930,
+   175
+  ],
+  "feather": 2,
+  "tone": false,
+  "note": "F40: the pale crowns of the west cluster end in a straight cut at x 18431 (tile edge, y 7870-7960); a whole pale crown (from 20358, 8072) set over the upper part"
+ },
+ {
+  "id": "wc-F40n",
+  "poly": [
+   [
+    18457,
+    7930
+   ],
+   [
+    18459,
+    7940
+   ],
+   [
+    18459,
+    7944
+   ],
+   [
+    18457,
+    7950
+   ],
+   [
+    18456,
+    7951
+   ],
+   [
+    18452,
+    7954
+   ],
+   [
+    18443,
+    7960
+   ],
+   [
+    18432,
+    7959
+   ],
+   [
+    18426,
+    7958
+   ],
+   [
+    18424,
+    7957
+   ],
+   [
+    18420,
+    7954
+   ],
+   [
+    18416,
+    7950
+   ],
+   [
+    18413,
+    7945
+   ],
+   [
+    18413,
+    7935
+   ],
+   [
+    18418,
+    7927
+   ],
+   [
+    18420,
+    7924
+   ],
+   [
+    18421,
+    7923
+   ],
+   [
+    18426,
+    7919
+   ],
+   [
+    18432,
+    7917
+   ],
+   [
+    18442,
+    7917
+   ],
+   [
+    18447,
+    7920
+   ],
+   [
+    18450,
+    7922
+   ],
+   [
+    18454,
+    7926
+   ]
+  ],
+  "src": [
+   1922,
+   134
+  ],
+  "feather": 2,
+  "tone": false,
+  "note": "F40: the same crown again, lower and a little right, over the rest of the cut and the cut hatched patch"
+ },
+ {
+  "id": "wc-F41a",
+  "poly": [
+   [
+    21440,
+    7992
+   ],
+   [
+    21545,
+    7992
+   ],
+   [
+    21575,
+    8000
+   ],
+   [
+    21530,
+    8020
+   ],
+   [
+    21590,
+    8045
+   ],
+   [
+    21555,
+    8070
+   ],
+   [
+    21610,
+    8100
+   ],
+   [
+    21545,
+    8130
+   ],
+   [
+    21580,
+    8160
+   ],
+   [
+    21530,
+    8190
+   ],
+   [
+    21570,
+    8225
+   ],
+   [
+    21520,
+    8270
+   ],
+   [
+    21440,
+    8270
+   ]
+  ],
+  "src": [
+   -160,
+   0
+  ],
+  "feather": 12,
+  "tone": false,
+  "note": "F41: west edge (straight at x 21504): plain grass from the west pushed into the scrub with a ragged edge"
+ },
+ {
+  "id": "wc-F41b",
+  "poly": [
+   [
+    22960,
+    8146
+   ],
+   [
+    23001,
+    8172
+   ],
+   [
+    23030,
+    8161
+   ],
+   [
+    23063,
+    8167
+   ],
+   [
+    23103,
+    8144
+   ],
+   [
+    23127,
+    8175
+   ],
+   [
+    23160,
+    8172
+   ],
+   [
+    23184,
+    8159
+   ],
+   [
+    23222,
+    8150
+   ],
+   [
+    23265,
+    8178
+   ],
+   [
+    23290,
+    8141
+   ],
+   [
+    23325,
+    8179
+   ],
+   [
+    23356,
+    8149
+   ],
+   [
+    23389,
+    8141
+   ],
+   [
+    23417,
+    8158
+   ],
+   [
+    23451,
+    8150
+   ],
+   [
+    23479,
+    8149
+   ],
+   [
+    23490,
+    8152
+   ],
+   [
+    23490,
+    8203
+   ],
+   [
+    23475,
+    8212
+   ],
+   [
+    23425,
+    8207
+   ],
+   [
+    23390,
+    8210
+   ],
+   [
+    23361,
+    8197
+   ],
+   [
+    23327,
+    8209
+   ],
+   [
+    23286,
+    8224
+   ],
+   [
+    23234,
+    8218
+   ],
+   [
+    23196,
+    8209
+   ],
+   [
+    23164,
+    8213
+   ],
+   [
+    23122,
+    8214
+   ],
+   [
+    23086,
+    8216
+   ],
+   [
+    23041,
+    8221
+   ],
+   [
+    23011,
+    8198
+   ],
+   [
+    22960,
+    8225
+   ]
+  ],
+  "src": [
+   -180,
+   65
+  ],
+  "feather": 6,
+  "tone": false,
+  "note": "F41: south edge of the scrub (tall grass band ending on a straight line at y 8192, x 22980-23500): sparse grass from just below, with a ragged top"
+ },
+ {
+  "id": "wc-F41c",
+  "poly": [
+   [
+    23600,
+    7905
+   ],
+   [
+    23495,
+    7905
+   ],
+   [
+    23504,
+    7936
+   ],
+   [
+    23522,
+    7968
+   ],
+   [
+    23479,
+    7990
+   ],
+   [
+    23496,
+    8026
+   ],
+   [
+    23548,
+    8051
+   ],
+   [
+    23537,
+    8081
+   ],
+   [
+    23523,
+    8110
+   ],
+   [
+    23522,
+    8134
+   ],
+   [
+    23515,
+    8171
+   ],
+   [
+    23525,
+    8205
+   ],
+   [
+    23531,
+    8205
+   ],
+   [
+    23600,
+    8205
+   ]
+  ],
+  "src": [
+   130,
+   0
+  ],
+  "feather": 8,
+  "tone": false,
+  "note": "F41: east edge (a column of tall grass ending on a straight line at x 23552): grass and straw from the east, with a ragged west side"
+ }
+]

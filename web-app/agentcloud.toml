@@ -233,6 +233,34 @@ sql  = "SELECT id FROM reports WHERE kind NOT IN ('Seam', 'Sea', 'Wrong place', 
 name = "the unused starter tables are declared kept"
 sql  = "SELECT c.relname FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r' AND c.relname IN ('users', 'sessions', 'notes', 'jobs', 'mcp_grants', 'mcp_refresh', 'mcp_nonces', 'mcp_registrations', 'mcp_calls', 'mcp_approvals', 'mcp_blocked', 'mcp_points') AND coalesce(obj_description(c.oid, 'pg_class'), '') NOT LIKE 'agc:kept:%'"
 
+# The worker expires the latest snapshot after 24 hours. Allow two more hours for its cleanup cadence and poll backoff.
+[[check.invariant]]
+name = "no live flight snapshot is overdue for expiration"
+sql  = "SELECT id FROM flights_live WHERE built_at < now() - interval '26 hours'"
+
+# Check B-tree key membership after the migration is recorded. The platform's
+# unindexed-id warning separately checks for a leading key.
+[[check.invariant]]
+name = "reviewed MCP IDs are B-tree index keys after migration"
+after = "20261212213133_mcp_id_indexes"
+sql  = """
+SELECT target.rel, target.col
+FROM (VALUES ('public.mcp_grants'::regclass, 'subject_id'),
+             ('public.mcp_grants'::regclass, 'client_id'),
+             ('public.mcp_points'::regclass, 'subject_id')) AS target(rel, col)
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM pg_index i
+  CROSS JOIN LATERAL unnest(i.indkey) WITH ORDINALITY AS k(attnum, position)
+  JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum
+  JOIN pg_class c ON c.oid = i.indexrelid
+  JOIN pg_am am ON am.oid = c.relam
+  WHERE i.indrelid = target.rel AND a.attname = target.col
+    AND k.position <= i.indnkeyatts
+    AND i.indisvalid AND i.indisready AND i.indpred IS NULL AND am.amname = 'btree'
+)
+"""
+
 [mcp]
 server = "none"
 reason = "A public map with no accounts: nothing personal for an agent to act on, and its few routes are already public"

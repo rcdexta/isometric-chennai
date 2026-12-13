@@ -242,7 +242,8 @@ def test_nothing_of_the_buses_loads_before_the_buses_tool_is_pressed() -> None:
     # loaded by the tool, and only there
     assert viewer.count("bus().then(") == 1 and "if (t === 'bus') bus().then(m => m.toggle())" in viewer
     assert "ic-bus" not in viewer and "ic-bus" not in bus and "busWhenIdle" not in viewer  # off on every visit, nothing at idle
-    assert "1, ...(BUS ? [['bus', t('bus')]] : [])" in viewer  # in the More menu's group: inline on a laptop, in the menu on a phone
+    assert "...(BUS ? [['bus', t('bus')]] : [])" in viewer.split("const RIDES = [")[1].split("\n")[0]  # with the metro and the flights
+    assert "[['transport', t('transport')], 3, ...RIDES, 2]" in viewer  # in the Transport group: inline on a laptop, in its menu on a phone
 
 
 def test_the_buses_call_no_outside_feed() -> None:

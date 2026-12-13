@@ -70,3 +70,8 @@ wheels/
 
 # Open-source export (built by qa/oss_export.py; its own git repo)
 /oss-export/
+
+# Live flight recordings (qa/flights/record.py)
+/data/flights/
+# Airport repaint work files (qa/airport/repaint.py)
+/data/airport2/

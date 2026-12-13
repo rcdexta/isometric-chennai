@@ -114,8 +114,13 @@ def heartbeat(body: PresenceIn) -> dict[str, int]:
     """Say this browser is on the map now. Answers the visitor counts: in all, and on the map now."""
     try:
         with pool.connection(timeout=_wait()) as conn:
-            conn.execute("INSERT INTO visitors (sid) VALUES (%s) ON CONFLICT (sid) DO UPDATE SET last_seen = now()", (body.sid,))
-            return _counts(conn)
+            # Release the visitor's row lock at the end of the upsert, not after a count and a separate COMMIT.
+            conn.autocommit = True
+            try:
+                conn.execute("INSERT INTO visitors (sid) VALUES (%s) ON CONFLICT (sid) DO UPDATE SET last_seen = now()", (body.sid,))
+                return _counts(conn)
+            finally:
+                conn.autocommit = False
     except Exception as e:  # noqa: BLE001 - a missed heartbeat is made up by the next, thirty seconds on
         return _last_counts(e)
 

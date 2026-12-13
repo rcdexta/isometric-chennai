@@ -1,0 +1,170 @@
+[
+ {
+  "id": "x7-F8",
+  "poly": [
+   [
+    36280,
+    6290
+   ],
+   [
+    36570,
+    6285
+   ],
+   [
+    36730,
+    6320
+   ],
+   [
+    36840,
+    6420
+   ],
+   [
+    36890,
+    6560
+   ],
+   [
+    36890,
+    6720
+   ],
+   [
+    36820,
+    6840
+   ],
+   [
+    36490,
+    6840
+   ],
+   [
+    36470,
+    6690
+   ],
+   [
+    36280,
+    6640
+   ]
+  ],
+  "src": [
+   -668,
+   745
+  ],
+  "feather": 18,
+  "note": "Image 3: two buildings and their shadows in the gap between runway 12/30's end and 07/25; copied from 1000 px down 07/25"
+ },
+ {
+  "id": "x7-F7a",
+  "poly": [
+   [
+    35940,
+    6498
+   ],
+   [
+    36420,
+    6424
+   ],
+   [
+    36420,
+    6771
+   ],
+   [
+    35940,
+    6846
+   ]
+  ],
+  "src": [
+   -474,
+   74
+  ],
+  "feather": 14,
+  "note": "Image 3: runway 12/30 carried on from its slanted cut (first half), copied from 480 px west along 12/30"
+ },
+ {
+  "id": "x7-F7b",
+  "poly": [
+   [
+    36380,
+    6430
+   ],
+   [
+    36862,
+    6356
+   ],
+   [
+    36506,
+    6757
+   ],
+   [
+    36380,
+    6777
+   ]
+  ],
+  "src": [
+   -474,
+   74
+  ],
+  "feather": 14,
+  "note": "Image 3: runway 12/30 carried on to 07/25's west edge (the runways cross at MAA), copied from the first half"
+ },
+ {
+  "id": "x7-tufts",
+  "poly": [
+   [
+    9000,
+    9785
+   ],
+   [
+    10160,
+    9785
+   ],
+   [
+    10160,
+    10130
+   ],
+   [
+    9000,
+    10130
+   ]
+  ],
+  "src": [
+   0,
+   350
+  ],
+  "feather": 30,
+  "tone": true,
+  "note": "a rectangle of denser dark tufts in the grass north of 12/30, west of the river (left from j1's grass)"
+ },
+ {
+  "id": "x7-F26",
+  "poly": [
+   [
+    25035,
+    8480
+   ],
+   [
+    25335,
+    8440
+   ],
+   [
+    25805,
+    9075
+   ],
+   [
+    25805,
+    9165
+   ],
+   [
+    25370,
+    9165
+   ],
+   [
+    25035,
+    8575
+   ]
+  ],
+  "src": [
+   790,
+   -127
+  ],
+  "feather": 12,
+  "note": "a 4-storey block about 3 m from runway 12/30's south edge, not in the map data (like F10); copied from 800 px east along the runway"
+ }
+]

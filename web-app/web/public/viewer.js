@@ -11,7 +11,9 @@
     labels: 'பெயர்கள்', tipLabels: 'இடங்கள், முக்கியச் சாலைகளின் பெயர்களை வரைபடத்தில் காட்டு (N)', kLabels: 'இடம், சாலைப் பெயர்களைக் காட்ட / மறைக்க',
     memories: 'நினைவுகள்', tipMemories: 'மக்கள் வரைபடத்தில் பதித்த நினைவுகள்; உங்கள் நினைவைப் பதிக்க ஓர் இடத்தைத் தொடவும்',
     metro: 'மெட்ரோ', tipMetro: 'மெட்ரோ: வழித்தடங்கள், நிலையங்கள், ரயில் பயணம் (M)',
+    transport: 'போக்குவரத்து', tipTransport: 'மெட்ரோ, பேருந்துகள், விமானங்கள்',
     bus: 'பேருந்துகள்', tipBus: 'பேருந்துகள்: MTC வழித்தடங்களும் கால அட்டவணைப்படி ஓடும் பேருந்துகளும் (B)',
+    flights: 'விமானங்கள்', tipFlights: 'விமானங்கள்: சென்னை விமான நிலையத்தின் விமானங்கள் நேரலையாக, மூன்று நிமிடம் பின்னால் (T)',
     lang: 'மொழி', langTip: 'மொழி: தமிழ். ஆங்கிலத்துக்கு மாற', hideTools: 'கருவிகளை மறை', showTools: 'கருவிகளைக் காட்டு',
     tipSearch: 'தேடல் (/)', tipPlaces: 'இந்த வரைபடத்தின் இடங்கள் (P)', tipFull: 'முழுத்திரை (F)', tipAbout: 'இந்த வரைபடம் பற்றி', tipIn: 'பெரிதாக்கு', tipOut: 'சிறிதாக்கு',
     tipShare: 'இந்தக் காட்சியின் இணைப்பைப் பகிர்', tipAi: 'AI பிக்சல் ஓவியம் காட்டப்படுகிறது. அடிப்படை வரைபடத்துக்கு மாற (L)', tipPlain: 'அடிப்படை வரைபடம் காட்டப்படுகிறது. AI பிக்சல் ஓவியத்துக்கு மாற (L)',
@@ -34,6 +36,7 @@
     kLayer: 'AI ஓவியத்தை இயக்க / அணைக்க', kFull: 'முழுத்திரை', kClose: 'மூட',
     creditsH: 'தரவும் நன்றியும்', cData: 'வரைபடத் தரவு ©', cContrib: 'பங்களிப்பாளர்கள் (ODbL)', cFoot: 'கட்டட அடித்தடங்கள்:', cHeights: 'கட்டட உயரங்கள்: Google Open Buildings 2.5D (CC BY 4.0)',
     cCanopy: 'மரங்களின் பரப்பு: Meta, World Resources Institute (CC BY 4.0); கடற்கரைகள்: ESA WorldCover (CC BY 4.0)', cType: 'எழுத்துருக்கள்: Baloo Thambi 2, Mukta Malar, Hind Madurai, Silkscreen (SIL Open Font License)', cViewer: 'காட்சிக் கருவி:',
+    cFlights: 'விமானங்கள்: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a> பெறுநர்கள்; பயண வழிகள்: adsbdb.com; வானிலை: விமான நிலைய METAR, aviationweather.gov',
     repTip: 'வரைபடத்தில் உள்ள பிழையைக் குறிக்க (R)', repHint: 'தவறாகத் தெரியும் இடத்தைத் தொடவும் · R மாற்றும் · Esc நிறுத்தும்', repAsk: 'இங்கே என்ன தவறு?', repNote: 'விருப்பக் குறிப்பு, எ.கா. ஓடுகளுக்கு இடையே கூர்மையான விளிம்பு',
     cancel: 'ரத்து', save: 'சேமி', repFail: 'அந்தப் புகாரைச் சேமிக்க முடியவில்லை.', repThanks: 'நன்றி, பதிவு செய்யப்பட்டது. வேறு இடத்தைத் தொடவும், அல்லது முடிக்க Esc அழுத்தவும்.',
     Seam: 'இணைப்புக் கோடு', Sea: 'கடல்', 'Wrong place': 'தவறான இடம்', 'Looks off': 'சரியாக இல்லை', Other: 'வேறு',
@@ -43,7 +46,9 @@
     labels: 'Labels', tipLabels: 'Names of places and main roads on the map (N)', kLabels: 'Place and road names on or off',
     memories: 'Memories', tipMemories: 'Memories people pinned to the map; click a spot to pin your own',
     metro: 'Metro', tipMetro: 'Metro: the lines, their stations, and a ride on a train (M)',
+    transport: 'Transport', tipTransport: 'Metro, buses and flights',
     bus: 'Buses', tipBus: 'Buses: MTC routes, and buses as the timetable runs them (B)',
+    flights: 'Flights', tipFlights: 'Flights: planes at Chennai airport, live, three minutes behind (T)',
     lang: 'Language', langTip: 'Language: English. Switch to Tamil', hideTools: 'Hide tools', showTools: 'Show tools',
     tipSearch: 'Search (/)', tipPlaces: 'Places on this map (P)', tipFull: 'Full screen (F)', tipAbout: 'About this map', tipIn: 'Zoom in', tipOut: 'Zoom out',
     tipShare: 'Share a link to this view', tipAi: 'Showing the AI pixel art. Switch to the procedural drawing (L)', tipPlain: 'Showing the procedural drawing. Switch to the AI pixel art (L)',
@@ -62,6 +67,7 @@
     aroundH: 'Getting around', kDrag: 'Drag, scroll or pinch', kMove: 'Move and zoom', kSearch: 'Search places, streets or lat, long', kPlaces: 'Places on this map', kLayer: 'AI art on or off', kFull: 'Full screen', kClose: 'Close',
     creditsH: 'Data and credits', cData: 'Map data ©', cContrib: 'contributors (ODbL)', cFoot: 'Building footprints:', cHeights: 'Building heights: Google Open Buildings 2.5D (CC BY 4.0)',
     cCanopy: 'Tree canopy: Meta and World Resources Institute (CC BY 4.0); beaches: ESA WorldCover (CC BY 4.0)', cType: 'Type: Baloo Thambi 2, Mukta Malar, Hind Madurai and Silkscreen (SIL Open Font License)', cViewer: 'Viewer:',
+    cFlights: 'Flights: the receivers of <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>; routes: adsbdb.com; weather: the airport\'s METAR, aviationweather.gov',
     repTip: 'Flag a fault on the map (R)', repHint: 'Click any spot that looks wrong · R toggles · Esc stops', repAsk: "What's wrong here?", repNote: 'Optional note, e.g. hard edge between tiles',
     cancel: 'Cancel', save: 'Save', repFail: 'Could not save that report.', repThanks: 'Thanks, reported. Click another spot, or press Esc to finish.',
   };
@@ -94,7 +100,9 @@
     memories: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M12 15s-3.5-2.1-3.5-4.2a1.8 1.8 0 0 1 3.5-.6 1.8 1.8 0 0 1 3.5.6C15.5 12.9 12 15 12 15Z"/>',
     about: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
     metro: '<rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16M12 3v8M8 19l-2 3M18 22l-2-3M8 15h.01M16 15h.01"/>',
+    transport: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
     bus: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 11h18M8 4v7M16 4v7M7 17v3M17 17v3M7 14h.01M17 14h.01"/>',
+    flights: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
     chev: '<path d="m9 18 6-6-6-6"/>', left: '<path d="m15 18-6-6 6-6"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>',
     copy: '<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
     road: '<path d="M5 21 9 3M19 21 15 3M12 6v2M12 11v2M12 16v2"/>', poi: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
@@ -105,6 +113,7 @@
 
   // ---------------------------------------------------------------- map
   // which map: <script src="viewer.js" data-data data-search data-base data-ai> overrides these (x6.html previews the next render)
+  window.icQuery = location.search;   // the address as opened, before the view rewrites it: flights.js reads ?light= and ?wx= from it
   const CFG = Object.assign({ data: 'viewer_x.json', search: 'search_x.json', base: 'tiles/chennai_x5.dzi', ai: 'tiles/chennai_ai_x5.dzi', bg: '#cfc9bc' }, document.currentScript.dataset);
   document.documentElement.style.background = document.body.style.background = CFG.bg;   // the page around the map
   // metro trains (metro.js): only when the page names their routes, <script data-metro="/metro_x6.json?v=N">, or the address says ?metro=1 to try them
@@ -113,6 +122,9 @@
   // (web/index.html does), or the address says ?bus=1 to try them. Off on every visit (rc: off by default, turned on like the
   // trains); nothing of them loads until the tool is pressed.
   const BUS = CFG.bus || (new URLSearchParams(location.search).get('bus') === '1' ? '/bus_x6.json?v=1' : '');
+  // live flights at the airport (flights.js, fed by /api/flights): the Flights tool shows when the page names the script,
+  // <script data-flights="/flights.js?v=N">, or the address says ?flights=1. Off on every visit, like the buses.
+  const FLIGHTS = CFG.flights || (new URLSearchParams(location.search).get('flights') === '1' ? '/flights.js?v=1' : '');
   // a layer given as {"u": its tiles' address, "w": width, "h": height} needs no descriptor file: a round trip less before the first tile
   const layerSrc = s => { try { const o = JSON.parse(s); return { Image: { xmlns: 'http://schemas.microsoft.com/deepzoom/2008', Url: o.u, Format: 'webp', Overlap: '0', TileSize: '512', Size: { Width: String(o.w), Height: String(o.h) } } }; } catch { return s; } };
   OpenSeadragon.setImageFormatsSupported({ webp: true });
@@ -317,43 +329,51 @@
     const ai = layerSrc(CFG.ai), addAi = () => v.addTiledImage({ tileSource: ai, x: 0, width: 1, success: () => { setLayer(aiOn); metroWhenIdle(); }, error: () => { aiComing = false; drawingBack(); } });
     if (typeof ai !== 'string') addAi();                                   // described in the page: nothing to ask the server
     else fetch(ai, { method: 'HEAD' }).then(r => { if (r.ok) addAi(); else { tool('layer').hidden = true; aiComing = false; drawingBack(); } }).catch(() => { tool('layer').hidden = true; aiComing = false; drawingBack(); });
-    ready();
+    ready(); if (FLIGHTS) flights().catch(() => { flightsJs = null; });   // Chennai's light, weather and clock with the first picture (flights.js, its planes off till the tool is pressed; rc, 12 Dec 2026)
   });
 
   // ---------------------------------------------------------------- tools
-  const TOOLS = [['search', t('search')], ['places', t('places')], 0, ['out', t('out')], ['in', t('in')], ['full', t('full')], 0,
-    ['layer', t('layer')], ['labels', t('labels')], ['memories', t('memories')], ...(METRO ? [['metro', t('metro')]] : []), ['menu', t('more')], 1, ...(BUS ? [['bus', t('bus')]] : []), ['share', t('share')], ['report', t('report')], ['about', t('about')], ['lang', t('lang')], 2, 0, ['collapse', '']];
+  const RIDES = [...(METRO ? [['metro', t('metro')]] : []), ...(BUS ? [['bus', t('bus')]] : []), ...(FLIGHTS ? [['flights', t('flights')]] : [])];   // on a phone, in a menu Transport opens (rc, 12 Dec 2026)
+  const TOOLS = [['search', t('search')], ['places', t('places')], 0, ['full', t('full')], 0,
+    ['layer', t('layer')], ['labels', t('labels')], ['memories', t('memories')], ...(RIDES.length ? [['transport', t('transport')], 3, ...RIDES, 2] : []), ['menu', t('more')], 1, ['share', t('share')], ['report', t('report')], ['about', t('about')], ['lang', t('lang')], 2, 0, ['collapse', '']];
   const nav = $('.tools');
-  nav.innerHTML = TOOLS.map(t => !t ? '<i class="sep" aria-hidden="true"></i>' : t === 1 ? '<div class="tools-menu">' : t === 2 ? '</div>' :
+  nav.innerHTML = TOOLS.map(t => !t ? '<i class="sep" aria-hidden="true"></i>' : t === 1 ? '<div class="tools-menu">' : t === 3 ? '<div class="tools-sub">' : t === 2 ? '</div>' :
     `<button class="tool${t[0] === 'search' ? ' tool-search' : ''}" type="button" data-tool="${t[0]}"${t[0] === 'report' ? ' hidden' : ''}
       aria-label="${t[1] || EN.hideTools}">${t[0] === 'lang' ? `<span class="sw" aria-hidden="true"><b${ta ? '' : ' class="on"'}>EN</b><b lang="ta"${ta ? ' class="on"' : ''}>த</b></span>`
         : icon(t[0] === 'collapse' ? 'chev' : t[0])}${t[1] ? `<span class="lbl">${t[1]}</span>` : ''}</button>`).join('');
   const tool = n => nav.querySelector(`[data-tool="${n}"]`);
   tool('full').hidden = !document.documentElement.requestFullscreen;
   tool('search').title = t('tipSearch'); tool('places').title = t('tipPlaces'); tool('full').title = t('tipFull'); tool('about').title = t('tipAbout');
-  tool('in').title = t('tipIn'); tool('out').title = t('tipOut'); tool('share').title = t('tipShare');
+  tool('share').title = t('tipShare');
   tool('labels').title = t('tipLabels'); tool('memories').title = t('tipMemories'); tool('memories').setAttribute('aria-pressed', false);
   if (METRO) { tool('metro').title = t('tipMetro'); tool('metro').setAttribute('aria-pressed', false); nav.classList.add('more'); }
-  if (BUS) { tool('bus').title = t('tipBus'); tool('bus').setAttribute('aria-pressed', false); }   // in the More menu on a phone
+  if (BUS) { tool('bus').title = t('tipBus'); tool('bus').setAttribute('aria-pressed', false); }
+  if (FLIGHTS) { tool('flights').title = t('tipFlights'); tool('flights').setAttribute('aria-pressed', false); }
+  if (RIDES.length) tool('transport').title = t('tipTransport');
   tool('lang').title = t('langTip'); tool('lang').setAttribute('aria-label', t('langTip')); tool('collapse').setAttribute('aria-label', t('hideTools'));
   if (store.get('ic-tools') === 'collapsed') nav.classList.add('collapsed'), tool('collapse').setAttribute('aria-label', t('showTools'));
   const menu = on => { nav.classList.toggle('menu-open', on); tool('menu').setAttribute('aria-expanded', on); };
-  menu(false);
-  addEventListener('pointerdown', e => { if (!nav.contains(e.target)) menu(false); }, true);
+  const rides = on => {                     // the Transport menu, over its button
+    const b = tool('transport'); if (!b) return;
+    nav.classList.toggle('sub-open', on); b.setAttribute('aria-expanded', on);
+    if (on) $('.tools-sub', nav).style.right = Math.max(6, nav.clientWidth - b.offsetLeft - b.offsetWidth) + 'px';
+  };
+  menu(false); rides(false);
+  addEventListener('pointerdown', e => { if (!nav.contains(e.target)) { menu(false); rides(false); } }, true);
   nav.addEventListener('click', e => {
     const b = e.target.closest('[data-tool]'); if (!b) return;
     const t = b.dataset.tool;
     menu(t === 'menu' && !nav.classList.contains('menu-open'));   // any other tool, one of the menu's own too, closes it
-    if (['in', 'out'].includes(t)) stopFly();
+    rides(t === 'transport' && !nav.classList.contains('sub-open'));   // and so the Transport menu
     if (t === 'search') openSearch();
     if (t === 'places') strip.hidden ? showPlaces() : closePlaces();
-    if (t === 'in' || t === 'out') { v.viewport.zoomBy(t === 'in' ? 1.6 : 1 / 1.6); v.viewport.applyConstraints(); }
     if (t === 'full') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
     if (t === 'layer') setLayer(!aiOn);
     if (t === 'labels') setLabels(!labelsOn);
     if (t === 'memories') setMemories(!memOn);
     if (t === 'metro') metro().then(m => m.toggle()).catch(() => { metroJs = null; });
     if (t === 'bus') bus().then(m => m.toggle()).catch(() => { busJs = null; });
+    if (t === 'flights') flights().then(m => { const on = m.toggle(); b.setAttribute('aria-pressed', on); if (on && mobile() && !strip.hidden) closePlaces(); }).catch(() => { flightsJs = null; });   // on a phone the carousel makes way, as the metro's and the buses' panels do
     if (t === 'share') share();
     if (t === 'about') dockMode === 'about' ? closeDock() : showAbout();
     if (t === 'collapse') { const c = nav.classList.toggle('collapsed'); store.set('ic-tools', c ? 'collapsed' : ''); b.setAttribute('aria-label', tr(c ? 'showTools' : 'hideTools')); }
@@ -377,6 +397,8 @@
   // MTC buses: bus.js and its data load when the Buses tool is pressed, and never before
   let busJs = null;
   const bus = () => busJs || (busJs = new Promise((ok, no) => { document.head.appendChild(Object.assign(document.createElement('script'), { src: '/bus.js?v=2', onload: () => ok(window.icBus), onerror: no })).dataset.src = BUS; }));
+  let flightsJs = null;
+  const flights = () => flightsJs || (flightsJs = new Promise((ok, no) => { document.head.appendChild(Object.assign(document.createElement('script'), { src: FLIGHTS, onload: () => ok(window.icFlights), onerror: no })); }));
   let metroJs = null;
   const metro = () => metroJs || (metroJs = new Promise((ok, no) => { document.head.appendChild(Object.assign(document.createElement('script'), { src: '/metro.js?v=1', onload: () => ok(window.icMetro), onerror: no })).dataset.src = METRO; }));
   function metroWhenIdle() {
@@ -528,6 +550,7 @@
         <li>${t('cHeights')}</li>
         <li>${t('cCanopy')}</li>
         <li>${t('cType')}</li>
+        ${FLIGHTS ? `<li>${t('cFlights')}</li>` : ''}
         <li>${t('cViewer')} <a href="https://openseadragon.github.io">OpenSeadragon</a></li></ul></div>`);
     writeUrl();
   }
@@ -697,8 +720,12 @@
   v.addHandler('canvas-click', e => {
     if ($('#map').matches('.reporting, .memories') || e.originalEvent.target.closest('.pin, .rep-pin, .mem-pin')) return;
     const still = e.quick || (!!pressAt && Math.hypot(e.position.x - pressAt.x, e.position.y - pressAt.y) <= 10);
-    if (still && window.icMetro && window.icMetro.click(e.position)) { dismissed = false; return; }   // the click boarded a train or picked a station (metro.js)
-    if (still && window.icBus && window.icBus.click(e.position)) { dismissed = false; return; }       // the click picked a bus (bus.js)
+    if (still && ((window.icFlights && window.icFlights.click(e.position))     // the click picked a plane (flights.js),
+        || (window.icMetro && window.icMetro.click(e.position))                // boarded a train or picked a station (metro.js)
+        || (window.icBus && window.icBus.click(e.position)))) {                // or picked a bus (bus.js)
+      dismissed = false; if (mobile() && !strip.hidden) closePlaces();         // on a phone the places carousel makes way for its card
+      return;
+    }
     if (!e.quick) return;
     if (dismissed) { dismissed = false; return; }
     setFocus(!focused());
@@ -714,7 +741,8 @@
     else if ((e.key === 'f' || e.key === 'F') && !tool('full').hidden) tool('full').click();
     else if ((e.key === 'm' || e.key === 'M') && METRO && !tool('metro').hidden) tool('metro').click();
     else if ((e.key === 'b' || e.key === 'B') && BUS && !tool('bus').hidden) tool('bus').click();
-    else if (e.key === 'Escape') { if (!results.hidden) closeSearch(); else if (spot) clearSpot(); else if (!dock.hidden) closeDock(); else if (!strip.hidden) closePlaces(); else if (window.icBus && window.icBus.leave()) return; else if (window.icMetro) window.icMetro.leave(); }
+    else if ((e.key === 't' || e.key === 'T') && FLIGHTS) tool('flights').click();
+    else if (e.key === 'Escape') { if (!results.hidden) closeSearch(); else if (spot) clearSpot(); else if (!dock.hidden) closeDock(); else if (!strip.hidden) closePlaces(); else if (window.icFlights && window.icFlights.leave()) return; else if (window.icBus && window.icBus.leave()) return; else if (window.icMetro) window.icMetro.leave(); }
   });
 
   // ---------------------------------------------------------------- visitors (needs /api/presence; hidden without it)

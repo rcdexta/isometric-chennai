@@ -205,6 +205,44 @@ def test_visitor_counts_are_counted_once_per_window_and_survive_a_slow_database(
     assert m.heartbeat(m.PresenceIn(sid="browser-0001")) == {"total": 7, "live": 3}  # the last counts stand
 
 
+@pytest.mark.parametrize("count_fails", [False, True])
+def test_heartbeat_commits_before_counting_and_restores_the_pooled_connection(
+    monkeypatch: pytest.MonkeyPatch, count_fails: bool
+) -> None:
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    from app import map as m
+
+    committed = set()
+    cached = {"total": 7, "live": 3}
+
+    class Conn:
+        autocommit = False
+
+        def execute(self, _sql: str, params: tuple[str]) -> None:
+            if self.autocommit:  # another connection can see the write before this connection goes back to the pool
+                committed.add(params[0])
+
+    conn = Conn()
+
+    def counts(_: Conn) -> dict[str, int]:
+        assert SID in committed, "visitor row must already be committed before counting"
+        if count_fails:
+            raise TimeoutError("count is slow")
+        return {"total": 8, "live": 4}
+
+    monkeypatch.setattr(m, "pool", SimpleNamespace(connection=lambda **_: nullcontext(conn)))
+    monkeypatch.setattr(m, "_counts", counts)
+    monkeypatch.setattr(m, "_presence", (0.0, cached if count_fails else None))
+    if count_fails:
+        assert m.heartbeat(m.PresenceIn(sid=SID)) == cached
+    else:
+        assert m.heartbeat(m.PresenceIn(sid=SID)) == {"total": 8, "live": 4}
+    assert committed == {SID}
+    assert conn.autocommit is False
+
+
 def test_www_goes_to_the_bare_domain_keeping_the_path_and_query() -> None:
     r = client.get("/?lat=13.05&lng=80.27", headers={"host": "www.pixelchennai.com"}, follow_redirects=False)
     assert r.status_code == 301
